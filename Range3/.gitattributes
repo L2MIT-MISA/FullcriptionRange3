@@ -1,0 +1,7 @@
+# Normalise les fins de ligne (LF) quel que soit l'OS de chacun.
+# Evite les conflits "fantomes" quand une personne est sur Windows
+# et une autre sur Linux/Mac.
+* text=auto eol=lf
+
+*.jar binary
+*.war binary
