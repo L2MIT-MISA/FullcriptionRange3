@@ -1,0 +1,26 @@
+name: build
+
+# Verifie, a chaque pull request, que le reacteur Maven (les 5 modules)
+# compile toujours ensemble. Ca attrape tot un module qui casse la
+# compilation d'un autre, avant la fusion dans develop.
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Compiler tous les modules
+        run: mvn -B -ntp compile
