@@ -13,7 +13,7 @@ Application web de **préinscription**, **inscription** et **réinscription** un
 | Java | 17 |
 | Serveur | Apache Tomcat **10.1** (10.0 et 9 ne sont pas compatibles) |
 | Web | Servlet 6.0, JSP 3.1, JSTL 3.0 |
-| Base de données | JDBC (SGBD à choisir) |
+| Base de données | PostgreSQL (JDBC) |
 | Build | Maven 3.9 |
 
 Tomcat ne fournit ni EJB, ni JPA, ni JAX-RS, ni CDI : ne pas les utiliser.
@@ -63,6 +63,9 @@ Règle : une phase n'importe jamais une classe d'une autre phase. Ce qui est par
 1. Créer la base, puis exécuter `sql/schema.sql`.
 2. Copier `config.exemple.properties` vers `webapp/src/main/resources/config.properties` et le remplir.
    Ce fichier est ignoré par Git : il contient vos identifiants.
+   Les variables d'environnement `DB_URL`, `DB_USER` et `DB_PASSWORD` peuvent aussi configurer la connexion.
+
+La phase réinscription propose actuellement la vérification du matricule et de la décision du jury (`ADMIS` ou `REDOUBLANT`) pour l'année de résultat configurée dans `ReinscriptionService`. La suite du parcours dépend encore de l'écran `/reinscription/informations`.
 
 ## Compiler et déployer
 

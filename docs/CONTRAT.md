@@ -12,6 +12,7 @@ Toute modification passe par une pull request dédiée, relue par une personne d
 | Inscription | `/inscription` | `webapp/inscription/` |
 | Réinscription | `/reinscription` | `webapp/reinscription/` |
 
+<<<<<<< Updated upstream
 Une équipe ne déclare que des URLs commençant par le nom de sa phase (ex. `/reinscription/paiement`).
 
 ## Attributs de session
@@ -25,6 +26,11 @@ Une équipe ne déclare que des URLs commençant par le nom de sa phase (ex. `/r
 ## Tables
 
 Proposition issue de `docs/specifications.md`, à valider en équipe avant d'écrire `sql/schema.sql`.
+=======
+La première étape de réinscription vérifie le matricule et le résultat de l'année précédente. Après validation, le matricule est stocké dans la session sous `matricule` puis l'application redirige vers `/reinscription/informations` (étape suivante à implémenter).
+
+## Exemples de tables
+>>>>>>> Stashed changes
 
 | Table | Contenu principal | Phase propriétaire |
 |---|---|---|
@@ -37,6 +43,8 @@ Proposition issue de `docs/specifications.md`, à valider en équipe avant d'éc
 | `preinscription` | numéro, statut, date, bac | préinscription |
 | `inscription` | étudiant, formation, année, type, statut | inscription |
 | `resultat_annuel` | étudiant, année, décision du jury | réinscription |
+
+Le schéma minimal des trois tables nécessaires à cette vérification se trouve dans `sql/schema.sql`.
 
 ## Conventions de nommage
 

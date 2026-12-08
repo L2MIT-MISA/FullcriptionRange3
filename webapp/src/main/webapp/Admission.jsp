@@ -33,7 +33,7 @@
             <span class="action">Continuer →</span>
         </a>
 
-        <a class="choice" href="<%= request.getContextPath() %>/Admission.jsp?phase=reinscription">
+        <a class="choice" href="<%= request.getContextPath() %>/reinscription">
             <span class="number">3</span>
             <div>
                 <h2>Réinscription</h2>
