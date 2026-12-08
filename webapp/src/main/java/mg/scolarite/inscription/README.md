@@ -11,11 +11,11 @@ Ce module transforme une préinscription acceptée en inscription universitaire.
 
 ## Parcours
 
-1. Rechercher une préinscription acceptée.
+1. Rechercher une préinscription acceptée ou sélectionnée grâce à l'identification baccalauréat ou nom.
 2. Vérifier ou compléter les données et les pièces requises.
-3. Vérifier le paiement.
+3. Vérifier le paiement et la pièce requise.
 4. Créer l'inscription et attribuer le matricule selon les règles du projet.
-5. Afficher la confirmation et, lorsque ces fonctions seront implémentées, fournir les documents associés.
+5. Afficher la confirmation et, lorsque ces fonctions seront implémentées, fournir le numéro d'inscription de chaque personne ayant terminé la complétion et lui attribuer une carte d'étudiant .
 
 ## Règles de dépendance
 
