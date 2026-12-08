@@ -3,6 +3,8 @@
 Ce fichier fixe ce que plusieurs phases utilisent en commun.
 Toute modification passe par une pull request dédiée, relue par une personne de chaque phase.
 
+- Fonctionnement de l'administration (comptes, connexion) : [administration.md](administration.md)
+
 ## URLs
 
 | Phase | Servlet | Pages JSP |
