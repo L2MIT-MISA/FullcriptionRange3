@@ -18,3 +18,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Configuration locale (identifiants BDD)
+config.properties
