@@ -1,7 +1,6 @@
 # Scolarité — socle du projet
 
 Projet Maven multi-module pour les phases : **préinscription**, **inscription** et **réinscription** universitaires.
-
 Le socle utilise Jakarta EE 10, Maven et Java 17. Il ne contient pas encore de logique métier.
 
 ## Modules
