@@ -16,14 +16,16 @@ git checkout -b feature/<module>-<courte-description>
 ```
 
 Le nom du module en prefixe (`preinscription`, `inscription`,
-`reinscription`, `common`, `webapp`) indique tout de suite, sans ouvrir la
+`reinscription`, `commun`, `webapp`) indique tout de suite, sans ouvrir la
 branche, quel dossier elle va toucher.
 
 ## Etape 3 - Travailler dans son module uniquement
 
-- On ne modifie que les fichiers de son module (`preinscription/`,
-  `inscription/` ou `reinscription/`).
-- Si une classe de `common/` manque (une entite, un enum), on ne l'ajoute
+- On ne modifie que les dossiers de sa phase :
+  `webapp/src/main/java/mg/scolarite/<phase>/` et `webapp/src/main/webapp/<phase>/`.
+- Fichiers partages : `commun/`, `docs/CONTRAT.md`, `sql/schema.sql`,
+  `webapp/pom.xml`, `WEB-INF/web.xml`, `Admission.jsp`.
+- Si un element partage manque (une table, une classe de `commun`), on ne l'ajoute
   pas soi-meme en douce : on le signale au/a la chef de projet ou on ouvre
   une pull request *separee*, uniquement sur ce fichier, avec un message
   clair - pour que la relecture reste simple et rapide.
@@ -42,7 +44,7 @@ Prefixes de commit a utiliser :
 | `feat` | nouvelle fonctionnalite |
 | `fix` | correction de bug |
 | `refactor` | reecriture sans changement de comportement |
-| `chore` | configuration, dependances, pom.xml |
+| `chore` | configuration, dependances, pom.xml, schema SQL |
 | `docs` | documentation |
 
 ## Etape 5 - Se resynchroniser avant de pousser
@@ -72,7 +74,7 @@ directement), avec :
 
 - Une PR qui ne touche qu'a un module metier (`preinscription`,
   `inscription`, `reinscription`) : une relecture rapide suffit.
-- Une PR qui touche `common/` ou `webapp/` : relecture obligatoire par une
+- Une PR qui touche un fichier partage : relecture obligatoire par une
   autre personne que l'auteur avant fusion.
 
 ## Etape 8 - Fusion
@@ -86,7 +88,7 @@ directement), avec :
 
 ## En cas de conflit malgre tout
 
-1. Ne jamais resoudre un conflit sur un fichier de `common/` seul : appeler
+1. Ne jamais resoudre un conflit sur un fichier partage seul : appeler
    l'autre personne concernee.
 2. Pour un conflit dans son propre module (rare, si deux personnes y ont
    touche en meme temps), se coordonner avant de choisir quelle version

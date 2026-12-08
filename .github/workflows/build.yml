@@ -22,5 +22,5 @@ jobs:
           java-version: "17"
           cache: maven
 
-      - name: Compiler tous les modules
-        run: mvn -B -ntp compile
+      - name: Compiler et tester
+        run: mvn -B -ntp -f webapp/pom.xml package
