@@ -12,14 +12,19 @@ Toute modification passe par une pull request dédiée, relue par une personne d
 | Inscription | `/inscription` | `webapp/inscription/` |
 | Réinscription | `/reinscription` | `webapp/reinscription/` |
 
-## Exemples de tables
+## Tables
 
 | Table | Contenu principal | Phase propriétaire |
 |---|---|---|
-| `etudiant` | matricule, identité, contacts | commun |
-| `formation` | établissement, mention, parcours, niveau | commun |
+| `administrateur` | identifiant, hash, mention | commun |
 | `annee_universitaire` | libellé, dates d'ouverture | commun |
-| `preinscription` | numéro, statut, date, bac | préinscription |
+| `formation` | établissement, mention, parcours, niveau | commun |
+| `candidat` | numéro, statut, année, formation choisie | préinscription |
+| `identite` | identité du candidat | préinscription |
+| `baccalaureat` | série, numéro, mention, année | préinscription |
+| `conseil_formation` | filières alternatives proposées | préinscription |
+| `paiement` | référence bancaire, statut de vérification | commun |
+| `document` | type, fichier, statut de vérification | commun |
 | `inscription` | étudiant, formation, année, type, statut | inscription |
 | `resultat_annuel` | étudiant, année, décision du jury | réinscription |
 
