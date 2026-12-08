@@ -1,125 +1,142 @@
-# FullcriptionRange3
-**Projet 3 : Préinscription – Inscription – Réinscription universitaire**
+# Scolarité — socle du projet
 
-# **1\. Architecture Préinscription**
+Projet Maven multi-module pour les phases : **préinscription**, **inscription** et **réinscription** universitaires.
+Le socle utilise Jakarta EE 10, Maven et Java 17. Il ne contient pas encore de logique métier.
 
-| Données | Résultat du baccalauréat, pour vérification Dossiers à entrer *(à revoir)* |
-| :---- | :---- |
+## Modules
 
-## **Flux**
+| Module | Rôle | Packaging | Dépendances |
+|---|---|---|---|
+| `common` | Éléments partagés : entités JPA, enums et exceptions | JAR | Aucune |
+| `preinscription` | Première phase du parcours | JAR | `common` |
+| `inscription` | Deuxième phase du parcours | JAR | `common` |
+| `reinscription` | Troisième phase du parcours | JAR | `common` |
+| `webapp` | Assemblage final déployable | WAR | Tous les modules |
 
-| Sélection de données avec validation des dossiers | → | Admission manuelle ou automatique | → | Liste des validés alerte pour les validés \+ proposition d'autres mentions en cas de non-admission | → | Inscription |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+Les modules métier ne dépendent jamais les uns des autres. Toute règle ou donnée réellement commune appartient à `common`.
 
-* Sélection de données, avec validation des dossiers.
+## Namespace Java simplifié
 
-* Une fois admis (validation manuelle ou automatique), le candidat passe sur la liste des validés à l'inscription.
+Le chemin Java inutile `mg/univ/scolarite` a été supprimé. Le nouveau namespace racine est :
 
-* Alerte envoyée aux candidats validés.
+```text
+mg.scolarite
+```
 
-* En cas de non-admission : proposition d'autres mentions.
+Exemples :
 
-# **2\. Architecture Inscription**
+```text
+mg.scolarite.common.entity
+mg.scolarite.preinscription.boundary
+mg.scolarite.preinscription.control
+mg.scolarite.preinscription.entity
+mg.scolarite.inscription.boundary.dto
+mg.scolarite.reinscription.control
+mg.scolarite.webapp.config
+```
 
-| Données | Quittance bancaire Données à entrer *(à revoir)* |
-| :---- | :---- |
-| **Output** | Identification d'inscription, sous n'importe quelle forme (carte, etc.) |
+Les identifiants Maven utilisent également `mg.scolarite` comme `groupId`.
 
-# **3\. Architecture Réinscription**
+## Arborescence
 
-| Données | Résultat de l'ancienne année universitaire Numéro d’Incription de L’ancienne Année Universitaire Quittance bancaire Résultat d'examen Données à entrer *(à revoir)* |
-| :---- | :---- |
-| **Output** | Numéro d'inscription, sous n'importe quelle forme |
+```text
+Range3/
+├── pom.xml
+├── README.md
+├── CONTRIBUTING.md
+├── common/
+│   └── src/main/java/mg/scolarite/
+│       ├── entity/
+│       ├── enums/
+│       └── exception/
+├── preinscription/
+│   └── src/main/java/mg/scolarite/preinscription/
+│       ├── boundary/
+│       │   └── dto/
+│       ├── control/
+│       └── entity/
+├── inscription/
+│   └── src/main/java/mg/scolarite/inscription/
+│       ├── boundary/
+│       │   └── dto/
+│       └── control/
+├── reinscription/
+│   └── src/main/java/mg/scolarite/reinscription/
+│       ├── boundary/
+│       │   └── dto/
+│       ├── control/
+│       └── entity/
+└── webapp/
+    └── src/main/
+        ├── java/mg/scolarite/config/
+        ├── resources/META-INF/
+        └── webapp/
+            ├── Admission.jsp
+            ├── css/
+            │   └── admission.css
+            └── WEB-INF/web.xml
+```
 
-# **4\. Points à revoir**
+## Page d’accueil des admissions
 
-* Préinscription : dossiers à entrer.
+`Admission.jsp` présente les trois parcours disponibles :
 
-* Inscription : données à entrer.
+- Préinscription : nouvelle demande d’admission
+- Inscription : finalisation d’une préinscription
+- Réinscription : renouvellement d’une inscription
 
-* Réinscription : données à entrer.
+Le fichier `WEB-INF/web.xml` désigne `Admission.jsp` comme page d’accueil du WAR. Lors du déploiement, l’application est donc disponible à la racine du contexte, par exemple :
 
-# **Architecture du système de Préinscription – Inscription – Réinscription**
+```text
+http://localhost:8080/scolarite/
+```
 
-# **1\. Vue d'ensemble du flux**
+## Convention des packages métier
 
-| Étape | Phase | Acteur principal | Résultat principal | Vidéo |
-| :---- | :---- | :---- | :---- | :---- |
-| 1 | Préinscription (en ligne) | Candidat / nouveau bachelier | Fiche de préinscription \+ numéro unique | Video 1 |
-| 2 | Inscription (validation et paiement) | Étudiant, scolarité, caisse | Matricule, carte d'étudiant, certificat de scolarité | Video 2 |
-| 3 | Réinscription (années suivantes) | Étudiant déjà inscrit, scolarité | Statut réinscrit, certificat de scolarité de l'année | Video 3 |
+Chaque module peut suivre une organisation BCE courte :
 
-Enchaînement : Préinscription → (dossier accepté) → Inscription → (année validée par le jury) → Réinscription → inscription de l'année suivante, avec reprise du cycle de réinscription chaque année.
+- `boundary` : ressources JAX-RS et DTO ; traduction des requêtes et réponses
+- `control` : logique métier et EJB `@Stateless`
+- `entity` : entités JPA propres au module
 
-# **2\. Phase 1 – Préinscription (selon vidéo V1)**
+Le package `boundary.dto` reste facultatif : il ne doit contenir que les objets de transport utilisés par les API.
 
-À valider selon la vidéo V1 de Préinscription : étapes affichées, champs du formulaire, pièces demandées, document final délivré.
+## Organisation Git
 
-| Objectif | Enregistrer en ligne la demande d'un candidat avant tout dépôt physique de dossier. |
-| :---- | :---- |
-| **Acteurs** | Candidat (nouveau bachelier ou transfert) Service de scolarité (contrôle) |
-| **Données à traiter** | Identité : nom, prénoms, date et lieu de naissance, sexe, nationalité Contact : adresse, téléphone, e-mail N° de CIN ou de l'acte de naissance Baccalauréat : série, année, mention, matricule, centre d'examen Choix académique : établissement, mention, parcours, niveau Parents ou tuteur : nom, profession, contact |
-| **Input (saisie du candidat)** | Création du compte (e-mail, mot de passe) Remplissage du formulaire en ligne par rubriques (état civil, adresse, cursus, contact) Choix de la formation Envoi des pièces numérisées Paiement des frais de préinscription si applicable |
-| **Dossiers à fournir** | Copie du diplôme ou attestation du baccalauréat Relevé de notes du baccalauréat Copie de l'acte de naissance Copie de la CIN Photo d'identité Formulaire de préinscription dûment rempli et signé Quittance de paiement des frais, si exigée |
-| **Traitement** | Contrôle de complétude des champs et des pièces Vérification de la compatibilité série du bac / mention choisie Génération du numéro de préinscription Application des critères ou du concours pour les filières sélectives |
-| **Output** | Fiche de préinscription (PDF) avec numéro unique Notification (e-mail ou SMS) Statut du dossier : en attente, accepté, à compléter, rejeté Convocation ou date de dépôt du dossier |
+- `main` : branche stable et protégée
+- `develop` : branche d'intégration protégée
+- `feature/<module>-<description>` : nouvelle fonctionnalité
+- `hotfix/<description>` : correction urgente
 
-# **3\. Phase 2 – Inscription (selon vidéo V2)**
+Exemples :
 
-À valider selon la vidéo V2 Inscription : mode de paiement montré, pièces originales ou numérisées, documents délivrés à la fin.
+```text
+feature/preinscription-formulaire
+feature/inscription-paiement
+feature/reinscription-controle
+feature/common-entites
+feature/webapp-assemblage
+```
 
-| Objectif | Transformer un candidat accepté en étudiant officiellement inscrit. |
-| :---- | :---- |
-| **Acteurs** | Étudiant Agent de scolarité Caisse ou banque, ou paiement mobile (MVola, Orange Money, Airtel Money) |
-| **Données à traiter** | Numéro de préinscription Données de la préinscription (reprises sans ressaisie) Données de paiement : montant, mode, référence de quittance, date Affectation : niveau, mention, groupe Matricule étudiant |
-| **Input** | Connexion au compte avec le numéro de préinscription Confirmation ou correction des informations Paiement des droits d'inscription Dépôt ou envoi des pièces complémentaires |
-| **Dossiers à fournir** | Fiche de préinscription imprimée Originaux ou copies certifiées du bac, de l'acte de naissance et de la CIN, Quittance des droits d'inscription, Photos d'identité (format carte), Fiche de renseignements signée |
-| **Traitement** | Vérification des pièces et du paiement, Attribution du matricule, Affectation à la formation, au niveau et au groupe Changement de statut : préinscrit → inscrit |
-| **Output** | Carte d'étudiant, Certificat de scolarité, Reçu d'inscription, Accès au compte étudiant, Liste des inscrits par mention et niveau |
+Ne jamais committer directement sur `main` ou `develop`. Toute modification passe par une branche puis une pull request.
 
-# **4\. Phase 3 – Réinscription (selon vidéo V3)**
+## Compilation
 
-À valider selon la vidéo V3 Réinscritpion : conditions de passage, pièces à renvoyer, paiement, document obtenu.
+Depuis la racine du dépôt :
 
-| Objectif | Renouveler l'inscription d'un étudiant déjà inscrit pour l'année universitaire suivante. |
-| :---- | :---- |
-| **Acteurs** | Étudiant Scolarité Responsable de mention ou jury (décision de passage) Caisse |
-| **Données à traiter** | Matricule étudiant Résultats de l'année précédente (admis, redoublant, exclu) Niveau actuel et niveau visé Choix de parcours ou d'options Paiement des droits de réinscription Données personnelles à mettre à jour (contact, adresse) |
-| **Input** | Connexion avec le matricule Vérification et mise à jour des informations Choix du niveau ou du parcours Paiement des droits Envoi des pièces demandées |
-| **Dossiers à fournir** | Quittance des droits de réinscription Ancienne carte d'étudiant Photo d'identité à jour si nécessaire Relevé de notes ou décision du jury (si non disponible dans le système) Fiche de réinscription signée |
-| **Traitement** | Vérification de l'éligibilité (passage ou redoublement autorisé) Contrôle du paiement et de l'absence de dette Mise à jour du niveau et de l'année universitaire Changement de statut : étudiant → réinscrit |
-| **Output** | Confirmation de réinscription Carte d'étudiant mise à jour Nouveau certificat de scolarité Liste des réinscrits par mention et niveau |
+```bash
+mvn validate
+mvn compile
+mvn package
+```
 
-# **5\. Données communes et modules du système**
+Pour compiler uniquement un module :
 
-## **5.1 Entités principales**
+```bash
+mvn -pl preinscription -am compile
+mvn -pl inscription -am compile
+mvn -pl reinscription -am compile
+mvn -pl webapp -am package
+```
 
-| Entité | Contenu principal | Utilisée en |
-| :---- | :---- | :---- |
-| Candidat / Préinscription | N° de préinscription, statut, date | Préinscription |
-| Étudiant | Matricule, identité, contacts | Inscription, Réinscription |
-| Baccalauréat | Série, année, mention, matricule du bac | Préinscription |
-| Formation | Établissement, mention, parcours, niveau | Toutes |
-| Année universitaire | Libellé, dates d'ouverture | Toutes |
-| Inscription | Étudiant, formation, année, type (inscription / réinscription), statut | Inscription, Réinscription |
-| Paiement | Montant, mode, référence, date | Toutes |
-| Document | Type, fichier, statut de vérification | Toutes |
-| Résultat annuel | Décision du jury | Réinscription |
-| Utilisateur / Rôle | Candidat, scolarité, caissier, administrateur | Toutes |
-
-## **5.2 Modules**
-
-* Portail candidat (préinscription en ligne)
-
-* Gestion et vérification des dossiers
-
-* Paiement et caisse
-
-* Gestion des étudiants (matricule, carte)
-
-* Réinscription liée aux résultats
-
-* Édition des documents (fiche, carte, certificat)
-
-* Statistiques et tableaux de bord
-
+Voir [`CONTRIBUTING.md`](./CONTRIBUTING.md) pour les règles détaillées de travail en équipe.
