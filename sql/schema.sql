@@ -1,0 +1,3 @@
+-- Schema de la base scolarite
+-- Les tables sont decrites dans docs/CONTRAT.md.
+-- Toute modification de ce fichier passe par une pull request dediee.
