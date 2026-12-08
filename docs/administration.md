@@ -23,20 +23,25 @@ Avant tout, quelques mots que tu vas voir partout :
 
 ## 1. À quoi sert un administrateur ?
 
-Un **administrateur** s'occupe des dossiers de **préinscription** d'**une seule mention**.
+Il existe **deux sortes de comptes**, qui ne font pas la même chose :
+
+| Type | Ce qu'il peut faire |
+|---|---|
+| **Super admin** | Gère **les comptes** : créer, désactiver, réinitialiser le mot de passe des admins. Peut aussi traiter les dossiers. |
+| **Admin (normal)** | Gère **uniquement les dossiers de préinscription de sa mention** (valider / conseiller / rejeter). |
 
 > Une **mention** = une grande spécialité (ex. « Informatique », « Biologie », « Médecine »).
 > Un admin de la mention « Informatique » **ne voit et ne traite que** les dossiers d'Informatique.
 
-**Ce que l'admin fait :**
+**Ce que l'admin (normal) fait :**
 
 - **Valider** un dossier : le candidat est accepté, il passe dans la « liste des validés » et reçoit un numéro de préinscription.
 - **Conseiller vers une autre filière** : si le candidat n'est pas admis dans son choix, on lui propose d'autres mentions (enregistrées dans `conseil_formation`).
 - **Rejeter** un dossier : le candidat n'est pas retenu.
 
-**Ce que l'admin NE fait PAS :**
+**Ce qu'aucun admin ne fait :**
 
-- Il **ne vérifie pas le paiement**. La vérification de la référence bancaire est **automatique** (le programme interroge la banque tout seul).
+- Il **ne vérifie pas le paiement**. La vérification de la référence bancaire est **automatique** (le programme lit le fichier de rapprochement de la banque tout seul).
 - Il ne crée pas de compte étudiant/candidat : il n'y a **pas de compte candidat** dans le projet. Seuls les admins ont un compte.
 
 ---
@@ -45,13 +50,13 @@ Un **administrateur** s'occupe des dossiers de **préinscription** d'**une seule
 
 Il n'y a **pas d'inscription libre** (n'importe qui ne peut pas se créer un compte admin). Il y a deux façons :
 
-### a) L'admin initial (le tout premier)
+### a) Le super admin initial (le tout premier)
 
-Il est créé **une fois**, directement dans la base, par le fichier `sql/schema.sql` (la partie « seeds »). Son mot de passe y est déjà **haché** (on range l'empreinte, jamais le mot de passe).
+Il est créé **une fois**, directement dans la base, par le fichier `sql/schema.sql` (la partie « seeds »). C'est le **super admin** de départ (`super_admin = TRUE`). Son mot de passe y est déjà **haché** (on range l'empreinte, jamais le mot de passe).
 
 ### b) Les admins suivants
 
-Ils sont créés par un **admin déjà existant**, depuis la page **« Gestion des administrateurs »**. On remplit : identifiant, mot de passe, nom, mention. Le programme calcule l'empreinte et l'enregistre.
+Ils sont créés **par le super admin uniquement**, depuis la page **« Gestion des administrateurs »**. On remplit : identifiant, mot de passe, nom, mention (et éventuellement la case « super admin »). Le programme calcule l'empreinte et l'enregistre.
 
 > **Désactiver** un admin au lieu de le supprimer : on met `actif = false`. Il existe toujours mais ne peut plus se connecter. C'est plus propre que supprimer (on garde l'historique).
 
@@ -64,6 +69,7 @@ Ils sont créés par un **admin déjà existant**, depuis la page **« Gestion d
 | `mot_de_passe_hash` | L'empreinte du mot de passe (jamais le mot de passe). |
 | `nom` | Le nom affiché de l'admin. |
 | `mention` | La mention dont il s'occupe. |
+| `super_admin` | `true` = super admin (gère les comptes) ; `false` = admin normal. |
 | `actif` | `true` = peut se connecter, `false` = bloqué. |
 | `date_creation` | Quand le compte a été créé. |
 
@@ -114,6 +120,7 @@ Sur le **tableau de bord**, l'admin voit **uniquement sa mention** :
 - la « liste des validés » de sa mention (`WHERE statut = 'VALIDE'`).
 
 > Le filtrage par mention est **automatique** : un admin d'Informatique ne verra jamais un dossier de Médecine.
+> Le **super admin** est celui qui gère les comptes ; il reste lui aussi rattaché à une mention pour le traitement des dossiers.
 
 ---
 
@@ -131,9 +138,9 @@ Sur le **tableau de bord**, l'admin voit **uniquement sa mention** :
 
 ### Créer un nouvel admin
 
-1. Se connecter avec un compte admin existant.
+1. Se connecter avec le **super admin**.
 2. Aller sur la page « Gestion des administrateurs ».
-3. Remplir : **identifiant**, **mot de passe**, **nom**, **mention**.
+3. Remplir : **identifiant**, **mot de passe**, **nom**, **mention** (cocher « super admin » seulement si nécessaire).
 4. Valider : le compte est créé, `actif = true`, le mot de passe est enregistré **haché**.
 
 ### Se connecter
@@ -153,9 +160,10 @@ Sur le **tableau de bord**, l'admin voit **uniquement sa mention** :
 
 ### Désactiver un admin
 
-1. Page « Gestion des administrateurs ».
-2. Mettre `actif = false` pour la personne concernée.
-3. Elle ne peut plus se connecter.
+1. Se connecter avec le **super admin**.
+2. Page « Gestion des administrateurs ».
+3. Mettre `actif = false` pour la personne concernée.
+4. Elle ne peut plus se connecter.
 
 ---
 
@@ -167,7 +175,7 @@ Sur le **tableau de bord**, l'admin voit **uniquement sa mention** :
 | Accès base (DAO) | `commun/dao/AdministrateurDao.java` |
 | Hachage / vérification | `commun/util/MotDePasse.java` |
 | Connexion / déconnexion | `commun/servlet/AdminLoginServlet.java`, `AdminLogoutServlet.java` |
-| Gestion des admins | `commun/servlet/AdminGestionServlet.java` |
+| Gestion des admins (super admin seulement) | `commun/servlet/AdminGestionServlet.java` |
 | Portier | `commun/filtre/AdminAuthFilter.java` |
 | Pages web | `webapp/admin/login.jsp`, `dashboard.jsp`, `admins.jsp` |
 
@@ -177,8 +185,7 @@ Sur le **tableau de bord**, l'admin voit **uniquement sa mention** :
 
 ## 8. Questions fréquentes
 
-- **J'ai oublié mon mot de passe.** Il n'y a pas de « mot de passe oublié » pour le moment : un autre admin le réinitialise depuis la page de gestion (nouveau mot de passe → nouvelle empreinte).
+- **J'ai oublié mon mot de passe.** Il n'y a pas de « mot de passe oublié » pour le moment : le **super admin** le réinitialise depuis la page de gestion (nouveau mot de passe → nouvelle empreinte).
 - **Je me connecte mais je ne vois aucun dossier.** Normalement tu ne vois que ta mention ; vérifie que ton champ `mention` correspond bien aux dossiers.
 - **« Identifiant ou mot de passe incorrect ».** Vérifie la casse, et que ton compte n'est pas passé à `actif = false`.
-- **On m'a dit que le paiement était « vérifié ».** C'est le programme qui le fait tout seul auprès de la banque ; l'admin n'intervient pas.
-```
+- **On m'a dit que le paiement était « vérifié ».** C'est le programme qui le fait tout seul en lisant le fichier de rapprochement de la banque ; l'admin n'intervient pas.
