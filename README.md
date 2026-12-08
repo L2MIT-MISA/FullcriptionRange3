@@ -1,142 +1,80 @@
-# Scolarité — socle du projet
+# FullcriptionRange3 — Scolarité
 
-Projet Maven multi-module pour les phases : **préinscription**, **inscription** et **réinscription** universitaires.
-Le socle utilise Jakarta EE 10, Maven et Java 17. Il ne contient pas encore de logique métier.
+Application web de **préinscription**, **inscription** et **réinscription** universitaires.
 
-## Modules
+- Spécifications fonctionnelles : [docs/specifications.md](docs/specifications.md)
+- Règles partagées entre les équipes (tables, URLs, session) : [docs/CONTRAT.md](docs/CONTRAT.md)
+- Règles de travail Git : [CONTRIBUTING.md](CONTRIBUTING.md)
 
-| Module | Rôle | Packaging | Dépendances |
-|---|---|---|---|
-| `common` | Éléments partagés : entités JPA, enums et exceptions | JAR | Aucune |
-| `preinscription` | Première phase du parcours | JAR | `common` |
-| `inscription` | Deuxième phase du parcours | JAR | `common` |
-| `reinscription` | Troisième phase du parcours | JAR | `common` |
-| `webapp` | Assemblage final déployable | WAR | Tous les modules |
+## Technologies
 
-Les modules métier ne dépendent jamais les uns des autres. Toute règle ou donnée réellement commune appartient à `common`.
+| Élément | Version |
+|---|---|
+| Java | 17 |
+| Serveur | Apache Tomcat **10.1** (10.0 et 9 ne sont pas compatibles) |
+| Web | Servlet 6.0, JSP 3.1, JSTL 3.0 |
+| Base de données | JDBC (SGBD à choisir) |
+| Build | Maven 3.9 |
 
-## Namespace Java simplifié
-
-Le chemin Java inutile `mg/univ/scolarite` a été supprimé. Le nouveau namespace racine est :
-
-```text
-mg.scolarite
-```
-
-Exemples :
-
-```text
-mg.scolarite.common.entity
-mg.scolarite.preinscription.boundary
-mg.scolarite.preinscription.control
-mg.scolarite.preinscription.entity
-mg.scolarite.inscription.boundary.dto
-mg.scolarite.reinscription.control
-mg.scolarite.webapp.config
-```
-
-Les identifiants Maven utilisent également `mg.scolarite` comme `groupId`.
+Tomcat ne fournit ni EJB, ni JPA, ni JAX-RS, ni CDI : ne pas les utiliser.
 
 ## Arborescence
 
 ```text
-Range3/
-├── pom.xml
-├── README.md
-├── CONTRIBUTING.md
-├── common/
-│   └── src/main/java/mg/scolarite/
-│       ├── entity/
-│       ├── enums/
-│       └── exception/
-├── preinscription/
-│   └── src/main/java/mg/scolarite/preinscription/
-│       ├── boundary/
-│       │   └── dto/
-│       ├── control/
-│       └── entity/
-├── inscription/
-│   └── src/main/java/mg/scolarite/inscription/
-│       ├── boundary/
-│       │   └── dto/
-│       └── control/
-├── reinscription/
-│   └── src/main/java/mg/scolarite/reinscription/
-│       ├── boundary/
-│       │   └── dto/
-│       ├── control/
-│       └── entity/
-└── webapp/
-    └── src/main/
-        ├── java/mg/scolarite/config/
-        ├── resources/META-INF/
-        └── webapp/
-            ├── Admission.jsp
-            ├── css/
-            │   └── admission.css
-            └── WEB-INF/web.xml
+FullcriptionRange3/
+|-- README.md
+|-- CONTRIBUTING.md
+|-- config.exemple.properties
+|-- docs/
+|   |-- specifications.md
+|   `-- CONTRAT.md
+|-- sql/
+|   `-- schema.sql
+`-- webapp/
+    |-- pom.xml
+    `-- src/main/
+        |-- java/mg/scolarite/
+        |   |-- commun/
+        |   |-- preinscription/   servlet, service, dao, modele
+        |   |-- inscription/      servlet, service, dao, modele
+        |   `-- reinscription/    servlet, service, dao, modele
+        |-- resources/
+        `-- webapp/
+            |-- WEB-INF/web.xml
+            |-- Admission.jsp
+            |-- preinscription/  inscription/  reinscription/
+            `-- css/  js/
 ```
 
-## Page d’accueil des admissions
+## Rôle des packages
 
-`Admission.jsp` présente les trois parcours disponibles :
+| Package | Contenu |
+|---|---|
+| `commun` | Connexion à la base, session, exceptions, éléments utilisés par plusieurs phases |
+| `<phase>.servlet` | Servlets `@WebServlet` : lecture de la requête, appel du service, renvoi vers la JSP |
+| `<phase>.service` | Règles métier (classes Java simples) |
+| `<phase>.dao` | Accès à la base en JDBC, uniquement avec `PreparedStatement` |
+| `<phase>.modele` | Classes Java simples correspondant aux tables |
 
-- Préinscription : nouvelle demande d’admission
-- Inscription : finalisation d’une préinscription
-- Réinscription : renouvellement d’une inscription
+Règle : une phase n'importe jamais une classe d'une autre phase. Ce qui est partagé va dans `commun`.
 
-Le fichier `WEB-INF/web.xml` désigne `Admission.jsp` comme page d’accueil du WAR. Lors du déploiement, l’application est donc disponible à la racine du contexte, par exemple :
+## Installation
+
+1. Créer la base, puis exécuter `sql/schema.sql`.
+2. Copier `config.exemple.properties` vers `webapp/src/main/resources/config.properties` et le remplir.
+   Ce fichier est ignoré par Git : il contient vos identifiants.
+
+## Compiler et déployer
+
+```bash
+cd webapp
+mvn package
+```
+
+Copier `webapp/target/scolarite.war` dans le dossier `webapps/` de Tomcat, démarrer Tomcat, puis ouvrir :
 
 ```text
 http://localhost:8080/scolarite/
 ```
 
-## Convention des packages métier
-
-Chaque module peut suivre une organisation BCE courte :
-
-- `boundary` : ressources JAX-RS et DTO ; traduction des requêtes et réponses
-- `control` : logique métier et EJB `@Stateless`
-- `entity` : entités JPA propres au module
-
-Le package `boundary.dto` reste facultatif : il ne doit contenir que les objets de transport utilisés par les API.
-
-## Organisation Git
-
-- `main` : branche stable et protégée
-- `develop` : branche d'intégration protégée
-- `feature/<module>-<description>` : nouvelle fonctionnalité
-- `hotfix/<description>` : correction urgente
-
-Exemples :
-
-```text
-feature/preinscription-formulaire
-feature/inscription-paiement
-feature/reinscription-controle
-feature/common-entites
-feature/webapp-assemblage
-```
-
-Ne jamais committer directement sur `main` ou `develop`. Toute modification passe par une branche puis une pull request.
-
-## Compilation
-
-Depuis la racine du dépôt :
-
-```bash
-mvn validate
-mvn compile
-mvn package
-```
-
-Pour compiler uniquement un module :
-
-```bash
-mvn -pl preinscription -am compile
-mvn -pl inscription -am compile
-mvn -pl reinscription -am compile
-mvn -pl webapp -am package
-```
-
-Voir [`CONTRIBUTING.md`](./CONTRIBUTING.md) pour les règles détaillées de travail en équipe.
+En cas d'erreur : consulter `logs/catalina.<date>.log` de Tomcat.
