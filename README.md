@@ -73,9 +73,9 @@ Enchaînement : Préinscription → (dossier accepté) → Inscription → (ann�
 | **Acteurs** | Étudiant Agent de scolarité Caisse ou banque, ou paiement mobile (MVola, Orange Money, Airtel Money) |
 | **Données à traiter** | Numéro de préinscription Données de la préinscription (reprises sans ressaisie) Données de paiement : montant, mode, référence de quittance, date Affectation : niveau, mention, groupe Matricule étudiant |
 | **Input** | Connexion au compte avec le numéro de préinscription Confirmation ou correction des informations Paiement des droits d'inscription Dépôt ou envoi des pièces complémentaires |
-| **Dossiers à fournir** | Fiche de préinscription imprimée Originaux ou copies certifiées du bac, de l'acte de naissance et de la CIN Quittance des droits d'inscription Certificat médical Photos d'identité (format carte) Fiche de renseignements signée |
-| **Traitement** | Vérification des pièces et du paiement Attribution du matricule Affectation à la formation, au niveau et au groupe Changement de statut : préinscrit → inscrit |
-| **Output** | Carte d'étudiant Certificat de scolarité Reçu d'inscription Accès au compte étudiant Liste des inscrits par mention et niveau |
+| **Dossiers à fournir** | Fiche de préinscription imprimée Originaux ou copies certifiées du bac, de l'acte de naissance et de la CIN, Quittance des droits d'inscription, Photos d'identité (format carte), Fiche de renseignements signée |
+| **Traitement** | Vérification des pièces et du paiement, Attribution du matricule, Affectation à la formation, au niveau et au groupe Changement de statut : préinscrit → inscrit |
+| **Output** | Carte d'étudiant, Certificat de scolarité, Reçu d'inscription, Accès au compte étudiant, Liste des inscrits par mention et niveau |
 
 # **4\. Phase 3 – Réinscription (selon vidéo V3)**
 
