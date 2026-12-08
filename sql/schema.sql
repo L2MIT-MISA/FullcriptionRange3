@@ -1,5 +1,5 @@
-Schéma de la base scolarite (PostgreSQL)
-Les tables sont décrites dans docs/CONTRAT.md.
+-- Schéma de la base scolarite (PostgreSQL)
+-- Les tables sont décrites dans docs/CONTRAT.md.
 
 
 -- ------------------------------------------------------------------
@@ -129,8 +129,9 @@ CREATE INDEX idx_document_candidat  ON document(candidat_id);
 
 -- Le hash PBKDF2 doit être généré avant l'exécution.
 -- Format : pbkdf2$<iterations>$<saltBase64>$<hashBase64>
+-- Compte de démonstration : admin / admin1234
 INSERT INTO administrateur (identifiant, mot_de_passe_hash, nom, mention, actif)
-VALUES ('admin', 'pbkdf2$REMPLACER$REMPLACER$REMPLACER', 'Administrateur initial', 'Informatique', TRUE);
+VALUES ('admin', 'pbkdf2$210000$pC9A/bKeGinYG7vndvHq0A==$pSghy4DqjGarQ9mVcLoaaozfcImwikajTaV0Fifw65o=', 'Administrateur initial', 'Informatique', TRUE);
 
 INSERT INTO annee_universitaire (libelle, date_ouverture, date_fermeture, active)
 VALUES ('2025-2026', DATE '2025-09-01', DATE '2026-08-31', TRUE);
