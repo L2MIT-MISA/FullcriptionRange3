@@ -17,9 +17,9 @@ public class EtudiantM1DAOImpl implements IEtudiantM1DAO
 {
     private Connection connection ;
 
-    public EtudiantM1DAOImpl(Connection connection)
+    public EtudiantM1DAOImpl() throws SQLException
     {
-        this.connection = connection ;
+        this.connection = DatabaseConnection.getConnection();
     }
 
     public List<Etudiant> getAllEtudiant() throws SQLException 

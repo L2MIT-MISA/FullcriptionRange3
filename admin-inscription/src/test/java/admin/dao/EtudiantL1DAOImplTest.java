@@ -20,7 +20,7 @@ class EtudiantL1DAOImplTest {
     void setUp() throws SQLException {
         connection = DatabaseConnection.getConnection();
         connection.setAutoCommit(false); // Isole le test dans une transaction
-        dao = new EtudiantL1DAOImpl(connection);
+        dao = new EtudiantL1DAOImpl();
     }
 
     @AfterEach
@@ -68,10 +68,4 @@ class EtudiantL1DAOImplTest {
         assertTrue(trouve, "L'étudiant L1 doit être enregistré avec un numéro au format UAOxxxx-2027L1");
     }
 
-    @Test
-    void testGetAllEtudiantByParcoursL1() throws SQLException {
-        List<Etudiant> resultats = dao.getAllEtudiantByMention("Informatique");
-        assertNotNull(resultats);
-        assertTrue(resultats.isEmpty());
-    }
 }

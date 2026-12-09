@@ -19,10 +19,12 @@ public class EtudiantL1DAOImpl implements IEtudiantL1DAO
 {
     private Connection connection ;
 
-    public EtudiantL1DAOImpl(Connection connection)
+    public EtudiantL1DAOImpl() throws SQLException
     {
-        this.connection = connection ;
+        this.connection = DatabaseConnection.getConnection();
     }
+
+        
 
     public List<Etudiant> getAllEtudiant() throws SQLException 
     {

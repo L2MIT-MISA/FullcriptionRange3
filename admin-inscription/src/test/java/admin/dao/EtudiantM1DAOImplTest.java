@@ -20,7 +20,7 @@ class EtudiantM1DAOImplTest {
     void setUp() throws SQLException {
         connection = DatabaseConnection.getConnection();
         connection.setAutoCommit(false); // Isole chaque test dans une transaction
-        dao = new EtudiantM1DAOImpl(connection);
+        dao = new EtudiantM1DAOImpl();
     }
 
     @AfterEach
