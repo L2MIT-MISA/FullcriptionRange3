@@ -20,7 +20,7 @@ class EtudiantL1DAOImplTest {
     void setUp() throws SQLException {
         connection = DatabaseConnection.getConnection();
         connection.setAutoCommit(false); // Isole le test dans une transaction
-        dao = new EtudiantL1DAOImpl();
+        dao = new EtudiantL1DAOImpl(connection);
     }
 
     @AfterEach
@@ -47,13 +47,13 @@ class EtudiantL1DAOImplTest {
             nouveauL1.setAdresse("Analakely");
             nouveauL1.setCin("101000111222");
             nouveauL1.setTelephone("0331234567");
-            nouveauL1.setNumeroBac("BAC2026-777");
-            nouveauL1.setAnneeBac((short) 2026);
+            nouveauL1.setNumeroBacc("BAC2026-777");
+            nouveauL1.setAnneeBacc((short) 2026);
         } catch (Exception e) {
             fail("Erreur d'initialisation L1 : " + e.getMessage());
         }
 
-        dao.ajouterEtudiant(nouveauL1); // ou ajouterEdutiant selon votre interface
+        dao.ajouterEtudiant(nouveauL1); 
 
         List<Etudiant> liste = dao.getAllEtudiantByMention("Informatique");
         assertFalse(liste.isEmpty());
@@ -70,7 +70,7 @@ class EtudiantL1DAOImplTest {
 
     @Test
     void testGetAllEtudiantByParcoursL1() throws SQLException {
-        List<Etudiant> resultats = dao.getAllEtudiantByParcours("Informatique", "ParcoursInexistant");
+        List<Etudiant> resultats = dao.getAllEtudiantByMention("Informatique");
         assertNotNull(resultats);
         assertTrue(resultats.isEmpty());
     }

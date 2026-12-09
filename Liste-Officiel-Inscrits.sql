@@ -83,6 +83,7 @@ CREATE TABLE inscrits_m1
     prenom VARCHAR(150) NOT NULL,
     date_naissance DATE NOT NULL,
     lieu_naissance VARCHAR(100) NOT NULL,
+    nationalite VARCHAR(100) NOT NULL,
 
 
     sexe VARCHAR(10)
@@ -119,6 +120,8 @@ CREATE TABLE inscrits_m1
             )
         )
 );
+
+
 
 -- ============================================================
 -- VERIFICATION (decommenter pour executer)

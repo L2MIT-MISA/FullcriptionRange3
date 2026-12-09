@@ -10,7 +10,7 @@ import java.util.ArrayList ;
 import java.util.List ;
 
 
-public interface IEtudiantM1 
+public interface IEtudiantM1DAO
 {
     List<Etudiant> getAllEtudiant() throws SQLException ;
 

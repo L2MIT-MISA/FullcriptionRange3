@@ -13,16 +13,16 @@ import java.util.ArrayList ;
 import java.util.List ;
 
 
-public class EtudiantM1DAOImpl implements IEtudiantM1
+public class EtudiantM1DAOImpl implements IEtudiantM1DAO
 {
     private Connection connection ;
 
-    public EtudiantM1DAOImpl()
+    public EtudiantM1DAOImpl(Connection connection)
     {
-        this.connection = DatabaseConnection.getConnection() ;
+        this.connection = connection ;
     }
 
-    List<Etudiant> getAllEtudiant() throws SQLException 
+    public List<Etudiant> getAllEtudiant() throws SQLException 
     {
         List<Etudiant> etudiants = new ArrayList<>();
 
@@ -67,7 +67,7 @@ public class EtudiantM1DAOImpl implements IEtudiantM1
 
     }
 
-    List<Etudiant> getAllEtudiantByMention(String mention) throws SQLException
+    public List<Etudiant> getAllEtudiantByMention(String mention) throws SQLException
     {
         List<Etudiant> etudiants = new ArrayList<>();
 
@@ -116,7 +116,7 @@ public class EtudiantM1DAOImpl implements IEtudiantM1
 
     }
 
-    List<Etudiant> getAllEtudiantByParcours(String mention , String parcours) throws SQLException 
+    public List<Etudiant> getAllEtudiantByParcours(String mention , String parcours) throws SQLException 
     {
 
         List<Etudiant> etudiants = new ArrayList<>();
@@ -160,6 +160,8 @@ public class EtudiantM1DAOImpl implements IEtudiantM1
 
                     etudiants.add(etudiant) ;
                 }
+
+                return etudiants ;
                 
             }
         }
@@ -167,12 +169,12 @@ public class EtudiantM1DAOImpl implements IEtudiantM1
     }
 
 
-    Etudiant rechercheParNom(String nom) throws SQLException 
+    public Etudiant rechercheParNom(String nom) throws SQLException 
     {
         return null ;
     }
 
-    void ajouterEtudiant(Etudiant etudiant) throws SQLException     
+    public void ajouterEtudiant(Etudiant etudiant) throws SQLException     
     {
         String sql = "INSERT INTO inscrits_m1 ("
                     + "nom, prenom, date_naissance, lieu_naissance , nationalite , sexe,"
@@ -207,7 +209,7 @@ public class EtudiantM1DAOImpl implements IEtudiantM1
 
     }
 
-    boolean supprimerEtudiant(Etudiant etudiant) throws SQLException 
+    public boolean supprimerEtudiant(Etudiant etudiant) throws SQLException 
     {
 
         return false ;

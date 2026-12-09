@@ -1,8 +1,7 @@
 package admin.dao ;
 
-
 import  admin.config.DatabaseConnection ;
-import admin.model.Etudiant;
+import  admin.model.Etudiant;
 
 
 
@@ -16,16 +15,16 @@ import java.util.ArrayList ;
 import java.util.List ;
 
 
-public class EtudiantL1DAOImpl implements IEtudiantL1
+public class EtudiantL1DAOImpl implements IEtudiantL1DAO
 {
     private Connection connection ;
 
-    public EtudiantL1DAOImpl()
+    public EtudiantL1DAOImpl(Connection connection)
     {
-        this.connection = DatabaseConnection.getConnection() ;
+        this.connection = connection ;
     }
 
-    List<Etudiant> getAllEtudiant() throws SQLException 
+    public List<Etudiant> getAllEtudiant() throws SQLException 
     {
         List<Etudiant> etudiants = new ArrayList<>();
 
@@ -59,7 +58,7 @@ public class EtudiantL1DAOImpl implements IEtudiantL1
                     result.getString("statut_inscription") ,
                     null ,
                     null
-                )
+                ) ;
 
                 etudiants.add(etudiant) ;
             }
@@ -70,7 +69,7 @@ public class EtudiantL1DAOImpl implements IEtudiantL1
 
     }
 
-    List<Etudiant> getAllEtudiantByMention(String mention) throws SQLException
+    public List<Etudiant> getAllEtudiantByMention(String mention) throws SQLException
     {
         List<Etudiant> etudiants = new ArrayList<>();
 
@@ -120,12 +119,12 @@ public class EtudiantL1DAOImpl implements IEtudiantL1
 
 
 
-    Etudiant rechercheParNom(String nom) throws SQLException 
+    public Etudiant rechercheParNom(String nom) throws SQLException 
     {
         return null ;
     }
 
-    void ajouterEtudiant(Etudiant etudiant) throws SQLException     
+    public void ajouterEtudiant(Etudiant etudiant) throws SQLException     
     {
         String sql = "INSERT INTO inscrits_l1 ("
                     + "nom, prenom, date_naissance, lieu_naissance , nationalite , sexe,"
@@ -158,7 +157,7 @@ public class EtudiantL1DAOImpl implements IEtudiantL1
 
     }
 
-    boolean supprimerEtudiant(Etudiant etudiant) throws SQLException 
+    public boolean supprimerEtudiant(Etudiant etudiant) throws SQLException 
     {
         return false ;
 

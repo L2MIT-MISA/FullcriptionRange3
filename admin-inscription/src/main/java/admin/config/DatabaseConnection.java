@@ -7,13 +7,12 @@ import java.sql.SQLException;
 public class DatabaseConnection {
 
     private static final String URL =
-        "jdbc:postgresql://localhost:5432/webmail_db";
+        "jdbc:postgresql://localhost:5432/gestion_inscriptions" ;
 
-        //WEB-MAIL%nATA-1595-JD
 
-    private static final String USER = "webmail_app";
+    private static final String USER = "inscription" ;
 
-    private static final String PASSWORD = "WEB-MAIL%nATA-1595-JD";
+    private static final String PASSWORD = "123456789";
 
     public static Connection getConnection() throws SQLException 
     {

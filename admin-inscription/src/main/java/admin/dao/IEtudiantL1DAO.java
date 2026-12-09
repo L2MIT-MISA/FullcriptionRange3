@@ -1,6 +1,5 @@
 package admin.dao ;
-
-import  admin.config;
+import admin.model.Etudiant;
 
 import java.sql.SQLException ;
 
@@ -8,7 +7,7 @@ import java.util.ArrayList ;
 import java.util.List ;
 
 
-public interface IEtudiantL1 
+public interface IEtudiantL1DAO 
 {
     List<Etudiant> getAllEtudiant() throws SQLException ;
 

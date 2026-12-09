@@ -20,7 +20,7 @@ class EtudiantM1DAOImplTest {
     void setUp() throws SQLException {
         connection = DatabaseConnection.getConnection();
         connection.setAutoCommit(false); // Isole chaque test dans une transaction
-        dao = new EtudiantM1DAOImpl();
+        dao = new EtudiantM1DAOImpl(connection);
     }
 
     @AfterEach
@@ -34,11 +34,13 @@ class EtudiantM1DAOImplTest {
     @Test
     void testAjouterEtRecupererEtudiantM1() throws SQLException {
         Etudiant nouveau = new Etudiant();
-        // Utilisez des setters sans exception ou adaptez avec try/catch selon EtudiantException
         try {
             nouveau.setNom("TEST_NOM");
             nouveau.setPrenom("TestPrenom");
             nouveau.setDateNaissance(LocalDate.of(2003, 3, 20));
+            nouveau.setLieuNaissance("Antananarivo");
+            nouveau.setNationalite("Malagasy");
+
             nouveau.setSexe("Masculin");
             nouveau.setMention("Informatique");
             nouveau.setParcours("IA et Data");
@@ -46,8 +48,8 @@ class EtudiantM1DAOImplTest {
             nouveau.setAdresse("Lot II A");
             nouveau.setCin("101999888777");
             nouveau.setTelephone("0321122233");
-            nouveau.setNumeroBac("BAC999");
-            nouveau.setAnneeBac((short) 2021);
+            nouveau.setNumeroBacc("BAC999");
+            nouveau.setAnneeBacc((short) 2021);
             nouveau.setLicence("Licence Informatique");
             nouveau.setAnneeLicence((short) 2025);
         } catch (Exception e) {
