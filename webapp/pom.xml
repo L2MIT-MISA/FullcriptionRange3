@@ -19,6 +19,7 @@
         <jsp.version>3.1.1</jsp.version>
         <jstl-api.version>3.0.0</jstl-api.version>
         <jstl-impl.version>3.0.1</jstl-impl.version>
+        <postgresql.version>42.7.8</postgresql.version>
         <junit.version>5.10.2</junit.version>
 
         <maven-compiler-plugin.version>3.13.0</maven-compiler-plugin.version>
@@ -53,11 +54,11 @@
             <version>${jstl-impl.version}</version>
         </dependency>
 
-        <!-- Pilote PostgreSQL -->
+        <!-- Pilote JDBC PostgreSQL, embarque dans le WAR -->
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
-            <version>42.7.4</version>
+            <version>${postgresql.version}</version>
             <scope>runtime</scope>
         </dependency>
 

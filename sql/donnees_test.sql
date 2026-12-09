@@ -17,17 +17,17 @@ INSERT INTO etudiant (matricule, nom, prenom) VALUES
     ('TEST2026A10', 'ANDRIAMAMPIANINA', 'Solo')
 ON CONFLICT (matricule) DO NOTHING;
 
-INSERT INTO annee_universitaire (libelle) VALUES
-    ('2016-2017'),
-    ('2017-2018'),
-    ('2018-2019'),
-    ('2019-2020'),
-    ('2020-2021'),
-    ('2021-2022'),
-    ('2022-2023'),
-    ('2023-2024'),
-    ('2024-2025'),
-    ('2025-2026')
+INSERT INTO annee_universitaire (libelle, date_ouverture, date_fermeture, active) VALUES
+    ('2016-2017', DATE '2016-09-01', DATE '2017-08-31', FALSE),
+    ('2017-2018', DATE '2017-09-01', DATE '2018-08-31', FALSE),
+    ('2018-2019', DATE '2018-09-01', DATE '2019-08-31', FALSE),
+    ('2019-2020', DATE '2019-09-01', DATE '2020-08-31', FALSE),
+    ('2020-2021', DATE '2020-09-01', DATE '2021-08-31', FALSE),
+    ('2021-2022', DATE '2021-09-01', DATE '2022-08-31', FALSE),
+    ('2022-2023', DATE '2022-09-01', DATE '2023-08-31', FALSE),
+    ('2023-2024', DATE '2023-09-01', DATE '2024-08-31', FALSE),
+    ('2024-2025', DATE '2024-09-01', DATE '2025-08-31', FALSE),
+    ('2025-2026', DATE '2025-09-01', DATE '2026-08-31', FALSE)
 ON CONFLICT (libelle) DO NOTHING;
 
 INSERT INTO resultat_annuel (etudiant_id, annee_universitaire_id, decision)

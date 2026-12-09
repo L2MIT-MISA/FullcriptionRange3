@@ -4,6 +4,7 @@ Application web de **préinscription**, **inscription** et **réinscription** un
 
 - Spécifications fonctionnelles : [docs/specifications.md](docs/specifications.md)
 - Règles partagées entre les équipes (tables, URLs, session) : [docs/CONTRAT.md](docs/CONTRAT.md)
+- Fonctionnement de l'administration (comptes, connexion) : [docs/administration.md](docs/administration.md)
 - Règles de travail Git : [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Technologies
