@@ -33,6 +33,8 @@ CREATE TABLE inscrits_l1
     nom VARCHAR(100) NOT NULL,
     prenom VARCHAR(150) NOT NULL,
     date_naissance DATE NOT NULL,
+    lieu_naissance VARCHAR(100) NOT NULL,
+    nationalite VARCHAR(100) NOT NULL,
 
     sexe VARCHAR(10)
         CHECK (sexe IN ('Masculin', 'Feminin')),
@@ -80,6 +82,8 @@ CREATE TABLE inscrits_m1
     nom VARCHAR(100) NOT NULL,
     prenom VARCHAR(150) NOT NULL,
     date_naissance DATE NOT NULL,
+    lieu_naissance VARCHAR(100) NOT NULL,
+
 
     sexe VARCHAR(10)
         CHECK (sexe IN ('Masculin', 'Feminin')),

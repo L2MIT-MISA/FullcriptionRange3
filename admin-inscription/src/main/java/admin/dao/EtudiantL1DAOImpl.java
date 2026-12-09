@@ -1,0 +1,166 @@
+package admin.dao ;
+
+
+import  admin.config.DatabaseConnection ;
+import admin.model.Etudiant;
+
+
+
+import java.sql.Connection ;
+import java.sql.PreparedStatement ;
+import java.sql.ResultSet ;
+import java.sql.SQLException ;
+
+import java.time.LocalDate ;
+import java.util.ArrayList ;
+import java.util.List ;
+
+
+public class EtudiantL1DAOImpl implements IEtudiantL1
+{
+    private Connection connection ;
+
+    public EtudiantL1DAOImpl()
+    {
+        this.connection = DatabaseConnection.getConnection() ;
+    }
+
+    List<Etudiant> getAllEtudiant() throws SQLException 
+    {
+        List<Etudiant> etudiants = new ArrayList<>();
+
+        String sql = "SELECT * FROM inscrits_l1 ORDER BY id" ;
+
+        try(PreparedStatement ps = connection.prepareStatement(sql) ;
+             ResultSet result = ps.executeQuery())
+        {
+
+            while(result.next())
+            {
+                Etudiant etudiant = new Etudiant(
+                    result.getInt("id") ,
+                    result.getString("numero_inscription") ,
+                    result.getString("nom") ,
+                    result.getString("prenom") ,
+                    result.getObject("date_naissance" , LocalDate.class) ,
+                    result.getString("lieu_naissance") ,
+                    result.getString("nationalite") ,   
+                    result.getString("sexe") ,
+                    result.getString("niveau") ,
+                    result.getString("mention") ,
+                    result.getString("parcours") ,
+                    result.getString("annee_univ") ,
+                    result.getString("adresse") ,
+                    result.getString("cin") ,
+                    result.getString("email") ,
+                    result.getString("telephone") ,
+                    result.getString("numero_bacc") ,
+                    result.getShort("annee_bacc") ,
+                    result.getString("statut_inscription") ,
+                    null ,
+                    null
+                )
+
+                etudiants.add(etudiant) ;
+            }
+            
+        }
+
+        return etudiants ;
+
+    }
+
+    List<Etudiant> getAllEtudiantByMention(String mention) throws SQLException
+    {
+        List<Etudiant> etudiants = new ArrayList<>();
+
+        String sql = "SELECT * FROM inscrits_l1 WHERE mention = ? ORDER BY id" ;
+
+        try(PreparedStatement ps = connection.prepareStatement(sql))
+        {
+            ps.setString(1 , mention) ;
+
+            try(ResultSet result = ps.executeQuery())
+            {
+                while(result.next())
+                {
+                    Etudiant etudiant = new Etudiant(
+                        result.getInt("id") ,
+                        result.getString("numero_inscription") ,
+                        result.getString("nom") ,
+                        result.getString("prenom") ,
+                        result.getObject("date_naissance" , LocalDate.class) ,
+                        result.getString("lieu_naissance") ,
+                        result.getString("nationalite") ,   
+                        result.getString("sexe") ,
+                        result.getString("niveau") ,
+                        result.getString("mention") ,
+                        result.getString("parcours") ,
+                        result.getString("annee_univ") ,
+                        result.getString("adresse") ,
+                        result.getString("cin") ,
+                        result.getString("email") ,
+                        result.getString("telephone") ,
+                        result.getString("numero_bacc") ,
+                        result.getShort("annee_bacc") ,
+                        result.getString("statut_inscription") ,
+                        null ,
+                        null
+                    ) ;
+
+                    etudiants.add(etudiant) ;
+                }
+
+                return etudiants ;
+            }
+            
+        }
+
+    }
+
+
+
+    Etudiant rechercheParNom(String nom) throws SQLException 
+    {
+        return null ;
+    }
+
+    void ajouterEtudiant(Etudiant etudiant) throws SQLException     
+    {
+        String sql = "INSERT INTO inscrits_l1 ("
+                    + "nom, prenom, date_naissance, lieu_naissance , nationalite , sexe,"
+                    + "mention, parcours, annee_univ,"
+                    + "adresse, cin, email, telephone,"
+                    + "numero_bacc, annee_bacc)"
+                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)" ;
+
+        try(PreparedStatement ps = connection.prepareStatement(sql))
+        {
+            ps.setString(1 , etudiant.getNom()) ;
+            ps.setString(2 , etudiant.getPrenom()) ;
+            ps.setObject(3 , etudiant.getDateNaissance()) ;
+            ps.setString(4  , etudiant.getLieuNaissance());
+            ps.setString(5 , etudiant.getNationalite()) ;
+            ps.setString(6 , etudiant.getSexe()) ;
+            ps.setString(7 , etudiant.getMention()) ;
+            ps.setString(8 , etudiant.getParcours()) ;  
+            ps.setString(9 , etudiant.getAnneeUniv()) ;
+            ps.setString(10 , etudiant.getAdresse()) ;
+            ps.setString(11 , etudiant.getCin()) ;
+            ps.setString(12 , etudiant.getEmail()) ;
+            ps.setString(13 , etudiant.getTelephone()) ;
+            ps.setString(14 , etudiant.getNumeroBacc()) ;
+            ps.setObject(15 , etudiant.getAnneeBacc() ,java.sql.Types.SMALLINT) ;
+
+            ps.executeUpdate() ;
+        }
+    
+
+    }
+
+    boolean supprimerEtudiant(Etudiant etudiant) throws SQLException 
+    {
+        return false ;
+
+    }
+}

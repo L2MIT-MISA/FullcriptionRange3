@@ -10,6 +10,8 @@ public class Etudiant
     private String nom;
     private String prenom;
     private LocalDate dateNaissance;
+    private String lieuNaissance;
+    private String nationalite;
     private String sexe;
 
     private String niveau;
@@ -38,7 +40,7 @@ public class Etudiant
 
     }
 
-    public Etudiant(int id, String numeroInscription, String nom, String prenom, LocalDate dateNaissance, String sexe,
+    public Etudiant(int id, String numeroInscription, String nom, String prenom, LocalDate dateNaissance,String lieuNaissance, String nationalite, String sexe,
             String niveau, String mention, String parcours, String anneeUniv, String adresse, String cin,
             String email, String telephone, String numeroBacc, Short anneeBacc, String statutInscription,
             String licence, Short anneeLicence)
@@ -48,6 +50,8 @@ public class Etudiant
             this.nom = nom;
             this.prenom = prenom;
             this.dateNaissance = dateNaissance;
+            this.lieuNaissance = lieuNaissance;
+            this.nationalite = nationalite ;
             this.sexe = sexe;
             this.niveau = niveau;
             this.mention = mention;
@@ -64,95 +68,117 @@ public class Etudiant
             this.anneeLicence = anneeLicence;
     }
 
-    public void setId(int id)
+    // Les Setters 
+
+    public void setId(int id) throws EtudiantException
     {
         this.id = id;
     }
 
-    public void setNumeroInscription(String numeroInscription)
+    public void setNumeroInscription(String numeroInscription) throws EtudiantException
     {
         this.numeroInscription = numeroInscription;
     }
 
-    public void setNom(String nom)
+    public void setNom(String nom) throws EtudiantException
     {
         this.nom = nom;
     }
 
-    public void setPrenom(String prenom)
+    public void setPrenom(String prenom) throws EtudiantException
     {
         this.prenom = prenom;
     }
 
-    public void setDateNaissance(LocalDate dateNaissance)
+    public void setDateNaissance(LocalDate dateNaissance) throws EtudiantException
     {
         this.dateNaissance = dateNaissance;
     }
 
-    public void setSexe(String sexe)
+    public void setLieuNaissance(String lieuNaissance) throws EtudiantException 
+    {
+        this.lieuNaissance = lieuNaissance ;
+    }
+
+    public void setNationalite(String nationalite) throws EtudiantException
+    {
+        this.nationalite = nationalite ;
+    }
+
+    public void setSexe(String sexe) throws EtudiantException
     {
         this.sexe = sexe;
     }
 
-    public void setNiveau(String niveau)
+    public void setNiveau(String niveau) throws EtudiantException
     {
         this.niveau = niveau;
     }
 
-    public void setMention(String mention)
+    public void setMention(String mention) throws EtudiantException
     {
         this.mention = mention;
     }
 
-    public void setParcours(String parcours)
+    public void setParcours(String parcours) throws EtudiantException
     {
         this.parcours = parcours;
     }
 
-    public void setAnneeUniv(String anneeUniv)
+    public void setAnneeUniv(String anneeUniv) throws EtudiantException
     {
         this.anneeUniv = anneeUniv ;
     }
 
-    public void setAdresse(String adresse)
+    public void setAdresse(String adresse) throws EtudiantException
     {
         this.adresse = adresse;
     }
 
-    public void setCin(String cin)
+    public void setCin(String cin) throws EtudiantException
     {
         this.cin = cin ;
     }
 
-    public void setTelephone(String telephone)
+    void setEmail(String email) throws EtudiantException
+    {
+        this.email = email ;
+    }
+
+
+
+    public void setTelephone(String telephone) throws EtudiantException
     {
         this.telephone = telephone ;
     }
 
-    public void setNumeroBac(String numeroBacc)
+    public void setNumeroBacc(String numeroBacc) throws EtudiantException
     {
         this.numeroBacc = numeroBacc ;
     }
 
-    public void setAnneeBac(Short anneeBacc)
+    public void setAnneeBacc(Short anneeBacc) throws EtudiantException
     {
         this.anneeBacc = anneeBacc ;
     }
 
-    public void setStatusInscription(String statutInscription)
+    public void setStatutInscription(String statutInscription) throws EtudiantException
     {
         this.statutInscription = statutInscription ;
     }
 
-    public void setLicence(String licence)
+    public void setLicence(String licence) throws EtudiantException
     {
         this.licence = licence ;
     }
 
-    public void setAnneeLicence(Short anneeLicence)
+    public void setAnneeLicence(Short anneeLicence) throws EtudiantException
     {
         this.anneeLicence = anneeLicence ;
+
     }
+
+    // Les Getters
 
 
     public int getId()
@@ -178,6 +204,16 @@ public class Etudiant
     public LocalDate getDateNaissance()
     {
         return this.dateNaissance ;
+    }
+
+    public String getLieuNaissance()
+    {
+        return this.lieuNaissance ;
+    }
+
+    public String getNationalite()
+    {
+        return this.nationalite ;
     }
 
     public String getSexe()
