@@ -1,23 +1,9 @@
-# Compilation Maven
 target/
-*.class
-
-# IDE
+*.war
 .idea/
 *.iml
-*.ipr
-*.iws
-.vscode/
 .classpath
 .project
 .settings/
-
-# Systeme
 .DS_Store
-Thumbs.db
-
-# Logs
-*.log
-
-# Configuration locale (identifiants BDD)
-config.properties
+tomcat-setenv.sh
