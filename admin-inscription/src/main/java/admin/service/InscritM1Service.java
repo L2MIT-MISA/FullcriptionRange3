@@ -3,6 +3,7 @@ package admin.service ;
 import admin.dao.IEtudiantM1DAO ;
 import admin.model.Etudiant ;
 
+import java.sql.SQLException;
 import java.util.ArrayList ;
 import java.util.List ;
 
@@ -24,7 +25,7 @@ public class InscritM1Service
         {
             return mDAO.getAllEtudiant() ;
         }
-        catch (Exception e)
+        catch (SQLException e)
         {
             throw new InscritException("Erreur lors de la recuperation des etudiants : " + e.getMessage());
         }
@@ -36,7 +37,7 @@ public class InscritM1Service
         {
             return mDAO.getAllEtudiantByMention(mention) ;
         }
-        catch (Exception e)
+        catch (SQLException e)
         {
             throw new InscritException("Erreur lors de la recuperation des etudiants par mention : " + e.getMessage());
         }
@@ -48,7 +49,7 @@ public class InscritM1Service
         {
             return mDAO.getAllEtudiantByParcours(mention, parcours) ;
         }
-        catch (Exception e)
+        catch (SQLException e)
         {
             throw new InscritException("Erreur lors de la recuperation des etudiants par mention et parcours : " + e.getMessage());
         }
@@ -67,7 +68,7 @@ public class InscritM1Service
         {
             mDAO.ajouterEtudiant(etudiant);
         }
-        catch (Exception e)
+        catch (SQLException e)
         {
             throw new InscritException("Erreur lors de l'ajout de l'étudiant : " + e.getMessage());
         }

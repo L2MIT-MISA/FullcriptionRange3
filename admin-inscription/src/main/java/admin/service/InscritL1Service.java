@@ -3,6 +3,7 @@ package admin.service ;
 import admin.dao.IEtudiantL1DAO ;
 import admin.model.Etudiant ;
 
+import java.sql.SQLException;
 import java.util.ArrayList ;
 import java.util.List ;
 
@@ -24,7 +25,7 @@ public class InscritL1Service
         {
             return lDAO.getAllEtudiant() ;
         }
-        catch (Exception e)
+        catch (SQLException e)
         {
             throw new InscritException("Erreur lors de la récupération des étudiants : " + e.getMessage());
         }
@@ -36,7 +37,7 @@ public class InscritL1Service
         {
             return lDAO.getAllEtudiantByMention(mention) ;
         }
-        catch (Exception e)
+        catch (SQLException e)
         {
             throw new InscritException("Erreur lors de la récupération des étudiants par mention : " + e.getMessage());
         }
@@ -53,7 +54,7 @@ public class InscritL1Service
         {
             lDAO.ajouterEtudiant(etudiant);
         }
-        catch (Exception e )
+        catch (SQLException e )
         {
             throw new InscritException("Erreur lors de l'ajout de l'étudiant : " + e.getMessage());
         }
