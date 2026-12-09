@@ -28,7 +28,10 @@ Toute modification passe par une pull request dédiée, relue par une personne d
 | `paiement` | référence bancaire, statut de vérification | commun |
 | `document` | type, fichier, statut de vérification | commun |
 | `inscription` | étudiant, formation, année, type, statut | inscription |
+| `etudiant` | matricule, nom, prénom | réinscription |
 | `resultat_annuel` | étudiant, année, décision du jury | réinscription |
+
+Le schéma minimal des trois tables nécessaires à cette vérification se trouve dans `sql/schema.sql`.
 
 ## Conventions de nommage
 

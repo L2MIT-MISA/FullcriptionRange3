@@ -109,6 +109,27 @@ CREATE TABLE document (
 );
 
 -- ------------------------------------------------------------------
+-- Tables réinscription
+-- ------------------------------------------------------------------
+
+CREATE TABLE etudiant (
+    id        BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    matricule VARCHAR(30)  NOT NULL UNIQUE,
+    nom       VARCHAR(100) NOT NULL,
+    prenom    VARCHAR(100)
+);
+
+CREATE TABLE resultat_annuel (
+    id                     BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    etudiant_id            BIGINT      NOT NULL REFERENCES etudiant(id),
+    annee_universitaire_id BIGINT      NOT NULL REFERENCES annee_universitaire(id),
+    decision               VARCHAR(20) NOT NULL,
+    CONSTRAINT ck_resultat_annuel_decision
+        CHECK (decision IN ('ADMIS', 'REDOUBLANT', 'EXCLU')),
+    CONSTRAINT uq_resultat_annuel UNIQUE (etudiant_id, annee_universitaire_id)
+);
+
+-- ------------------------------------------------------------------
 -- Index sur les clés étrangères et les filtres fréquents
 -- ------------------------------------------------------------------
 
@@ -119,6 +140,7 @@ CREATE INDEX idx_conseil_candidat   ON conseil_formation(candidat_id);
 CREATE INDEX idx_conseil_formation  ON conseil_formation(formation_id);
 CREATE INDEX idx_paiement_candidat  ON paiement(candidat_id);
 CREATE INDEX idx_document_candidat  ON document(candidat_id);
+CREATE INDEX idx_resultat_etudiant  ON resultat_annuel(etudiant_id);
 
 -- ------------------------------------------------------------------
 -- Données de référence (seeds)
@@ -126,9 +148,9 @@ CREATE INDEX idx_document_candidat  ON document(candidat_id);
 
 -- Le hash PBKDF2 doit être généré avant l'exécution.
 -- Format : pbkdf2$<iterations>$<saltBase64>$<hashBase64>
--- Ce premier compte est le SUPER ADMIN (super_admin = TRUE).
-INSERT INTO administrateur (identifiant, mot_de_passe_hash, nom, mention, super_admin, actif)
-VALUES ('admin', 'pbkdf2$REMPLACER$REMPLACER$REMPLACER', 'Super administrateur', 'Informatique', TRUE, TRUE);
+-- Compte de démonstration : admin / admin1234
+INSERT INTO administrateur (identifiant, mot_de_passe_hash, nom, mention, actif)
+VALUES ('admin', 'pbkdf2$210000$pC9A/bKeGinYG7vndvHq0A==$pSghy4DqjGarQ9mVcLoaaozfcImwikajTaV0Fifw65o=', 'Administrateur initial', 'Informatique', TRUE);
 
 INSERT INTO annee_universitaire (libelle, date_ouverture, date_fermeture, active)
 VALUES ('2025-2026', DATE '2025-09-01', DATE '2026-08-31', TRUE);
