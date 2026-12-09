@@ -13,8 +13,7 @@ public class Candidat
     private OffsetDateTime dateCreation;
     private OffsetDateTime dateTraitement;
 
-    public Candidat()
-    {};
+    public Candidat(){}
 
     public Candidat(String numeroPreinscription, Long anneeUniversitaireId, Long formationId, String statut)
     {
@@ -54,7 +53,8 @@ public class Candidat
         this.anneeUniversitaireId = anneeUniversitaireId;
     }
 
-    public Long getFormationId() {
+    public Long getFormationId()
+    {
         return formationId;
     }
 
@@ -92,5 +92,4 @@ public class Candidat
     {
         this.dateTraitement = dateTraitement;
     }
-
 }
