@@ -112,6 +112,27 @@ CREATE TABLE document (
 );
 
 -- ------------------------------------------------------------------
+-- Tables réinscription
+-- ------------------------------------------------------------------
+
+CREATE TABLE etudiant (
+    id        BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    matricule VARCHAR(30)  NOT NULL UNIQUE,
+    nom       VARCHAR(100) NOT NULL,
+    prenom    VARCHAR(100)
+);
+
+CREATE TABLE resultat_annuel (
+    id                     BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    etudiant_id            BIGINT      NOT NULL REFERENCES etudiant(id),
+    annee_universitaire_id BIGINT      NOT NULL REFERENCES annee_universitaire(id),
+    decision               VARCHAR(20) NOT NULL,
+    CONSTRAINT ck_resultat_annuel_decision
+        CHECK (decision IN ('ADMIS', 'REDOUBLANT', 'EXCLU')),
+    CONSTRAINT uq_resultat_annuel UNIQUE (etudiant_id, annee_universitaire_id)
+);
+
+-- ------------------------------------------------------------------
 -- Index sur les clés étrangères et les filtres fréquents
 -- ------------------------------------------------------------------
 
@@ -122,6 +143,7 @@ CREATE INDEX idx_conseil_candidat   ON conseil_formation(candidat_id);
 CREATE INDEX idx_conseil_formation  ON conseil_formation(formation_id);
 CREATE INDEX idx_paiement_candidat  ON paiement(candidat_id);
 CREATE INDEX idx_document_candidat  ON document(candidat_id);
+CREATE INDEX idx_resultat_etudiant  ON resultat_annuel(etudiant_id);
 
 -- ------------------------------------------------------------------
 -- Données de référence (seeds)
