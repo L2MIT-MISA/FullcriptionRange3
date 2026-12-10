@@ -42,6 +42,8 @@
             <span class="action">Renouveler →</span>
         </a>
     </section>
+
+    <p><a href="<%= request.getContextPath() %>/admin/inscrits">Administration — liste officielle des inscrits</a></p>
 </main>
 </body>
 </html>
