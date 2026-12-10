@@ -119,7 +119,20 @@ CREATE TABLE etudiant (
     id        BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     matricule VARCHAR(30)  NOT NULL UNIQUE,
     nom       VARCHAR(100) NOT NULL,
-    prenom    VARCHAR(100)
+    prenom    VARCHAR(100) NOT NULL,
+    sexe      CHAR(1)      NOT NULL,
+    date_naissance DATE NOT NULL,
+    lieu_naissance VARCHAR(120),
+    cin       VARCHAR(20),
+    email     VARCHAR(150),
+    num_telephone VARCHAR(30),
+    adresse   TEXT,
+    annee     VARCHAR(20)  NOT NULL,
+    decision  VARCHAR(20)  NOT NULL,
+    CONSTRAINT ck_etudiant_sexe
+        CHECK (sexe IN ('M', 'F')),
+    CONSTRAINT ck_etudiant_decision
+        CHECK (decision IN ('ADMIS', 'REDOUBLANT', 'EXCLU'))
 );
 
 CREATE TABLE resultat_annuel (
