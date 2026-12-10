@@ -6,7 +6,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Optional;
 
-import mg.scolarite.commun.ConnexionBd;
+import mg.scolarite.commun.util.ConnexionBD;
 import mg.scolarite.reinscription.modele.ResultatAnnuel;
 
 
@@ -21,7 +21,7 @@ public class ResultatAnnuelDao {
 
     public Optional<ResultatAnnuel> trouverParMatriculeEtAnnee(String matricule, String annee)
             throws SQLException {
-        try (Connection cn = ConnexionBd.ouvrir();
+        try (Connection cn = ConnexionBD.getConnexion();
              PreparedStatement ps = cn.prepareStatement(SQL_PAR_MATRICULE_ET_ANNEE)) {
             ps.setString(1, matricule);
             ps.setString(2, annee);
