@@ -1,4 +1,4 @@
-package mg.scolarite.preinscription.modele;
+package mg.scolarite.preinscription.service.ocr;
 
 public class OcrResult 
 {

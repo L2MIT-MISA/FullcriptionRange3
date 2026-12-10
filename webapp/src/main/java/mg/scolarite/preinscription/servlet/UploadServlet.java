@@ -1,4 +1,4 @@
-package mg.scolarite.preinscription.modele;
+package mg.scolarite.preinscription.servlet;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
@@ -7,6 +7,8 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.Part;
+import mg.scolarite.preinscription.service.ocr.OcrResult;
+import mg.scolarite.preinscription.service.ocr.OcrService;
 
 import java.io.File;
 import java.io.IOException;
