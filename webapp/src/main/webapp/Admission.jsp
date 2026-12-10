@@ -15,7 +15,9 @@
     </header>
 
     <section class="choices" aria-label="Types d’admission">
-        <a class="choice" href="<%= request.getContextPath() %>/Admission.jsp?phase=preinscription">
+        
+        <a class="choice" href="<%= request.getContextPath() %>/preinscription">
+
             <span class="number">1</span>
             <div>
                 <h2>Préinscription</h2>

@@ -25,6 +25,7 @@ public class Identite{
         this.sexe = sexe;
         this.nationalite = nationalite;
         this.adresse = adresse;
+        this.telephone = telephone;
         this.email = email;
         this.dateDeNaissance = dateDeNaissance ;
         this.lieuDeNaissance =  lieuDeNaissance ;
