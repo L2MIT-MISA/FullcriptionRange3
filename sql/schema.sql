@@ -1,7 +1,3 @@
--- Schéma de la base scolarite (PostgreSQL)
--- Les tables sont décrites dans docs/CONTRAT.md.
-
-
 -- ------------------------------------------------------------------
 -- Tables communes
 -- ------------------------------------------------------------------
@@ -12,6 +8,7 @@ CREATE TABLE administrateur (
     mot_de_passe_hash VARCHAR(255) NOT NULL,
     nom               VARCHAR(120) NOT NULL,
     mention           VARCHAR(120) NOT NULL,
+    super_admin       BOOLEAN      NOT NULL DEFAULT FALSE,   -- TRUE = gère les comptes admin
     actif             BOOLEAN      NOT NULL DEFAULT TRUE,
     date_creation     TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
