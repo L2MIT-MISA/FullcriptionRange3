@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr" data-parcours="preinscription">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Préinscription — Portail d'Admission Universitaire</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="preinscription.css">
+</head>
+<body>
+
+<div class="top-accent-bar"></div>
+
+<header class="navbar">
+  <a href="#" class="brand">
+    <div class="brand-crest" aria-hidden="true">U</div>
+    <div>
+      <span class="brand-title">Portail Universitaire</span>
+      <span class="brand-subtitle">Direction de la Scolarité</span>
+    </div>
+  </a>
+  <span class="year-pill">Année 2026 — 2027</span>
+</header>
+
+<main class="page-container">
+  <div class="workspace-grid">
+
+    <!-- ============ COLONNE GAUCHE : FORMULAIRE ============ -->
+    <section class="form-card">
+      <div class="card-header">
+        <div class="badge-parcours"><span class="badge-dot"></span>Parcours : Préinscription en 1ère année</div>
+        <h1>Dossier de préinscription</h1>
+        <p class="subtitle">Complétez chaque étape pour passer à la suivante. Vos informations restent saisies si vous revenez en arrière.</p>
+      </div>
+
+      <div class="stepper-wrapper">
+        <div class="stepper-desktop">
+          <button type="button" class="step-item step-active" data-pas="0"><span class="step-circle">1</span><span class="step-label">Identité</span></button>
+          <button type="button" class="step-item step-pending" data-pas="1"><span class="step-circle">2</span><span class="step-label">Baccalauréat</span></button>
+          <button type="button" class="step-item step-pending" data-pas="2"><span class="step-circle">3</span><span class="step-label">Formation</span></button>
+          <button type="button" class="step-item step-pending" data-pas="3"><span class="step-circle">4</span><span class="step-label">Pièces</span></button>
+          <button type="button" class="step-item step-pending" data-pas="4"><span class="step-circle">5</span><span class="step-label">Paiement</span></button>
+          <button type="button" class="step-item step-pending" data-pas="5"><span class="step-circle">6</span><span class="step-label">Vérification</span></button>
+        </div>
+        <div class="stepper-mobile">
+          <div class="stepper-mobile-line"><span id="mobTexte">Étape 1 sur 6 : Identité</span><span id="mobPct">17%</span></div>
+          <div class="progress-bar-bg"><div class="progress-bar-fill" id="mobBarre"></div></div>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <!-- Dans la JSP : action="<%= request.getContextPath() %>/preinscription/soumettre" -->
+        <form id="form" method="post" action="preinscription/soumettre" enctype="multipart/form-data" novalidate>
+
+          <!-- Étape 1 : Identité -->
+          <fieldset class="etape active">
+            <div class="section-header"><h2>1. Identité</h2><span class="section-hint">Champs obligatoires (<span class="required">*</span>)</span></div>
+            <div class="form-grid">
+              <div class="form-group"><label for="nom">Nom <span class="required">*</span></label><input type="text" id="nom" name="nom" autocomplete="family-name" required></div>
+              <div class="form-group"><label for="prenom">Prénoms <span class="required">*</span></label><input type="text" id="prenom" name="prenom" autocomplete="given-name" required></div>
+
+              <div class="form-group full-width" data-nom="Sexe">
+                <span class="label">Sexe <span class="required">*</span></span>
+                <div class="radio-cards">
+                  <label class="radio-card"><input type="radio" name="sexe" value="F" required> Féminin</label>
+                  <label class="radio-card"><input type="radio" name="sexe" value="M"> Masculin</label>
+                </div>
+              </div>
+
+              <div class="form-group"><label for="nationalite">Nationalité</label><input type="text" id="nationalite" name="nationalite" value="Malagasy"></div>
+              <div class="form-group"><label for="dateNaissance">Date de naissance <span class="required">*</span></label><input type="date" id="dateNaissance" name="dateNaissance" required></div>
+              <div class="form-group full-width"><label for="lieuNaissance">Lieu de naissance <span class="required">*</span></label><input type="text" id="lieuNaissance" name="lieuNaissance" required></div>
+              <div class="form-group"><label for="telephone">Téléphone <span class="required">*</span></label><input type="tel" id="telephone" name="telephone" placeholder="034 12 345 67" autocomplete="tel" required></div>
+              <div class="form-group"><label for="email">Adresse e-mail <span class="required">*</span></label><input type="email" id="email" name="email" placeholder="nom@exemple.mg" autocomplete="email" required></div>
+              <div class="form-group full-width"><label for="adresse">Adresse</label><textarea id="adresse" name="adresse" autocomplete="street-address"></textarea><span class="helper-text">Facultatif.</span></div>
+            </div>
+          </fieldset>
+
+          <!-- Étape 2 : Baccalauréat -->
+          <fieldset class="etape">
+            <div class="section-header"><h2>2. Baccalauréat</h2><span class="section-hint">Malagasy ou étranger</span></div>
+            <div class="form-grid">
+              <div class="form-group"><label for="serie">Série <span class="required">*</span></label>
+                <select id="serie" name="serie" required>
+                  <option value="">Choisir une série</option>
+                  <option>A1</option><option>A2</option><option>C</option><option>D</option>
+                  <option>L</option><option>OSE</option><option>S</option><option>TECH</option>
+                </select></div>
+              <div class="form-group"><label for="mentionBac">Mention <span class="required">*</span></label>
+                <select id="mentionBac" name="mentionBac" required>
+                  <option value="">Choisir une mention</option>
+                  <option>Passable</option><option>Assez bien</option><option>Bien</option><option>Très bien</option>
+                </select></div>
+              <div class="form-group"><label for="numeroBac">Numéro de baccalauréat <span class="required">*</span></label><input type="text" id="numeroBac" name="numeroBac" required><span class="helper-text">Figurant sur votre convocation officielle.</span></div>
+              <div class="form-group"><label for="anneeObtention">Année d'obtention <span class="required">*</span></label><input type="number" id="anneeObtention" name="anneeObtention" min="1980" max="2026" placeholder="2026" required></div>
+            </div>
+          </fieldset>
+
+          <!-- Étape 3 : Formation -->
+          <fieldset class="etape">
+            <div class="section-header"><h2>3. Formation demandée</h2><span class="section-hint">Mention / parcours</span></div>
+            <div class="form-grid">
+              <div class="form-group full-width"><label for="formationId">Formation <span class="required">*</span></label>
+                <select id="formationId" name="formationId" required>
+                  <option value="">Choisir une formation</option>
+                  <!-- Options générées par la JSP à partir de la liste « formations » -->
+                  <option value="1">Informatique et Technologie — Génie logiciel</option>
+                  <option value="2">Mathématiques et Informatique</option>
+                  <option value="3">Physique et Applications</option>
+                </select></div>
+            </div>
+          </fieldset>
+
+          <!-- Étape 4 : Pièces -->
+          <fieldset class="etape">
+            <div class="section-header"><h2>4. Pièces justificatives</h2><span class="section-hint">PDF, JPG ou PNG</span></div>
+            <div class="documents-list">
+              <div class="doc-item">
+                <div class="doc-meta"><span class="doc-title">Carte d'identité nationale (CIN)</span><span class="doc-sub">Aucun fichier téléversé pour le moment</span></div>
+                <label class="btn-upload-sm"><input type="file" name="piece_CIN" accept=".pdf,.jpg,.jpeg,.png"><span>+ Importer</span></label>
+              </div>
+              <div class="doc-item">
+                <div class="doc-meta"><span class="doc-title">Acte de naissance</span><span class="doc-sub">Aucun fichier téléversé pour le moment</span></div>
+                <label class="btn-upload-sm"><input type="file" name="piece_ACTE_NAISSANCE" accept=".pdf,.jpg,.jpeg,.png"><span>+ Importer</span></label>
+              </div>
+              <div class="doc-item">
+                <div class="doc-meta"><span class="doc-title">Relevé de notes du baccalauréat</span><span class="doc-sub">Aucun fichier téléversé pour le moment</span></div>
+                <label class="btn-upload-sm"><input type="file" name="piece_RELEVE_NOTES" accept=".pdf,.jpg,.jpeg,.png"><span>+ Importer</span></label>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Étape 5 : Paiement -->
+          <fieldset class="etape">
+            <div class="section-header"><h2>5. Paiement des droits</h2><span class="section-hint">Versement bancaire</span></div>
+            <div class="form-grid">
+              <div class="form-group full-width"><label for="referenceBanque">Référence du versement <span class="required">*</span></label><input type="text" id="referenceBanque" name="referenceBanque" placeholder="BNI-2026-004521" required></div>
+              <div class="form-group"><label for="montant">Montant versé (Ar) <span class="required">*</span></label><input type="number" id="montant" name="montant" min="1" placeholder="50000" required></div>
+              <div class="form-group"><label for="datePaiement">Date du versement <span class="required">*</span></label><input type="date" id="datePaiement" name="datePaiement" required></div>
+            </div>
+          </fieldset>
+
+          <!-- Étape 6 : Vérification -->
+          <fieldset class="etape">
+            <div class="section-header"><h2>6. Vérification</h2><span class="section-hint">Dernière étape</span></div>
+            <p class="callout">Relisez votre dossier avec « Étape précédente » si besoin. Une fois envoyé, il sera examiné par la Scolarité.</p>
+            <label class="certif" data-nom="Certification">
+              <input type="checkbox" name="certification" value="oui" required>
+              <span>Je certifie que les informations et les pièces fournies sont exactes.</span>
+            </label>
+          </fieldset>
+
+          <p class="alert-error" id="erreur" role="alert" hidden></p>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-tertiary" id="btnPrec" hidden>← Étape précédente</button>
+            <div class="btn-group-right">
+              <button type="button" class="btn btn-primary" id="btnSuiv">Étape suivante →</button>
+              <button type="submit" class="btn btn-primary" id="btnEnvoyer" hidden>Envoyer mon dossier</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============ COLONNE DROITE : FICHE RÉCAPITULATIVE ============ -->
+    <aside class="summary-sidebar" aria-label="Récapitulatif du dossier">
+      <div class="summary-card">
+        <div class="summary-header"><span class="summary-title">Fiche du dossier</span><span class="summary-state">● En cours</span></div>
+        <div class="summary-row"><span class="summary-label">Référence dossier</span><span class="summary-value">Attribuée à l'envoi</span></div>
+        <div class="summary-row"><span class="summary-label">Candidat</span><span class="summary-value" id="sCandidat">—</span></div>
+        <div class="summary-row"><span class="summary-label">Démarche</span><span class="summary-value" style="color:var(--parcours-accent)">Préinscription (L1)</span></div>
+        <div class="summary-row"><span class="summary-label">Formation demandée</span><span class="summary-value" id="sFormation">—</span></div>
+        <div class="checklist-mini" id="checklist">
+          <div class="check-item"><span>Identité</span><b></b></div>
+          <div class="check-item"><span>Baccalauréat</span><b></b></div>
+          <div class="check-item"><span>Formation</span><b></b></div>
+          <div class="check-item"><span>Pièces justificatives</span><b></b></div>
+          <div class="check-item"><span>Paiement</span><b></b></div>
+          <div class="check-item"><span>Vérification</span><b></b></div>
+        </div>
+      </div>
+      <div class="help-box"><strong>Assistance Scolarité</strong>Une étape ne peut être validée que si ses champs obligatoires sont complets. Vous pouvez revenir à tout moment sur une étape déjà faite.</div>
+    </aside>
+
+  </div>
+</main>
+
+<script>
+(function () {
+  var form = document.getElementById('form');
+  var etapes = [].slice.call(form.querySelectorAll('.etape'));
+  var pas = [].slice.call(document.querySelectorAll('.step-item'));
+  var bilan = [].slice.call(document.querySelectorAll('#checklist .check-item b'));
+  var noms = ['Identité', 'Baccalauréat', 'Formation', 'Pièces', 'Paiement', 'Vérification'];
+  var N = etapes.length, cur = 0;
+  var btnPrec = document.getElementById('btnPrec'), btnSuiv = document.getElementById('btnSuiv'),
+      btnEnv = document.getElementById('btnEnvoyer'), zoneErr = document.getElementById('erreur');
+
+  var d = new Date(), today = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  form.dateNaissance.max = today; form.datePaiement.max = today;
+
+  function champs(i) { return [].slice.call(etapes[i].querySelectorAll('input, select, textarea')); }
+
+  function premierInvalide(i) {
+    var cs = champs(i);
+    for (var k = 0; k < cs.length; k++) {
+      var c = cs[k], txt = c.tagName === 'TEXTAREA' || c.type === 'text' || c.type === 'tel';
+      c.setCustomValidity(c.required && txt && !c.value.trim() ? 'Ce champ est obligatoire.' : '');
+      if (!c.checkValidity()) return c;
+    }
+    return null;
+  }
+
+  function signaler(c) {
+    var g = c.closest('[data-nom], .form-group'), lab = g && (g.dataset.nom || (g.querySelector('label, .label') || {}).textContent);
+    var cible = c.closest('.radio-cards, .certif') || c;
+    cible.classList.add('is-invalid');
+    zoneErr.textContent = (lab ? lab.replace('*', '').trim() + ' : ' : '') + c.validationMessage;
+    zoneErr.hidden = false;
+    c.focus();
+  }
+
+  function maj(sansFocus) {
+    etapes.forEach(function (e, k) { e.classList.toggle('active', k === cur); });
+    pas.forEach(function (p, k) {
+      p.className = 'step-item ' + (k < cur ? 'step-done' : k === cur ? 'step-active' : 'step-pending');
+      p.querySelector('.step-circle').textContent = k < cur ? '✓' : k + 1;
+      k === cur ? p.setAttribute('aria-current', 'step') : p.removeAttribute('aria-current');
+      bilan[k].textContent = k < cur ? 'Complet' : k === cur ? 'En cours' : 'À faire';
+      bilan[k].className = k < cur ? 'ok' : k === cur ? 'now' : 'todo';
+    });
+    document.getElementById('mobTexte').textContent = 'Étape ' + (cur + 1) + ' sur ' + N + ' : ' + noms[cur];
+    var pct = Math.round((cur + 1) / N * 100);
+    document.getElementById('mobPct').textContent = pct + '%';
+    document.getElementById('mobBarre').style.width = pct + '%';
+    btnPrec.hidden = cur === 0; btnSuiv.hidden = cur === N - 1; btnEnv.hidden = cur !== N - 1;
+    zoneErr.hidden = true;
+    if (!sansFocus) { form.scrollIntoView({ block: 'start' }); champs(cur)[0].focus({ preventScroll: true }); }
+  }
+
+  function allerA(cible) {
+    if (cible <= cur) { cur = cible; maj(); return; }
+    for (var i = cur; i < cible; i++) {
+      var c = premierInvalide(i);
+      if (c) { cur = i; maj(); signaler(c); return; }
+    }
+    cur = cible; maj();
+  }
+
+  btnSuiv.onclick = function () { allerA(cur + 1); };
+  btnPrec.onclick = function () { cur--; maj(); };
+  pas.forEach(function (p, k) { p.onclick = function () { allerA(k); }; });
+
+  form.addEventListener('input', function () {
+    zoneErr.hidden = true;
+    [].forEach.call(form.querySelectorAll('.is-invalid'), function (e) { e.classList.remove('is-invalid'); });
+    document.getElementById('sCandidat').textContent = (form.prenom.value + ' ' + form.nom.value).trim() || '—';
+  });
+  form.formationId.addEventListener('change', function () {
+    var o = form.formationId.selectedOptions[0];
+    document.getElementById('sFormation').textContent = o && o.value ? o.textContent : '—';
+  });
+
+  // Pièces : passage à l'état « fichier prêt »
+  [].forEach.call(form.querySelectorAll('.doc-item input[type=file]'), function (f) {
+    f.addEventListener('change', function () {
+      var row = f.closest('.doc-item'), fic = f.files[0];
+      row.classList.toggle('doc-verified', !!fic);
+      row.querySelector('.doc-sub').textContent = fic ? fic.name + ' (' + Math.max(1, Math.round(fic.size / 1024)) + ' Ko) — Prêt pour contrôle' : 'Aucun fichier téléversé pour le moment';
+      row.querySelector('.btn-upload-sm span').textContent = fic ? 'Remplacer' : '+ Importer';
+    });
+  });
+
+  form.addEventListener('submit', function (e) {
+    if (cur < N - 1) { e.preventDefault(); allerA(cur + 1); return; }
+    for (var i = 0; i < N; i++) {
+      var c = premierInvalide(i);
+      if (c) { e.preventDefault(); cur = i; maj(); signaler(c); return; }
+    }
+    btnEnv.disabled = true;
+  });
+  window.addEventListener('pageshow', function () { btnEnv.disabled = false; });
+
+  maj(true);
+})();
+</script>
+</body>
+</html>
