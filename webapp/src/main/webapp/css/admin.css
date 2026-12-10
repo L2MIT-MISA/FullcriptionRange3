@@ -62,6 +62,42 @@
     border-radius: 10px;
 }
 
+.erreur:empty {
+    display: none;
+}
+
+.champ-mdp {
+    position: relative;
+}
+
+.champ-mdp input {
+    padding-right: 96px;
+}
+
+.reveler {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    padding: 8px 10px;
+    color: var(--bleu);
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.reveler:hover {
+    background: var(--bleu-clair);
+}
+
+.reveler:focus-visible {
+    outline: 2px solid #94b2df;
+    outline-offset: 2px;
+}
+
 .lien {
     margin: 18px 0 0;
     text-align: center;
