@@ -74,4 +74,22 @@ public class InscritM1Service
         }
         
     }
+
+    public boolean modifierInscrit(Etudiant etudiant) throws InscritException
+    {
+        if(etudiant == null)
+        {
+            throw new IllegalArgumentException("L'étudiant ne peut pas être nul.");
+        }
+
+        try
+        {
+            return mDAO.modifierEtudiant(etudiant) ;
+        }
+        catch (SQLException e)
+        {
+            throw new InscritException("Modification echouer!") ;
+        }
+
+    }
 }
