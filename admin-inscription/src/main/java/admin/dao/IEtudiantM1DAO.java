@@ -20,6 +20,8 @@ public interface IEtudiantM1DAO
 
     void ajouterEtudiant(Etudiant etudiant) throws SQLException ;
 
+    boolean modifierEtudiant(Etudiant etudiant) throws SQLException ;
+
     boolean supprimerEtudiant(Etudiant etudiant) throws SQLException ;
 
     List<Etudiant> getAllEtudiantByParcours(String mention , String parcours) throws SQLException ;

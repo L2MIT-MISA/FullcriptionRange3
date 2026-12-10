@@ -13,10 +13,11 @@ public interface IEtudiantL1DAO
 
     List<Etudiant> getAllEtudiantByMention(String mention) throws SQLException ;
 
-
     Etudiant rechercheParNom(String nom) throws SQLException ;
 
     void ajouterEtudiant(Etudiant etudiant) throws SQLException ;
+
+    boolean modifierEtudiant(Etudiant etudiant) throws SQLException ;
 
     boolean supprimerEtudiant(Etudiant etudiant) throws SQLException ;
 }
