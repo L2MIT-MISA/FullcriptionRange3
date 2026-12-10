@@ -8,7 +8,7 @@ public final class Dossier
     private final long id;
     private final String numeroBacc, niveau, mention, parcours;
     private final Map<String, String> valeurs = new LinkedHashMap<>();
-    private final boolean infosConfirmees, sansCin, soumis;
+    private boolean infosConfirmees, sansCin, soumis;
     private String numeroInscription;
 
     public Dossier(long id, String niveau, String numeroBacc, String mention, String parcours)
