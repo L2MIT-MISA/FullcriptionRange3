@@ -1,3 +1,5 @@
+//regles metiers et constantes du module d'inscription
+
 package mg.scolarite.inscription.config;
 
 import java.util.Arrays;
@@ -12,7 +14,7 @@ public final class ReglesMetier {
     private ReglesMetier() {}
 
     public static final int MAJORITE = 18;
-    public static final long TAILLE_MAX = 5L * 1024 * 1024;
+    public static final long TAILLE_MAX = 5L * 1024 * 1024; //taille max d'un fichier,....soir 5 Mo
     public static final int ANNEE_MIN = 1950;
     public static final int ANNEE_MAX = 2100;
     public static final int ANNEE_NAISSANCE_MIN = 1900;
