@@ -16,7 +16,7 @@ import mg.scolarite.commun.util.ConnexionBD;
 public class AdministrateurDao
 {
     private static final String COLONNES =
-            "id, identifiant, mot_de_passe_hash, nom, mention, actif, date_creation";
+            "id, identifiant, mot_de_passe_hash, nom, mention, super_admin, actif, date_creation";
 
     public Optional<Administrateur> trouverParIdentifiant(String identifiant) throws SQLException
     {
@@ -45,6 +45,7 @@ public class AdministrateurDao
         administrateur.setMotDePasseHash(resultat.getString("mot_de_passe_hash"));
         administrateur.setNom(resultat.getString("nom"));
         administrateur.setMention(resultat.getString("mention"));
+        administrateur.setSuperAdmin(resultat.getBoolean("super_admin"));
         administrateur.setActif(resultat.getBoolean("actif"));
         administrateur.setDateCreation(resultat.getObject("date_creation", OffsetDateTime.class));
         return administrateur;
