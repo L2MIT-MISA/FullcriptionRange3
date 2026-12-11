@@ -14,10 +14,6 @@ Toute modification passe par une pull request dédiée, relue par une personne d
 | Inscription | `/inscription` | `webapp/inscription/` |
 | Réinscription | `/reinscription` | `webapp/reinscription/` |
 
-Une équipe ne déclare que des URLs commençant par le nom de sa phase (ex. `/reinscription/paiement`).
-
-La première étape de réinscription vérifie le matricule et le résultat de l'année précédente. Après validation, le matricule est stocké dans la session sous `matricule` puis l'application redirige vers `/reinscription/informations` (étape suivante à implémenter).
-
 ## Tables
 
 | Table | Contenu principal | Phase propriétaire |
