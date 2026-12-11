@@ -1,8 +1,6 @@
-
 db.url=jdbc:postgresql://localhost:5432/gestion_inscriptions
 db.utilisateur=inscription
 db.motdepasse=changer_moi
 
 admin.identifiant=admin
-admin.mot_de_passe_hash=pbkdf2$210000$pC9A/bKeGinYG7vndvHq0A==$pSghy4DqjGarQ9mVcLoaaozfcImwikajTaV0Fifw65o=
 admin.mot_de_passe_hash=pbkdf2$210000$pC9A/bKeGinYG7vndvHq0A==$pSghy4DqjGarQ9mVcLoaaozfcImwikajTaV0Fifw65o=
