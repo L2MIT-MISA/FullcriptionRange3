@@ -156,6 +156,19 @@ CREATE TABLE reinscription (
     CONSTRAINT uq_reinscription UNIQUE (etudiant_id, annee_universitaire_id)
 );
 
+-- table de reference bancaire pour reinscription
+CREATE TABLE reference_bancaire (
+    code        VARCHAR(8) PRIMARY KEY,
+    utilisee    BOOLEAN     NOT NULL DEFAULT FALSE,
+    etudiant_id INT      REFERENCES etudiant(id),
+
+    CONSTRAINT ck_reference_bancaire_code
+        CHECK (char_length(code) > 0 AND code = upper(code) AND code !~ '[[:space:]]'),
+
+    CONSTRAINT ck_reference_bancaire_coherence
+        CHECK (utilisee = (etudiant_id IS NOT NULL))
+);
+
 -- ------------------------------------------------------------------
 -- Index sur les clés étrangères et les filtres fréquents
 -- ------------------------------------------------------------------
@@ -169,6 +182,7 @@ CREATE INDEX idx_paiement_candidat  ON paiement(candidat_id);
 CREATE INDEX idx_document_candidat  ON document(candidat_id);
 CREATE INDEX idx_resultat_etudiant  ON resultat_annuel(etudiant_id);
 CREATE INDEX idx_reinscription_annee ON reinscription(annee_universitaire_id);
+CREATE INDEX idx_reference_bancaire_etudiant ON reference_bancaire(etudiant_id);
 
 -- ------------------------------------------------------------------
 -- Données de référence (seeds)
