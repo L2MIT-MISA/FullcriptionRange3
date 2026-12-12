@@ -18,7 +18,10 @@ public class Etudiant
     private String annee;
     private String decision;
 
-    public Etudiant() { }
+    public Etudiant() 
+    {
+
+    }
 
     public Etudiant( int id, String matricule, String nom, String prenom, String sexe, String dateNaissance, String lieuNaissance, String cin, String email, String numTel, String adresse, String annee, String decision)
     {

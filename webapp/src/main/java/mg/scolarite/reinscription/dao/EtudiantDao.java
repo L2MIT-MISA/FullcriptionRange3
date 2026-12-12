@@ -19,8 +19,7 @@ public class EtudiantDao
     {
         String sql = "SELECT " + COLONNES + " FROM etudiant WHERE matricule = ?";
 
-        try (Connection connexion = ConnexionBD.getConnexion();
-             PreparedStatement requete = connexion.prepareStatement(sql)) 
+        try (Connection connexion = ConnexionBD.getConnexion();PreparedStatement requete = connexion.prepareStatement(sql)) 
         {
             requete.setString(1, matricule);
             try (ResultSet resultat = requete.executeQuery()) 
@@ -37,7 +36,8 @@ public class EtudiantDao
     // Crée un objet Etudiant à partir des données d'un ResultSet
     private Etudiant read(ResultSet resultat) throws SQLException 
     {
-        Etudiant etudiant = new Etudiant(
+        Etudiant etudiant = new Etudiant
+        (
                 resultat.getInt("id"),
                 resultat.getString("matricule"),
                 resultat.getString("nom"),
