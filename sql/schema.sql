@@ -142,6 +142,20 @@ CREATE TABLE resultat_annuel (
     CONSTRAINT uq_resultat_annuel UNIQUE (etudiant_id, annee_universitaire_id)
 );
 
+-- Le numéro d'inscription est attribué par l'étape de validation du dossier ;
+-- cette table l'enregistre avec le niveau. Format : UAO0001-2026L2.
+CREATE TABLE reinscription (
+    id                     BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    etudiant_id            BIGINT      NOT NULL REFERENCES etudiant(id),
+    annee_universitaire_id BIGINT      NOT NULL REFERENCES annee_universitaire(id),
+    niveau                 VARCHAR(2)  NOT NULL,
+    numero_inscription     VARCHAR(30) NOT NULL UNIQUE,
+    date_reinscription     TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT ck_reinscription_niveau
+        CHECK (niveau IN ('L1', 'L2', 'L3', 'M1', 'M2')),
+    CONSTRAINT uq_reinscription UNIQUE (etudiant_id, annee_universitaire_id)
+);
+
 -- ------------------------------------------------------------------
 -- Index sur les clés étrangères et les filtres fréquents
 -- ------------------------------------------------------------------
@@ -154,6 +168,7 @@ CREATE INDEX idx_conseil_formation  ON conseil_formation(formation_id);
 CREATE INDEX idx_paiement_candidat  ON paiement(candidat_id);
 CREATE INDEX idx_document_candidat  ON document(candidat_id);
 CREATE INDEX idx_resultat_etudiant  ON resultat_annuel(etudiant_id);
+CREATE INDEX idx_reinscription_annee ON reinscription(annee_universitaire_id);
 
 -- ------------------------------------------------------------------
 -- Données de référence (seeds)

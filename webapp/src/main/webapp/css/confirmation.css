@@ -1,0 +1,22 @@
+/* Page de confirmation de réinscription (complète matricule.css) */
+.carte {
+    margin: 0 0 28px;
+    padding: 28px 24px;
+    border: 2px solid var(--bleu-messenger);
+    border-radius: 16px;
+    background: #f0f7ff;
+    text-align: center;
+}
+.carte__etiquette { margin: 0 0 8px; color: var(--encre-douce); font-size: 16px; }
+.carte__numero {
+    margin: 0;
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--bleu-fonce);
+    word-break: break-all;
+}
+
+.details { margin: 0 0 28px; display: grid; grid-template-columns: max-content 1fr; gap: 10px 24px; }
+.details dt { color: var(--encre-douce); }
+.details dd { margin: 0; font-weight: 500; }
