@@ -116,7 +116,20 @@ CREATE TABLE etudiant (
     id        BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     matricule VARCHAR(30)  NOT NULL UNIQUE,
     nom       VARCHAR(100) NOT NULL,
-    prenom    VARCHAR(100)
+    prenom    VARCHAR(100) NOT NULL,
+    sexe      CHAR(1)      NOT NULL,
+    date_naissance DATE NOT NULL,
+    lieu_naissance VARCHAR(120),
+    cin       VARCHAR(20),
+    email     VARCHAR(150),
+    num_telephone VARCHAR(30),
+    adresse   TEXT,
+    annee     VARCHAR(20)  NOT NULL,
+    decision  VARCHAR(20)  NOT NULL,
+    CONSTRAINT ck_etudiant_sexe
+        CHECK (sexe IN ('M', 'F')),
+    CONSTRAINT ck_etudiant_decision
+        CHECK (decision IN ('ADMIS', 'REDOUBLANT', 'EXCLU'))
 );
 
 CREATE TABLE resultat_annuel (
@@ -127,6 +140,33 @@ CREATE TABLE resultat_annuel (
     CONSTRAINT ck_resultat_annuel_decision
         CHECK (decision IN ('ADMIS', 'REDOUBLANT', 'EXCLU')),
     CONSTRAINT uq_resultat_annuel UNIQUE (etudiant_id, annee_universitaire_id)
+);
+
+-- Le numéro d'inscription est attribué par l'étape de validation du dossier ;
+-- cette table l'enregistre avec le niveau. Format : UAO0001-2026L2.
+CREATE TABLE reinscription (
+    id                     BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    etudiant_id            BIGINT      NOT NULL REFERENCES etudiant(id),
+    annee_universitaire_id BIGINT      NOT NULL REFERENCES annee_universitaire(id),
+    niveau                 VARCHAR(2)  NOT NULL,
+    numero_inscription     VARCHAR(30) NOT NULL UNIQUE,
+    date_reinscription     TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT ck_reinscription_niveau
+        CHECK (niveau IN ('L1', 'L2', 'L3', 'M1', 'M2')),
+    CONSTRAINT uq_reinscription UNIQUE (etudiant_id, annee_universitaire_id)
+);
+
+-- table de reference bancaire pour reinscription
+CREATE TABLE reference_bancaire (
+    code        VARCHAR(8) PRIMARY KEY,
+    utilisee    BOOLEAN     NOT NULL DEFAULT FALSE,
+    etudiant_id INT      REFERENCES etudiant(id),
+
+    CONSTRAINT ck_reference_bancaire_code
+        CHECK (char_length(code) > 0 AND code = upper(code) AND code !~ '[[:space:]]'),
+
+    CONSTRAINT ck_reference_bancaire_coherence
+        CHECK (utilisee = (etudiant_id IS NOT NULL))
 );
 
 -- ------------------------------------------------------------------
@@ -141,6 +181,8 @@ CREATE INDEX idx_conseil_formation  ON conseil_formation(formation_id);
 CREATE INDEX idx_paiement_candidat  ON paiement(candidat_id);
 CREATE INDEX idx_document_candidat  ON document(candidat_id);
 CREATE INDEX idx_resultat_etudiant  ON resultat_annuel(etudiant_id);
+CREATE INDEX idx_reinscription_annee ON reinscription(annee_universitaire_id);
+CREATE INDEX idx_reference_bancaire_etudiant ON reference_bancaire(etudiant_id);
 
 -- ------------------------------------------------------------------
 -- Données de référence (seeds)
