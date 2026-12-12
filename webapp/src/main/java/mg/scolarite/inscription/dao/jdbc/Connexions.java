@@ -16,24 +16,31 @@ import mg.scolarite.inscription.config.ConfigBd;
 public final class Connexions {
     private Connexions() {}
 
-    static {
-        try {
+    static 
+    {
+        try 
+        {
             Class.forName("org.postgresql.Driver");
-        } catch (ClassNotFoundException e) {
+        }
+        catch (ClassNotFoundException e) 
+        {
             throw new ExceptionInInitializerError(e);
         }
     }
 
-    public static Connection temp() throws SQLException {
+    public static Connection temp() throws SQLException 
+    {
         return ouvrir();
     }
 
-    public static Connection officiel() throws SQLException {
+    public static Connection officiel() throws SQLException 
+    {
         return ouvrir();
     }
 
-    private static Connection ouvrir() throws SQLException {
+    private static Connection ouvrir() throws SQLException 
+    {
         return DriverManager.getConnection(
-                ConfigBd.URL, ConfigBd.UTILISATEUR, ConfigBd.MOT_DE_PASSE);
+            ConfigBd.URL, ConfigBd.UTILISATEUR, ConfigBd.MOT_DE_PASSE);
     }
 }
