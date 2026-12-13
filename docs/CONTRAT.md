@@ -4,7 +4,6 @@ Ce fichier fixe ce que plusieurs phases utilisent en commun.
 Toute modification passe par une pull request dédiée, relue par une personne de chaque phase.
 
 - Fonctionnement de l'administration (comptes, connexion) : [administration.md](administration.md)
-- Fonctionnement de la réinscription (parcours, numéro d'inscription, table) : [reinscription.md](reinscription.md)
 
 ## URLs
 
@@ -14,6 +13,12 @@ Toute modification passe par une pull request dédiée, relue par une personne d
 | Préinscription | `/preinscription` | `webapp/preinscription/` |
 | Inscription    | `/inscription`    | `webapp/inscription/`    |
 | Réinscription  | `/reinscription`  | `webapp/reinscription/`  |
+
+## Session (validation du dossier → confirmation)
+
+- `etudiant` : instance de `Etudiant` (matricule et niveau actuel renseignés).
+- `validation` : `Boolean.TRUE` quand le dossier est validé, puis redirection vers `/reinscription/confirmation`.
+- La confirmation génère le numéro d'inscription et enregistre la ligne dans `reinscription`.
 
 ## Tables
 
@@ -29,8 +34,9 @@ Toute modification passe par une pull request dédiée, relue par une personne d
 | `paiement`            | référence bancaire, statut de vérification | commun             |
 | `document`            | type, fichier, statut de vérification      | commun             |
 | `inscription`         | étudiant, formation, année, type, statut   | inscription        |
-| `etudiant`            | matricule, nom, prénom                     | réinscription      |
+| `etudiant`            | matricule, nom, prénom, niveau actuel      | réinscription      |
 | `resultat_annuel`     | étudiant, année, décision du jury          | réinscription      |
+| `reinscription`       | étudiant, année, niveau, numéro            | réinscription      |
 | `reference_bancaire`  | code, status d'utilisation, etudiant_id    | réinscription      |
 
 Le schéma minimal des trois tables nécessaires à cette vérification se trouve dans `sql/schema.sql`.

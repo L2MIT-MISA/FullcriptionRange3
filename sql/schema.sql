@@ -126,6 +126,9 @@ CREATE TABLE etudiant (
     adresse   TEXT,
     annee     VARCHAR(20)  NOT NULL,
     decision  VARCHAR(20)  NOT NULL,
+    niveau    VARCHAR(2)   NOT NULL DEFAULT 'L1',
+    CONSTRAINT ck_etudiant_niveau
+        CHECK (niveau IN ('L1', 'L2', 'L3', 'M1', 'M2')),
     CONSTRAINT ck_etudiant_sexe
         CHECK (sexe IN ('M', 'F')),
     CONSTRAINT ck_etudiant_decision
@@ -142,8 +145,9 @@ CREATE TABLE resultat_annuel (
     CONSTRAINT uq_resultat_annuel UNIQUE (etudiant_id, annee_universitaire_id)
 );
 
--- Le numéro d'inscription est attribué par l'étape de validation du dossier ;
--- cette table l'enregistre avec le niveau. Format : UAO0001-2026L2.
+-- Numéro d'inscription généré à la réinscription (séquence). Format : UAO0001-2026L2.
+CREATE SEQUENCE seq_numero_reinscription;
+
 CREATE TABLE reinscription (
     id                     BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     etudiant_id            BIGINT      NOT NULL REFERENCES etudiant(id),

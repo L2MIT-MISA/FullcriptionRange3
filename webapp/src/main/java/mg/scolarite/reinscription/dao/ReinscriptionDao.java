@@ -23,11 +23,15 @@ public class ReinscriptionDao
           + "JOIN annee_universitaire a ON a.id = r.annee_universitaire_id "
           + "WHERE e.matricule = ? AND a.libelle = ?";
 
+    // Numéro généré par la base : UAO + compteur (4 chiffres min.) + - + année de fin + niveau.
     private static final String SQL_ENREGISTRER =
             "INSERT INTO reinscription (etudiant_id, annee_universitaire_id, niveau, numero_inscription) "
-          + "SELECT e.id, a.id, ?, ? "
+          + "SELECT e.id, a.id, ?, "
+          + "'UAO' || LPAD(n.valeur, GREATEST(4, LENGTH(n.valeur)), '0') "
+          + "|| '-' || EXTRACT(YEAR FROM a.date_fermeture)::INT || ? "
           + "FROM etudiant e "
           + "CROSS JOIN annee_universitaire a "
+          + "CROSS JOIN (SELECT nextval('seq_numero_reinscription')::TEXT AS valeur) n "
           + "WHERE e.matricule = ? AND a.libelle = ?";
 
     public Optional<Reinscription> trouver(String matricule, String annee) throws SQLException
@@ -38,9 +42,9 @@ public class ReinscriptionDao
         }
     }
 
-    // Enregistre la réinscription avec le numéro reçu et renvoie la ligne créée. Si l'étudiant
+    // Enregistre la réinscription (numéro généré par la base) et renvoie la ligne créée. Si l'étudiant
     // est déjà réinscrit pour cette année, renvoie la ligne existante (le premier numéro reste).
-    public Reinscription enregistrer(String matricule, String annee, String niveau, String numeroInscription) throws SQLException
+    public Reinscription enregistrer(String matricule, String annee, String niveau) throws SQLException
     {
         Optional<Reinscription> existante;
         Reinscription creee;
@@ -57,7 +61,7 @@ public class ReinscriptionDao
                     connexion.rollback();
                     return(existante.get());
                 }
-                lignes = inserer(connexion, matricule, annee, niveau, numeroInscription);
+                lignes = inserer(connexion, matricule, annee, niveau);
                 if (lignes == 0)
                 {
                     throw new SQLException("Étudiant ou année universitaire introuvable.");
@@ -73,7 +77,6 @@ public class ReinscriptionDao
                 if (CODE_UNICITE.equals(e.getSQLState()))
                 {
                     // Deux enregistrements simultanés : le second reprend la ligne du premier.
-                    // Si le numéro appartient à un autre étudiant, l'erreur est relancée.
                     existante = lire(connexion, matricule, annee);
                     if (existante.isPresent())
                     {
@@ -85,12 +88,12 @@ public class ReinscriptionDao
         }
     }
 
-    private int inserer(Connection connexion, String matricule, String annee, String niveau, String numeroInscription) throws SQLException
+    private int inserer(Connection connexion, String matricule, String annee, String niveau) throws SQLException
     {
         try (PreparedStatement requete = connexion.prepareStatement(SQL_ENREGISTRER))
         {
             requete.setString(1, niveau);
-            requete.setString(2, numeroInscription);
+            requete.setString(2, niveau);
             requete.setString(3, matricule);
             requete.setString(4, annee);
             return(requete.executeUpdate());

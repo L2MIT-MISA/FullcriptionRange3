@@ -4,17 +4,17 @@
 
 BEGIN;
 
-INSERT INTO etudiant (matricule, nom, prenom, sexe, date_naissance, annee, decision) VALUES
-    ('TEST2026A01', 'RAKOTO', 'Jean', 'M', DATE '2004-01-15', '2025-2026', 'ADMIS'),
-    ('TEST2026A02', 'RABE', 'Marie', 'F', DATE '2004-01-15', '2025-2026', 'REDOUBLANT'),
-    ('TEST2026A03', 'ANDRIA', 'Paul', 'M', DATE '2004-01-15', '2025-2026', 'EXCLU'),
-    ('TEST2026A04', 'RASOA', 'Lina', 'F', DATE '2004-01-15', '2025-2026', 'ADMIS'),
-    ('TEST2026A05', 'RANDRIA', 'Tiana', 'F', DATE '2004-01-15', '2025-2026', 'REDOUBLANT'),
-    ('TEST2026A06', 'RAZAFY', 'Hery', 'M', DATE '2004-01-15', '2025-2026', 'ADMIS'),
-    ('TEST2026A07', 'RANAIVO', 'Mialy', 'F', DATE '2004-01-15', '2025-2026', 'EXCLU'),
-    ('TEST2026A08', 'RABEARISOA', 'Tojo', 'M', DATE '2004-01-15', '2025-2026', 'ADMIS'),
-    ('TEST2026A09', 'RAKOTOMALALA', 'Fara', 'F', DATE '2004-01-15', '2025-2026', 'REDOUBLANT'),
-    ('TEST2026A10', 'ANDRIAMAMPIANINA', 'Solo', 'M', DATE '2004-01-15', '2025-2026', 'ADMIS')
+INSERT INTO etudiant (matricule, nom, prenom, sexe, date_naissance, annee, decision, niveau) VALUES
+    ('TEST2026A01', 'RAKOTO', 'Jean', 'M', DATE '2004-01-15', '2025-2026', 'ADMIS', 'L1'),
+    ('TEST2026A02', 'RABE', 'Marie', 'F', DATE '2004-01-15', '2025-2026', 'REDOUBLANT', 'L2'),
+    ('TEST2026A03', 'ANDRIA', 'Paul', 'M', DATE '2004-01-15', '2025-2026', 'EXCLU', 'L3'),
+    ('TEST2026A04', 'RASOA', 'Lina', 'F', DATE '2004-01-15', '2025-2026', 'ADMIS', 'M1'),
+    ('TEST2026A05', 'RANDRIA', 'Tiana', 'F', DATE '2004-01-15', '2025-2026', 'REDOUBLANT', 'L2'),
+    ('TEST2026A06', 'RAZAFY', 'Hery', 'M', DATE '2004-01-15', '2025-2026', 'ADMIS', 'L1'),
+    ('TEST2026A07', 'RANAIVO', 'Mialy', 'F', DATE '2004-01-15', '2025-2026', 'EXCLU', 'L3'),
+    ('TEST2026A08', 'RABEARISOA', 'Tojo', 'M', DATE '2004-01-15', '2025-2026', 'ADMIS', 'M1'),
+    ('TEST2026A09', 'RAKOTOMALALA', 'Fara', 'F', DATE '2004-01-15', '2025-2026', 'REDOUBLANT', 'M2'),
+    ('TEST2026A10', 'ANDRIAMAMPIANINA', 'Solo', 'M', DATE '2004-01-15', '2025-2026', 'ADMIS', 'L2')
 ON CONFLICT (matricule) DO NOTHING;
 
 INSERT INTO annee_universitaire (libelle, date_ouverture, date_fermeture, active) VALUES

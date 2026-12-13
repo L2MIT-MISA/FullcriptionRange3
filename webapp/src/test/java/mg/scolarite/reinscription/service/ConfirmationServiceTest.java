@@ -1,17 +1,16 @@
 package mg.scolarite.reinscription.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.sql.SQLException;
 import java.time.LocalDateTime;
-import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
 import mg.scolarite.reinscription.dao.ReinscriptionDao;
+import mg.scolarite.reinscription.modele.Etudiant;
 import mg.scolarite.reinscription.modele.Reinscription;
 import mg.scolarite.reinscription.modele.ResultatAnnuel;
 
@@ -20,120 +19,109 @@ class ConfirmationServiceTest
 {
     private static final String MATRICULE = "TEST2026A01";
 
-    private static Reinscription reinscription(String niveau)
+    private static Etudiant etudiant(String niveau)
     {
-        return(new Reinscription("UAO0001-2026" + niveau, niveau, MATRICULE, "RAKOTO", "Jean", "2025-2026", LocalDateTime.of(2026, 12, 12, 10, 0)));
+        Etudiant e = new Etudiant();
+
+        e.setMatricule(MATRICULE);
+        e.setNiveau(niveau);
+        return(e);
     }
 
     private static class VerificationFausse extends ReinscriptionService
     {
-        private final boolean autorise;
+        private final String decision;
 
-        VerificationFausse(boolean autorise)
+        VerificationFausse(String decision)
         {
-            this.autorise = autorise;
+            this.decision = decision;
         }
 
         @Override
         public ResultatAnnuel verifier(String saisie) throws ReinscriptionException
         {
-            if (!autorise)
+            if (ResultatAnnuel.EXCLU.equals(decision))
             {
                 throw new ReinscriptionException("Le jury n'autorise pas la réinscription pour ce numéro.");
             }
-            return(new ResultatAnnuel(MATRICULE, "RAKOTO", "Jean", "2025-2026", ResultatAnnuel.ADMIS));
+            return(new ResultatAnnuel(MATRICULE, "RAKOTO", "Jean", "2025-2026", decision));
         }
     }
 
     private static class DaoFaux extends ReinscriptionDao
     {
-        Reinscription existante;
         boolean panne;
-        int appelsEnregistrer;
+        int appels;
         String dernierNiveau;
-        String dernierNumero;
 
         @Override
-        public Optional<Reinscription> trouver(String matricule, String annee) throws SQLException
+        public Reinscription enregistrer(String matricule, String annee, String niveau) throws SQLException
         {
-            if (panne)
-            {
-                throw new SQLException("panne");
-            }
-            return(Optional.ofNullable(existante));
-        }
-
-        @Override
-        public Reinscription enregistrer(String matricule, String annee, String niveau, String numeroInscription) throws SQLException
-        {
-            appelsEnregistrer++;
+            appels++;
             dernierNiveau = niveau;
-            dernierNumero = numeroInscription;
             if (panne)
             {
                 throw new SQLException("panne");
             }
-            return(existante != null ? existante : reinscription(niveau));
+            return(new Reinscription("UAO0001-2026" + niveau, niveau, matricule, "RAKOTO", "Jean", annee, LocalDateTime.of(2026, 12, 13, 10, 0)));
         }
     }
 
     @Test
-    void enregistrerNormaliseLeNumeroEtLeNiveau() throws Exception
+    void admisPasseAuNiveauSuivant() throws Exception
+    {
+        assertEquals("L2", ConfirmationService.niveauCible("L1", ResultatAnnuel.ADMIS));
+        assertEquals("M1", ConfirmationService.niveauCible(" l3 ", ResultatAnnuel.ADMIS));
+        assertEquals("M2", ConfirmationService.niveauCible("M1", ResultatAnnuel.ADMIS));
+    }
+
+    @Test
+    void redoublantGardeSonNiveau() throws Exception
+    {
+        assertEquals("L3", ConfirmationService.niveauCible("L3", ResultatAnnuel.REDOUBLANT));
+        assertEquals("M2", ConfirmationService.niveauCible("M2", ResultatAnnuel.REDOUBLANT));
+    }
+
+    @Test
+    void niveauCibleRefuseLesCasInvalides()
+    {
+        assertThrows(ReinscriptionException.class, () -> ConfirmationService.niveauCible("M2", ResultatAnnuel.ADMIS));
+        assertThrows(ReinscriptionException.class, () -> ConfirmationService.niveauCible("L1", ResultatAnnuel.EXCLU));
+        assertThrows(ReinscriptionException.class, () -> ConfirmationService.niveauCible(null, ResultatAnnuel.ADMIS));
+        assertThrows(ReinscriptionException.class, () -> ConfirmationService.niveauCible("D9", ResultatAnnuel.ADMIS));
+    }
+
+    @Test
+    void confirmerEnregistreLeNiveauCalcule() throws Exception
     {
         DaoFaux dao = new DaoFaux();
-        ConfirmationService service = new ConfirmationService(new VerificationFausse(true), dao);
+        ConfirmationService service = new ConfirmationService(new VerificationFausse(ResultatAnnuel.ADMIS), dao);
 
-        Reinscription resultat = service.enregistrer(MATRICULE, " uao0001-2026l2 ", " l2 ");
+        Reinscription resultat = service.confirmer(etudiant("L1"));
 
         assertEquals("L2", dao.dernierNiveau);
-        assertEquals("UAO0001-2026L2", dao.dernierNumero);
         assertEquals("UAO0001-2026L2", resultat.getNumeroInscription());
     }
 
     @Test
-    void enregistrerRefuseUnNumeroMalForme()
+    void confirmerRefuseUnEtudiantExclu()
     {
         DaoFaux dao = new DaoFaux();
-        ConfirmationService service = new ConfirmationService(new VerificationFausse(true), dao);
+        ConfirmationService service = new ConfirmationService(new VerificationFausse(ResultatAnnuel.EXCLU), dao);
 
-        assertThrows(ReinscriptionException.class, () -> service.enregistrer(MATRICULE, null, "L2"));
-        assertThrows(ReinscriptionException.class, () -> service.enregistrer(MATRICULE, "", "L2"));
-        assertThrows(ReinscriptionException.class, () -> service.enregistrer(MATRICULE, "UAO1-2026L2", "L2"));
-        assertThrows(ReinscriptionException.class, () -> service.enregistrer(MATRICULE, "UAO0001-2026D9", "D9"));
-        assertEquals(0, dao.appelsEnregistrer);
+        assertThrows(ReinscriptionException.class, () -> service.confirmer(etudiant("L1")));
+        assertEquals(0, dao.appels);
     }
 
     @Test
-    void enregistrerRefuseUnNiveauIncoherentAvecLeNumero()
+    void confirmerRefuseUnEtudiantAbsent()
     {
         DaoFaux dao = new DaoFaux();
-        ConfirmationService service = new ConfirmationService(new VerificationFausse(true), dao);
+        ConfirmationService service = new ConfirmationService(new VerificationFausse(ResultatAnnuel.ADMIS), dao);
 
-        assertThrows(ReinscriptionException.class, () -> service.enregistrer(MATRICULE, "UAO0001-2026L2", "L3"));
-        assertThrows(ReinscriptionException.class, () -> service.enregistrer(MATRICULE, "UAO0001-2026L2", null));
-        assertEquals(0, dao.appelsEnregistrer);
-    }
-
-    @Test
-    void enregistrerRefuseUnEtudiantNonAutorise()
-    {
-        DaoFaux dao = new DaoFaux();
-        ConfirmationService service = new ConfirmationService(new VerificationFausse(false), dao);
-
-        assertThrows(ReinscriptionException.class, () -> service.enregistrer(MATRICULE, "UAO0001-2026L2", "L2"));
-        assertEquals(0, dao.appelsEnregistrer);
-    }
-
-    @Test
-    void enregistrerDeuxFoisRenvoieLaReinscriptionExistante() throws Exception
-    {
-        DaoFaux dao = new DaoFaux();
-        dao.existante = reinscription("L2");
-        ConfirmationService service = new ConfirmationService(new VerificationFausse(true), dao);
-
-        Reinscription resultat = service.enregistrer(MATRICULE, "UAO0002-2026L2", "L2");
-
-        assertEquals("UAO0001-2026L2", resultat.getNumeroInscription());
+        assertThrows(ReinscriptionException.class, () -> service.confirmer(null));
+        assertThrows(ReinscriptionException.class, () -> service.confirmer(new Etudiant()));
+        assertEquals(0, dao.appels);
     }
 
     @Test
@@ -141,18 +129,10 @@ class ConfirmationServiceTest
     {
         DaoFaux dao = new DaoFaux();
         dao.panne = true;
-        ConfirmationService service = new ConfirmationService(new VerificationFausse(true), dao);
+        ConfirmationService service = new ConfirmationService(new VerificationFausse(ResultatAnnuel.REDOUBLANT), dao);
 
-        ReinscriptionException erreur = assertThrows(ReinscriptionException.class, () -> service.enregistrer(MATRICULE, "UAO0001-2026L2", "L2"));
+        ReinscriptionException erreur = assertThrows(ReinscriptionException.class, () -> service.confirmer(etudiant("L2")));
 
         assertNotNull(erreur.getCause());
-    }
-
-    @Test
-    void consulterSansReinscriptionRenvoieVide() throws Exception
-    {
-        ConfirmationService service = new ConfirmationService(new VerificationFausse(true), new DaoFaux());
-
-        assertFalse(service.consulter(MATRICULE).isPresent());
     }
 }

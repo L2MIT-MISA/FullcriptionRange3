@@ -17,13 +17,14 @@ public class Etudiant
     private String adresse;
     private String annee;
     private String decision;
+    private String niveau;
 
     public Etudiant() 
     {
 
     }
 
-    public Etudiant( int id, String matricule, String nom, String prenom, String sexe, String dateNaissance, String lieuNaissance, String cin, String email, String numTel, String adresse, String annee, String decision)
+    public Etudiant( int id, String matricule, String nom, String prenom, String sexe, String dateNaissance, String lieuNaissance, String cin, String email, String numTel, String adresse, String annee, String decision, String niveau)
     {
         this.id = id;
         this.matricule = matricule;
@@ -38,6 +39,7 @@ public class Etudiant
         this.adresse = adresse;
         this.annee = annee;
         this.decision = decision;
+        this.niveau = niveau;
     }
 
     /* ============================= */
@@ -56,6 +58,10 @@ public class Etudiant
     public String getAdresse() { return adresse; }
     public String getAnnee() { return annee; }
     public String getDecision() { return decision; }
+    public String getNiveau()
+    {
+      return niveau;
+    }
 
     /* ============================= */
     /* ========== Setters ========== */
@@ -72,5 +78,12 @@ public class Etudiant
     public void setNumTel(String numTel) { this.numTel = numTel; }
     public void setAdresse(String adresse) { this.adresse = adresse; }
     public void setAnnee(String annee) { this.annee = annee; }
-    public void setDecision(String decision) { this.decision = decision; }    
+    public void setDecision(String decision)
+    {
+      this.decision = decision;
+    }
+    public void setNiveau(String niveau)
+    {
+      this.niveau = niveau;
+    }
 }
