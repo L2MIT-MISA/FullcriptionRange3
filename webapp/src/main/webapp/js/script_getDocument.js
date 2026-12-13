@@ -66,8 +66,6 @@ function validateFile(drop, requis) {
   return true;
 }
 
-// [V2] Pour l'instant : seulement « non vide » (40 caractères max via maxlength).
-// À resserrer dès que le format réel de la référence bancaire est connu.
 function validateReference() {
   if (reference.value.trim() === "") {
     setError("referenceBancaire", "Le code de référence est requis.");
@@ -136,7 +134,6 @@ form.addEventListener("submit", (e) => {
     return;
   }
   // Pas de preventDefault : le navigateur envoie réellement le formulaire au servlet.
-  // [H4] Si le servlet rejette le dossier, l'étudiant revient sur une page vierge.
   statusEl.textContent = "Envoi en cours…";
   submitBtn.disabled = true;
 });

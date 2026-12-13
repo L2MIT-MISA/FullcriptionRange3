@@ -23,10 +23,9 @@
         </p>
       </header>
 
-      <%-- [H1][V1] Servlet attendu sur /validation-dossier (POST multipart). --%>
-      <form id="upload-form" class="card-body" method="post" action="/validation-dossier" enctype="multipart/form-data" novalidate>
+      <form id="upload-form" class="card-body" method="post" action="/reinscription/validation" enctype="multipart/form-data" novalidate>
 
-        <%-- [H3] Message d'échec laissé en session par le servlet : affiché une seule fois, puis supprimé. --%>
+        <%--Message d'échec laissé en session par le servlet : affiché une seule fois, puis supprimé. --%>
         <p class="alert" role="alert">${sessionScope.erreurDossier}</p>
         <% session.removeAttribute("erreurDossier"); %>
 
@@ -40,14 +39,13 @@
           <div class="form-grid">
             <div class="form-group">
               <label for="matricule">Numéro de carte d'étudiant (matricule)</label>
-              <%-- [H2][V3] Affichage seulement (champ désactivé = jamais envoyé). Secours de test : TEST-0001. --%>
               <input type="text" id="matricule" disabled value="${sessionScope.etudiant.getMatricule()}">
               <span class="helper-text">Verrouillé, lié à votre dossier universitaire.</span>
             </div>
 
             <div class="form-group">
               <label for="parcours">Parcours choisi <span class="required">*</span></label>
-              <%-- [P1][V3][V4] La mention vient de l'étudiant en session. Secours de test : MIT tant qu'aucun étudiant n'est en session. --%>
+              <%--La mention vient de l'étudiant en session. test : MIT tant qu'aucun étudiant n'est en session. --%>
               <select id="parcours" name="parcours" required data-mention="${sessionScope.etudiant.getMention()}">
                 <option value="">-- Sélectionner --</option>
               </select>

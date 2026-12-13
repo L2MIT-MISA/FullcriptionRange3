@@ -41,7 +41,7 @@ public class ReinscriptionServlet extends HttpServlet {
             ResultatAnnuel resultat = service.verifier(saisie);
 
 
-            HttpSession session = req.getSession(true);
+            HttpSession session = req.getSession(true);  
             if (!session.isNew()) 
             {
                 req.changeSessionId();
@@ -66,10 +66,32 @@ public class ReinscriptionServlet extends HttpServlet {
 
     private void afficher(HttpServletRequest req, HttpServletResponse resp)throws ServletException, IOException 
     {
+        recupererErreurDossier(req); //raha ts valider ny dossier de miverina amty page ty sy manapotra message d'erreur
         req.setAttribute("anneeResultat", ReinscriptionService.ANNEE_RESULTAT);
         req.getRequestDispatcher(VUE).forward(req, resp);
     }
 
+    private static void recupererErreurDossier(HttpServletRequest req)//mamaky ny erreur stocker ao amle attribut en session nalefanle ValidationDossierServlet
+    {
+        String message;
+        HttpSession session = req.getSession(false);
+        if(session==null)
+        {
+            message =null;
+        }
+        else
+        {
+            message=(String)session.getAttribute("erreurDossier");
+        }
+        if (message != null)
+        {
+            session.removeAttribute("erreurDossier");
+            if(req.getAttribute("erreur") == null)
+            {
+                req.setAttribute("erreur", message);
+            }
+        }
+    }
 
     private static String echapper(String s) 
     {
