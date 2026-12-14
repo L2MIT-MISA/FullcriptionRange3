@@ -1,3 +1,4 @@
+
 package mg.scolarite.reinscription.service;
 
 import java.sql.SQLException;
@@ -6,7 +7,6 @@ import java.util.List;
 import mg.scolarite.reinscription.dao.ReinscriptionDao;
 import mg.scolarite.reinscription.modele.Etudiant;
 import mg.scolarite.reinscription.modele.Reinscription;
-import mg.scolarite.reinscription.modele.ResultatAnnuel;
 
 // Confirme la réinscription d'un étudiant dont le dossier est validé :
 // contrôle la décision du jury, calcule le niveau, enregistre (le numéro est généré par la base).
@@ -41,11 +41,11 @@ public class ConfirmationService
         {
             throw new ReinscriptionException("Niveau actuel inconnu pour cet étudiant.");
         }
-        if (ResultatAnnuel.REDOUBLANT.equals(decision))
+        if ("REDOUBLANT".equalsIgnoreCase(decision == null ? "" : decision.trim()))
         {
             return(niveau);
         }
-        if (!ResultatAnnuel.ADMIS.equals(decision))
+        if (!"ADMIS".equalsIgnoreCase(decision == null ? "" : decision.trim()))
         {
             throw new ReinscriptionException("Le jury n'autorise pas la réinscription pour ce numéro. Contactez la scolarité.");
         }
@@ -60,7 +60,7 @@ public class ConfirmationService
     // déjà enregistrée, sans rien modifier.
     public Reinscription confirmer(Etudiant etudiant) throws ReinscriptionException
     {
-        ResultatAnnuel resultat;
+        Etudiant resultat;
         String niveau;
 
         if (etudiant == null || etudiant.getMatricule() == null)
@@ -68,7 +68,7 @@ public class ConfirmationService
             throw new ReinscriptionException("Aucun étudiant à réinscrire.");
         }
         resultat = verification.verifier(etudiant.getMatricule());
-        niveau = niveauCible(etudiant.getNiveau(), resultat.getDecision());
+        niveau = niveauCible(resultat.getNiveau(), resultat.getDecision());
         try
         {
             return(dao.enregistrer(resultat.getMatricule(), ReinscriptionService.ANNEE_REINSCRIPTION, niveau));

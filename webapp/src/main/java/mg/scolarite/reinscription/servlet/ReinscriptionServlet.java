@@ -8,7 +8,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-import mg.scolarite.reinscription.modele.ResultatAnnuel;
+import mg.scolarite.reinscription.modele.Etudiant;
 import mg.scolarite.reinscription.service.ReinscriptionException;
 import mg.scolarite.reinscription.service.ReinscriptionService;
 
@@ -18,7 +18,7 @@ public class ReinscriptionServlet extends HttpServlet {
 
     private static final String VUE = "/reinscription/matricule.jsp";
 
-    private static final String SUITE = "/reinscription/informations";
+    private static final String SUITE = "/reinscription/ficheEtudiant";
 
     private final ReinscriptionService service = new ReinscriptionService();
 
@@ -38,7 +38,7 @@ public class ReinscriptionServlet extends HttpServlet {
 
         try 
         {
-            ResultatAnnuel resultat = service.verifier(saisie);
+            Etudiant resultat = service.verifier(saisie);
 
 
             HttpSession session = req.getSession(true);  
@@ -47,6 +47,7 @@ public class ReinscriptionServlet extends HttpServlet {
                 req.changeSessionId();
             }
             session.setAttribute("matricule", resultat.getMatricule());
+            session.setAttribute("etudiant", resultat);
 
             session.setMaxInactiveInterval(30 * 60); // 30 minutes
 

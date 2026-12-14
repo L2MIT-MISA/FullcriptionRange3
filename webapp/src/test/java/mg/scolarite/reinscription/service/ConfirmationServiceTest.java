@@ -1,3 +1,4 @@
+
 package mg.scolarite.reinscription.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -12,7 +13,6 @@ import org.junit.jupiter.api.Test;
 import mg.scolarite.reinscription.dao.ReinscriptionDao;
 import mg.scolarite.reinscription.modele.Etudiant;
 import mg.scolarite.reinscription.modele.Reinscription;
-import mg.scolarite.reinscription.modele.ResultatAnnuel;
 
 // Tests sans base de données : le DAO et la vérification du jury sont remplacés.
 class ConfirmationServiceTest
@@ -38,13 +38,22 @@ class ConfirmationServiceTest
         }
 
         @Override
-        public ResultatAnnuel verifier(String saisie) throws ReinscriptionException
+        public Etudiant verifier(String saisie) throws ReinscriptionException
         {
-            if (ResultatAnnuel.EXCLU.equals(decision))
+            if ("EXCLU".equals(decision))
             {
                 throw new ReinscriptionException("Le jury n'autorise pas la réinscription pour ce numéro.");
             }
-            return(new ResultatAnnuel(MATRICULE, "RAKOTO", "Jean", "2025-2026", decision));
+
+            Etudiant e = new Etudiant();
+            e.setMatricule(MATRICULE);
+            e.setNom("RAKOTO");
+            e.setPrenom("Jean");
+            e.setAnnee("2025-2026");
+            e.setDecision(decision);
+            e.setNiveau("L1");
+
+            return(e);
         }
     }
 
@@ -70,32 +79,32 @@ class ConfirmationServiceTest
     @Test
     void admisPasseAuNiveauSuivant() throws Exception
     {
-        assertEquals("L2", ConfirmationService.niveauCible("L1", ResultatAnnuel.ADMIS));
-        assertEquals("M1", ConfirmationService.niveauCible(" l3 ", ResultatAnnuel.ADMIS));
-        assertEquals("M2", ConfirmationService.niveauCible("M1", ResultatAnnuel.ADMIS));
+        assertEquals("L2", ConfirmationService.niveauCible("L1", "ADMIS"));
+        assertEquals("M1", ConfirmationService.niveauCible(" l3 ", "ADMIS"));
+        assertEquals("M2", ConfirmationService.niveauCible("M1", "ADMIS"));
     }
 
     @Test
     void redoublantGardeSonNiveau() throws Exception
     {
-        assertEquals("L3", ConfirmationService.niveauCible("L3", ResultatAnnuel.REDOUBLANT));
-        assertEquals("M2", ConfirmationService.niveauCible("M2", ResultatAnnuel.REDOUBLANT));
+        assertEquals("L3", ConfirmationService.niveauCible("L3", "REDOUBLANT"));
+        assertEquals("M2", ConfirmationService.niveauCible("M2", "REDOUBLANT"));
     }
 
     @Test
     void niveauCibleRefuseLesCasInvalides()
     {
-        assertThrows(ReinscriptionException.class, () -> ConfirmationService.niveauCible("M2", ResultatAnnuel.ADMIS));
-        assertThrows(ReinscriptionException.class, () -> ConfirmationService.niveauCible("L1", ResultatAnnuel.EXCLU));
-        assertThrows(ReinscriptionException.class, () -> ConfirmationService.niveauCible(null, ResultatAnnuel.ADMIS));
-        assertThrows(ReinscriptionException.class, () -> ConfirmationService.niveauCible("D9", ResultatAnnuel.ADMIS));
+        assertThrows(ReinscriptionException.class, () -> ConfirmationService.niveauCible("M2", "ADMIS"));
+        assertThrows(ReinscriptionException.class, () -> ConfirmationService.niveauCible("L1", "EXCLU"));
+        assertThrows(ReinscriptionException.class, () -> ConfirmationService.niveauCible(null, "ADMIS"));
+        assertThrows(ReinscriptionException.class, () -> ConfirmationService.niveauCible("D9", "ADMIS"));
     }
 
     @Test
     void confirmerEnregistreLeNiveauCalcule() throws Exception
     {
         DaoFaux dao = new DaoFaux();
-        ConfirmationService service = new ConfirmationService(new VerificationFausse(ResultatAnnuel.ADMIS), dao);
+        ConfirmationService service = new ConfirmationService(new VerificationFausse("ADMIS"), dao);
 
         Reinscription resultat = service.confirmer(etudiant("L1"));
 
@@ -107,7 +116,7 @@ class ConfirmationServiceTest
     void confirmerRefuseUnEtudiantExclu()
     {
         DaoFaux dao = new DaoFaux();
-        ConfirmationService service = new ConfirmationService(new VerificationFausse(ResultatAnnuel.EXCLU), dao);
+        ConfirmationService service = new ConfirmationService(new VerificationFausse("EXCLU"), dao);
 
         assertThrows(ReinscriptionException.class, () -> service.confirmer(etudiant("L1")));
         assertEquals(0, dao.appels);
@@ -117,7 +126,7 @@ class ConfirmationServiceTest
     void confirmerRefuseUnEtudiantAbsent()
     {
         DaoFaux dao = new DaoFaux();
-        ConfirmationService service = new ConfirmationService(new VerificationFausse(ResultatAnnuel.ADMIS), dao);
+        ConfirmationService service = new ConfirmationService(new VerificationFausse("ADMIS"), dao);
 
         assertThrows(ReinscriptionException.class, () -> service.confirmer(null));
         assertThrows(ReinscriptionException.class, () -> service.confirmer(new Etudiant()));
@@ -129,7 +138,7 @@ class ConfirmationServiceTest
     {
         DaoFaux dao = new DaoFaux();
         dao.panne = true;
-        ConfirmationService service = new ConfirmationService(new VerificationFausse(ResultatAnnuel.REDOUBLANT), dao);
+        ConfirmationService service = new ConfirmationService(new VerificationFausse("REDOUBLANT"), dao);
 
         ReinscriptionException erreur = assertThrows(ReinscriptionException.class, () -> service.confirmer(etudiant("L2")));
 
