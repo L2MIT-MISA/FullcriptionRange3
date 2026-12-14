@@ -33,7 +33,9 @@ public class AdminLoginServlet extends HttpServlet
         HttpSession session = request.getSession(false);
         if (session != null && session.getAttribute(AdminAuthFilter.SESSION_ADMIN) != null)
         {
-            response.sendRedirect(request.getContextPath() + "/Admission.jsp");
+            Administrateur administrateur =
+                    (Administrateur) session.getAttribute(AdminAuthFilter.SESSION_ADMIN);
+            response.sendRedirect(request.getContextPath() + pageAccueil(administrateur));
             return;
         }
 
@@ -70,7 +72,7 @@ public class AdminLoginServlet extends HttpServlet
             HttpSession session = request.getSession(true);
             session.setAttribute(AdminAuthFilter.SESSION_ADMIN, administrateur);
 
-            response.sendRedirect(request.getContextPath() + "/Admission.jsp");
+            response.sendRedirect(request.getContextPath() + pageAccueil(administrateur));
         }
         catch (SQLException | IllegalStateException e)
         {
@@ -78,5 +80,14 @@ public class AdminLoginServlet extends HttpServlet
             request.setAttribute("erreur", "Service indisponible. Vérifiez la configuration de la base.");
             request.getRequestDispatcher("/admin/login.jsp").forward(request, response);
         }
+    }
+
+    private String pageAccueil(Administrateur administrateur)
+    {
+        if (administrateur.isSuperAdmin())
+        {
+            return "/admin/admins";
+        }
+        return "/Admission.jsp";
     }
 }
