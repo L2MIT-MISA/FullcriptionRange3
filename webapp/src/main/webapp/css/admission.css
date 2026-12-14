@@ -69,6 +69,21 @@ header p {
     outline: none;
 }
 
+.choice--indisponible {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.choice--indisponible:hover {
+    transform: none;
+    border-color: var(--bordure);
+    box-shadow: 0 10px 28px rgba(23, 60, 114, 0.08);
+}
+
+.choice--indisponible .action {
+    color: #607089;
+}
+
 .number {
     display: inline-flex;
     align-items: center;
