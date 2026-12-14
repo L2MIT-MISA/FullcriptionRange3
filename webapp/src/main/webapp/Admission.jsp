@@ -15,14 +15,14 @@
     </header>
 
     <section class="choices" aria-label="Types d’admission">
-        <div class="choice choice--indisponible" aria-disabled="true">
+        <a class="choice" href="<%= request.getContextPath() %>/preinscription">
             <span class="number">1</span>
             <div>
                 <h2>Préinscription</h2>
                 <p>Pour débuter une nouvelle demande d’admission.</p>
             </div>
-            <span class="action">Bientôt disponible</span>
-        </div>
+            <span class="action">Commencer →</span>
+        </a>
 
         <a class="choice" href="<%= request.getContextPath() %>/inscription/connexion">
             <span class="number">2</span>
