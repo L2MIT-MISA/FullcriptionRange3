@@ -3,7 +3,7 @@ package mg.scolarite.preinscription.dao;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
-import mg.scolarite.commun.ConnexionBd;
+import mg.scolarite.commun.util.ConnexionBD;
 import mg.scolarite.preinscription.modele.Formation;
 
 public class FormationDao {
@@ -11,7 +11,7 @@ public class FormationDao {
         String sql = "SELECT id, etablissement, mention, parcours, niveau, serie_bac_compatible, active "
                    + "FROM formation WHERE active = TRUE AND niveau = 'L1' ORDER BY mention, parcours";
         List<Formation> liste = new ArrayList<>();
-        try (Connection cn = ConnexionBd.ouvrir();
+        try (Connection cn = ConnexionBD.getConnexion();
              PreparedStatement ps = cn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {

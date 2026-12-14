@@ -15,6 +15,7 @@ public class Administrateur implements Serializable
     private String motDePasseHash;
     private String nom;
     private String mention;
+    private boolean superAdmin;
     private boolean actif;
     private OffsetDateTime dateCreation;
 
@@ -25,11 +26,19 @@ public class Administrateur implements Serializable
     public Administrateur(long id, String identifiant, String motDePasseHash, String nom,
                           String mention, boolean actif, OffsetDateTime dateCreation)
     {
+        this(id, identifiant, motDePasseHash, nom, mention, false, actif, dateCreation);
+    }
+
+    public Administrateur(long id, String identifiant, String motDePasseHash, String nom,
+                          String mention, boolean superAdmin, boolean actif,
+                          OffsetDateTime dateCreation)
+    {
         this.id = id;
         this.identifiant = identifiant;
         this.motDePasseHash = motDePasseHash;
         this.nom = nom;
         this.mention = mention;
+        this.superAdmin = superAdmin;
         this.actif = actif;
         this.dateCreation = dateCreation;
     }
@@ -82,6 +91,16 @@ public class Administrateur implements Serializable
     public void setMention(String mention)
     {
         this.mention = mention;
+    }
+
+    public boolean isSuperAdmin()
+    {
+        return superAdmin;
+    }
+
+    public void setSuperAdmin(boolean superAdmin)
+    {
+        this.superAdmin = superAdmin;
     }
 
     public boolean isActif()
