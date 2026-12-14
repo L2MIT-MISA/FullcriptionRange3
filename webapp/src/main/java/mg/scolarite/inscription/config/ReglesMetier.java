@@ -39,13 +39,13 @@ public final class ReglesMetier {
         new Champ("prenom", "Prénoms", "TEXT", 150, true, false, true),
         new Champ("date_naissance", "Date de naissance", "DATE", 10, true, false, true),
         new Champ("sexe", "Sexe", "SEXE", 10, true, false, true),
-        new Champ("mention", "Mention", "TEXT", 100, true, false, false),
-        new Champ("parcours", "Parcours", "TEXT", 150, true, false, false),
-        new Champ("annee_univ", "Année universitaire", "TEXT", 9, true, false, true),
         new Champ("adresse", "Adresse", "TEXT", 500, true, false, true),
         new Champ("cin", "CIN", "TEXT", 20, false, false, true),
         new Champ("email", "Adresse électronique", "EMAIL", 150, false, false, true),
         new Champ("telephone", "Téléphone", "TEL", 20, true, false, true),
+        new Champ("mention", "Mention", "TEXT", 100, true, false, false),
+        new Champ("parcours", "Parcours", "TEXT", 150, true, false, false),
+        new Champ("annee_univ", "Année universitaire", "TEXT", 9, true, false, true),
         new Champ("annee_bacc", "Année du baccalauréat", "INT", 4, true, false, true),
         new Champ("licence", "Nom de la licence", "TEXT", 150, true, true, true),
         new Champ("annee_licence", "Année d’obtention de la licence", "INT", 4, true, true, true)
@@ -54,7 +54,7 @@ public final class ReglesMetier {
     public static final List<PieceDef> PIECES = Collections.unmodifiableList(Arrays.asList(
         new PieceDef("CIN", "CIN", false, false),
         new PieceDef("ACTE_NAISSANCE", "Acte de naissance", false, false),
-        new PieceDef("BACCALAUREAT", "Baccalauréat (original ou copie certifiée)", true, false),
+        new PieceDef("BACCALAUREAT", "Baccalauréat", true, false),
         new PieceDef("QUITTANCE", "Quittance des droits d’inscription", true, false),
         new PieceDef("PHOTOS", "Photos d’identité", true, false),
         new PieceDef("DIPLOME_LICENCE", "Diplôme ou attestation de licence", true, true)
