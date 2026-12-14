@@ -24,7 +24,7 @@
             <span class="action">Commencer →</span>
         </a>
 
-        <a class="choice" href="<%= request.getContextPath() %>/Admission.jsp?phase=inscription">
+        <a class="choice" href="<%= request.getContextPath() %>/inscription/connexion">
             <span class="number">2</span>
             <div>
                 <h2>Inscription</h2>
