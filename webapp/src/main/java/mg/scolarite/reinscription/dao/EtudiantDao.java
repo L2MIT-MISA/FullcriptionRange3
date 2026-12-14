@@ -15,45 +15,45 @@ public class EtudiantDao
     private static final String COLONNES = "id, matricule, nom, prenom, sexe, date_naissance, lieu_naissance, cin, email, num_telephone, adresse, annee, decision, niveau";
 
     // Recherche d'un étudiant
-    public Optional<Etudiant> search (String matricule) throws SQLException 
+    public Optional<Etudiant> search ( String matricule ) throws SQLException 
     {
         String sql = "SELECT " + COLONNES + " FROM etudiant WHERE matricule = ?";
 
-        try (Connection connexion = ConnexionBD.getConnexion();PreparedStatement requete = connexion.prepareStatement(sql)) 
+        try ( Connection connexion = ConnexionBD.getConnexion(); PreparedStatement requete = connexion.prepareStatement(sql) )
         {
-            requete.setString(1, matricule);
-            try (ResultSet resultat = requete.executeQuery()) 
+            requete.setString( 1, matricule );
+
+            try ( ResultSet resultat = requete.executeQuery() )
             {
-                if (!resultat.next()) 
+                if ( !resultat.next() ) 
                 {
-                    return Optional.empty();
+                    return( Optional.empty() );
                 }
-                return Optional.of(read(resultat));
+                return( Optional.of( read( resultat ) ) );
             }
         }
     }
 
     // Crée un objet Etudiant à partir des données d'un ResultSet
-    private Etudiant read(ResultSet resultat) throws SQLException 
+    private Etudiant read( ResultSet resultat ) throws SQLException 
     {
-        Etudiant etudiant = new Etudiant
-        (
-                resultat.getInt("id"),
-                resultat.getString("matricule"),
-                resultat.getString("nom"),
-                resultat.getString("prenom"),
-                resultat.getString("sexe"),
-                resultat.getString("date_naissance"),
-                resultat.getString("lieu_naissance"),
-                resultat.getString("cin"),
-                resultat.getString("email"),
-                resultat.getString("num_telephone"),
-                resultat.getString("adresse"),
-                resultat.getString("annee"),
-                resultat.getString("decision"),
-                resultat.getString("niveau")
-        );
+        Etudiant etudiant = new Etudiant();
 
-        return etudiant;
+        etudiant.setId( resultat.getInt( "id" ) );
+        etudiant.setMatricule( resultat.getString( "matricule" ) );
+        etudiant.setNom( resultat.getString( "nom" ) );
+        etudiant.setPrenom( resultat.getString( "prenom" ) );
+        etudiant.setSexe( resultat.getString( "sexe" ) );
+        etudiant.setDateNaissance( resultat.getDate( "date_naissance").toLocalDate() );
+        etudiant.setLieuNaissance( resultat.getString( "lieu_naissance" ) );
+        etudiant.setCin( resultat.getString( "cin" ) );
+        etudiant.setEmail( resultat.getString( "email" ) );
+        etudiant.setNumTel( resultat.getString( "num_telephone" ) );
+        etudiant.setAdresse( resultat.getString( "adresse" ) );
+        etudiant.setAnnee( resultat.getString( "annee" ) );
+        etudiant.setDecision( resultat.getString( "decision" ) );
+        etudiant.setNiveau( resultat.getString( "niveau" ) );
+
+        return( etudiant );
     }
 }
