@@ -9,10 +9,11 @@ import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletResponse;
 
-public class EnTetesSecuriteFiltre implements Filter {
+public class EnTetesSecuriteFiltre implements Filter 
+{
     @Override
-    public void doFilter(ServletRequest requete, ServletResponse reponse, FilterChain chaine)
-            throws IOException, ServletException {
+    public void doFilter(ServletRequest requete, ServletResponse reponse, FilterChain chaine) throws IOException, ServletException 
+    {
         HttpServletResponse http = (HttpServletResponse) reponse;
         http.setHeader("Cache-Control", "no-store");
         http.setHeader("X-Content-Type-Options", "nosniff");

@@ -35,13 +35,18 @@ import mg.scolarite.inscription.service.SoumissionServiceImpl;
 import mg.scolarite.inscription.service.Services;
 
 @WebListener
-public class InitialisationListener implements ServletContextListener {
+public class InitialisationListener implements ServletContextListener 
+{
     @Override
-    public void contextInitialized(ServletContextEvent evenement) {
-        try {
+    public void contextInitialized(ServletContextEvent evenement) 
+    {
+        try 
+        {
             executer(Connexions.temp(), Schema.ddlTemp());
             executer(Connexions.officiel(), Schema.ddlOfficiel());
-        } catch (SQLException e) {
+        } 
+        catch (SQLException e) 
+        {
             throw new IllegalStateException("Initialisation des bases d’inscription impossible", e);
         }
         AdmisDao admis = new AdmisDaoJdbc();
@@ -50,15 +55,13 @@ public class InitialisationListener implements ServletContextListener {
         PieceDao piece = new PieceDaoJdbc();
         PieceService pieces = new PieceServiceImpl(piece);
         CompletudeService completude = new CompletudeServiceImpl();
-        Services.initialiser(espace,
-            new FiliereServiceImpl(admis, dossier, pieces, completude),
-            new DossierServiceImpl(dossier, new CorrectionDaoJdbc()),
-            pieces, completude,
-            new SoumissionServiceImpl(pieces, completude, new InscritDaoJdbc(piece), dossier, piece));
+        Services.initialiser(espace, new FiliereServiceImpl(admis, dossier, pieces, completude), new DossierServiceImpl(dossier, new CorrectionDaoJdbc()), pieces, completude, new SoumissionServiceImpl(pieces, completude, new InscritDaoJdbc(piece), dossier, piece));
     }
 
-    private void executer(Connection connexion, java.util.List<String> ddl) throws SQLException {
-        try (Connection cn = connexion; Statement st = cn.createStatement()) {
+    private void executer(Connection connexion, java.util.List<String> ddl) throws SQLException 
+    {
+        try (Connection cn = connexion; Statement st = cn.createStatement()) 
+        {
             for (String instruction : ddl) st.execute(instruction);
         }
     }

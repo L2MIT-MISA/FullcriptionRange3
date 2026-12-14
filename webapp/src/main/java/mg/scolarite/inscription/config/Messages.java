@@ -1,7 +1,11 @@
 package mg.scolarite.inscription.config;
 
-public final class Messages {
-    private Messages() {}
+public final class Messages 
+{
+    private Messages() 
+    {
+
+    }
 
     public static final String ERREUR_NIVEAU = "Choisissez votre niveau d’inscription : L1 ou M1.";
     public static final String ERREUR_BAC = "Numéro de baccalauréat invalide.";
@@ -28,11 +32,13 @@ public final class Messages {
     public static final String OK_SANS_CIN = "Votre choix concernant la CIN est enregistré.";
     public static final String OK_SOUMISSION = "Dossier soumis. Votre numéro d’inscription : %s.";
 
-    public static String completer(String champ) {
+    public static String completer(String champ) 
+    {
         return String.format(ERREUR_COMPLETER, champ);
     }
 
-    public static String soumission(String numero) {
+    public static String soumission(String numero) 
+    {
         return String.format(OK_SOUMISSION, numero);
     }
 }

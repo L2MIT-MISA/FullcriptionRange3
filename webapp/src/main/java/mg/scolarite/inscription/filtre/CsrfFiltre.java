@@ -16,20 +16,21 @@ import mg.scolarite.inscription.config.Messages;
 import mg.scolarite.inscription.util.Jetons;
 import mg.scolarite.inscription.util.Flash;
 
-public class CsrfFiltre implements Filter {
+public class CsrfFiltre implements Filter 
+{
     @Override
-    public void doFilter(ServletRequest requete, ServletResponse reponse, FilterChain chaine)
-            throws IOException, ServletException {
+    public void doFilter(ServletRequest requete, ServletResponse reponse, FilterChain chaine) throws IOException, ServletException 
+    {
         HttpServletRequest http = (HttpServletRequest) requete;
-        if ("POST".equalsIgnoreCase(http.getMethod())) {
+        if ("POST".equalsIgnoreCase(http.getMethod())) 
+        {
             HttpSession session = http.getSession(false);
             String attendu = session == null ? null : (String) session.getAttribute(Constantes.SESSION_CSRF);
-            if (!Jetons.valide(attendu, http.getParameter(Constantes.PARAM_CSRF))) {
-                boolean connecte = session != null
-                    && session.getAttribute(Constantes.SESSION_BAC) != null;
+            if (!Jetons.valide(attendu, http.getParameter(Constantes.PARAM_CSRF))) 
+            {
+                boolean connecte = session != null && session.getAttribute(Constantes.SESSION_BAC) != null;
                 if (session != null) Flash.erreur(session, Messages.SESSION_EXPIREE);
-                ((HttpServletResponse) reponse).sendRedirect(http.getContextPath()
-                    + (connecte ? Constantes.URL_ESPACE : Constantes.URL_CONNEXION));
+                ((HttpServletResponse) reponse).sendRedirect(http.getContextPath() + (connecte ? Constantes.URL_ESPACE : Constantes.URL_CONNEXION));
                 return;
             }
         }

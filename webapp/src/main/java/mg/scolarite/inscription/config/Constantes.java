@@ -1,7 +1,11 @@
 package mg.scolarite.inscription.config;
 
-public final class Constantes {
-    private Constantes() {}
+public final class Constantes 
+{
+    private Constantes() 
+    {
+
+    }
 
     public static final String SESSION_NIVEAU = "niveau";
     public static final String SESSION_BAC = "bac";
