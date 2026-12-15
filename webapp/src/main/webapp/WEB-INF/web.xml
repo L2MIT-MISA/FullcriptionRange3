@@ -8,10 +8,17 @@
         <session-timeout>30</session-timeout>
         <cookie-config>
             <http-only>true</http-only>
+            <!-- Ne pas forcer "secure" ici : cela casserait l'accès local en HTTP.
+                 Tomcat pose automatiquement Secure sur JSESSIONID en HTTPS.
+                 SameSite=Lax est posé par META-INF/context.xml. -->
         </cookie-config>
     </session-config>
 
     <!-- Pages d'erreur : jamais de trace Java affichee a l'utilisateur -->
+    <error-page>
+        <error-code>403</error-code>
+        <location>/erreur.jsp</location>
+    </error-page>
     <error-page>
         <error-code>404</error-code>
         <location>/erreur.jsp</location>

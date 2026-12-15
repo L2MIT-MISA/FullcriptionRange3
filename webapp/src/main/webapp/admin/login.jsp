@@ -20,6 +20,8 @@
         <p class="erreur" id="erreur-connexion" role="alert"><c:out value="${erreur}"/></p>
 
         <form method="post" action="${pageContext.request.contextPath}/admin/login">
+            <input type="hidden" name="csrf" value="${csrf}">
+
             <div class="champ">
                 <label for="identifiant">Identifiant</label>
                 <input type="text" id="identifiant" name="identifiant"

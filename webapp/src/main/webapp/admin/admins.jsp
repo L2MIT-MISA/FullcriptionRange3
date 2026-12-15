@@ -19,6 +19,7 @@
         <div class="entete-actions">
             <a class="lien-secondaire" href="${pageContext.request.contextPath}/Admission.jsp">Accueil</a>
             <form method="post" action="${pageContext.request.contextPath}/admin/logout">
+                <input type="hidden" name="csrf" value="${csrf}">
                 <button type="submit" class="bouton bouton-secondaire">Se déconnecter</button>
             </form>
         </div>
@@ -35,6 +36,7 @@
         <h2>Nouvel administrateur</h2>
 
         <form method="post" action="${pageContext.request.contextPath}/admin/admins">
+            <input type="hidden" name="csrf" value="${csrf}">
             <input type="hidden" name="action" value="creer">
 
             <div class="grille-champs">
@@ -116,15 +118,17 @@
                                 <c:choose>
                                     <c:when test="${compte.actif and compte.id != sessionScope.admin.id}">
                                         <form method="post" action="${pageContext.request.contextPath}/admin/admins">
-                                            <input type="hidden" name="action" value="desactiver">
-                                            <input type="hidden" name="id" value="${compte.id}">
+                                                <input type="hidden" name="csrf" value="${csrf}">
+                                                <input type="hidden" name="action" value="desactiver">
+                                                <input type="hidden" name="id" value="${compte.id}">
                                             <button type="submit" class="bouton-lien danger">Désactiver</button>
                                         </form>
                                     </c:when>
                                     <c:when test="${not compte.actif}">
                                         <form method="post" action="${pageContext.request.contextPath}/admin/admins">
-                                            <input type="hidden" name="action" value="activer">
-                                            <input type="hidden" name="id" value="${compte.id}">
+                                                <input type="hidden" name="csrf" value="${csrf}">
+                                                <input type="hidden" name="action" value="activer">
+                                                <input type="hidden" name="id" value="${compte.id}">
                                             <button type="submit" class="bouton-lien">Activer</button>
                                         </form>
                                     </c:when>
@@ -136,6 +140,7 @@
                                 <details class="reinit">
                                     <summary>Réinitialiser</summary>
                                     <form method="post" action="${pageContext.request.contextPath}/admin/admins">
+                                        <input type="hidden" name="csrf" value="${csrf}">
                                         <input type="hidden" name="action" value="reinitialiser">
                                         <input type="hidden" name="id" value="${compte.id}">
                                         <input type="password" name="motDePasse" minlength="8"
