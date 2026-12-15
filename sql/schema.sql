@@ -146,11 +146,13 @@ CREATE INDEX idx_resultat_etudiant  ON resultat_annuel(etudiant_id);
 -- Données de référence (seeds)
 -- ------------------------------------------------------------------
 
--- Le hash PBKDF2 doit être généré avant l'exécution.
+-- Le hash PBKDF2 doit être généré avant l'exécution (aucun compte connu
+-- n'est livré dans le dépôt).
 -- Format : pbkdf2$<iterations>$<saltBase64>$<hashBase64>
--- Compte de démonstration : admin / admin1234
+-- Génération : java -cp <classpath> mg.scolarite.commun.util.MotDePasse <motdepasse>
+-- puis remplacez la valeur ci-dessous.
 INSERT INTO administrateur (identifiant, mot_de_passe_hash, nom, mention, super_admin, actif)
-VALUES ('admin', 'pbkdf2$210000$pC9A/bKeGinYG7vndvHq0A==$pSghy4DqjGarQ9mVcLoaaozfcImwikajTaV0Fifw65o=', 'Administrateur initial', 'Informatique', TRUE, TRUE);
+VALUES ('admin', 'pbkdf2$REMPLACER$REMPLACER$REMPLACER', 'Administrateur initial', 'Informatique', TRUE, TRUE);
 
 INSERT INTO annee_universitaire (libelle, date_ouverture, date_fermeture, active)
 VALUES ('2025-2026', DATE '2025-09-01', DATE '2026-08-31', TRUE);
