@@ -10,10 +10,13 @@ import jakarta.servlet.ServletException;
 import java.io.IOException;
 
 import mg.scolarite.reinscription.modele.Etudiant;
+import mg.scolarite.reinscription.service.FicheEtudiantService;
 
 @WebServlet( "/reinscription/ficheEtudiant" )
 public class FicheEtudiantServlet extends HttpServlet
 {
+    private FicheEtudiantService service = new FicheEtudiantService();
+
     @Override
     protected void doGet( HttpServletRequest request, HttpServletResponse response ) throws ServletException, IOException
     {
@@ -35,6 +38,8 @@ public class FicheEtudiantServlet extends HttpServlet
             return;
         }
 
+        service.prepareFicheEtudiant( etudiant );
+        session.setAttribute( "etudiant", etudiant );
         response.sendRedirect( request.getContextPath() + "/reinscription/ficheEtudiant.jsp" );
     }
 
