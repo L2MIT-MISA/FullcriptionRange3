@@ -118,17 +118,17 @@
                                 <c:choose>
                                     <c:when test="${compte.actif and compte.id != sessionScope.admin.id}">
                                         <form method="post" action="${pageContext.request.contextPath}/admin/admins">
-                                                <input type="hidden" name="csrf" value="${csrf}">
-                                                <input type="hidden" name="action" value="desactiver">
-                                                <input type="hidden" name="id" value="${compte.id}">
+                                            <input type="hidden" name="csrf" value="${csrf}">
+                                            <input type="hidden" name="action" value="desactiver">
+                                            <input type="hidden" name="id" value="${compte.id}">
                                             <button type="submit" class="bouton-lien danger">Désactiver</button>
                                         </form>
                                     </c:when>
                                     <c:when test="${not compte.actif}">
                                         <form method="post" action="${pageContext.request.contextPath}/admin/admins">
-                                                <input type="hidden" name="csrf" value="${csrf}">
-                                                <input type="hidden" name="action" value="activer">
-                                                <input type="hidden" name="id" value="${compte.id}">
+                                            <input type="hidden" name="csrf" value="${csrf}">
+                                            <input type="hidden" name="action" value="activer">
+                                            <input type="hidden" name="id" value="${compte.id}">
                                             <button type="submit" class="bouton-lien">Activer</button>
                                         </form>
                                     </c:when>
