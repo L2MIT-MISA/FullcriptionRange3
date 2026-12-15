@@ -52,7 +52,15 @@ Il n'y a **pas d'inscription libre** (n'importe qui ne peut pas se créer un com
 
 ### a) Le super admin initial (le tout premier)
 
-Il est créé **une fois**, directement dans la base, par le fichier `sql/schema.sql` (la partie « seeds »). C'est le **super admin** de départ (`super_admin = TRUE`). Son mot de passe y est déjà **haché** (on range l'empreinte, jamais le mot de passe).
+Il est créé **une fois**, directement dans la base, par le fichier `sql/schema.sql` (la partie « seeds »). C'est le **super admin** de départ (`super_admin = TRUE`).
+
+Le fichier livré dans le dépôt contient un hash **à remplacer** (`pbkdf2$REMPLACER$REMPLACER$REMPLACER`) : aucun mot de passe d'exemple n'est versionné. Avant d'exécuter le script, il faut donc générer l'empreinte et remplacer cette valeur :
+
+```
+java -cp <classes-compilées> mg.scolarite.commun.util.MotDePasse <motdepasse>
+```
+
+Tant que le hash n'est pas remplacé, la connexion est impossible (l'empreinte ne correspond à aucun mot de passe valide).
 
 ### b) Les admins suivants
 
@@ -130,7 +138,9 @@ Sur le **tableau de bord**, l'admin voit **uniquement sa mention** :
 - **Compte `actif = false`** : l'admin ne peut plus entrer (comme une carte désactivée).
 - **Session** : elle expire automatiquement après un moment d'inactivité (`session-timeout`), pour éviter qu'un badge reste valable indéfiniment.
 - **Portier (filtre)** : aucune page admin accessible sans badge.
-- **(Conseillé)** Utiliser **HTTPS** pour que le mot de passe ne circule pas en clair sur le réseau, et protéger les formulaires contre le **CSRF**.
+- **Cookie de session** : `http-only` (le javascript de la page ne peut pas le lire) et `SameSite=Lax` (le navigateur ne l'envoie pas sur une requête venant d'un autre site).
+- **Filtre CSRF** (`AdminCsrfFilter`) : chaque formulaire POST vers `/admin/*` porte un jeton secret tiré au hasard, conservé dans la session du visiteur et comparé en temps constant. Sans le jeton, la requête est refusée (403). Une page malveillante ne peut donc pas faire agir un admin connecté à son insu.
+- **(Conseillé)** Utiliser **HTTPS** : le mot de passe ne circule alors pas en clair sur le réseau, et le cookie de session est automatiquement marqué `Secure` par Tomcat.
 
 ---
 
