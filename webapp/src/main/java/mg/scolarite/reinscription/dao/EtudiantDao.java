@@ -12,7 +12,7 @@ import mg.scolarite.reinscription.modele.Etudiant;
 // Classe responsable de l'accès aux données pour les étudiants.
 public class EtudiantDao 
 {
-    private static final String COLONNES = "id, matricule, nom, prenom, sexe, date_naissance, lieu_naissance, cin, email, num_telephone, adresse, annee, decision, niveau";
+    private static final String COLONNES = "id, matricule, nom, prenom, sexe, date_naissance, lieu_naissance, cin, email, num_telephone, adresse, annee, decision, niveau, mention";
 
     // Recherche d'un étudiant
     public Optional<Etudiant> search ( String matricule ) throws SQLException 
@@ -53,6 +53,7 @@ public class EtudiantDao
         etudiant.setAnnee( resultat.getString( "annee" ) );
         etudiant.setDecision( resultat.getString( "decision" ) );
         etudiant.setNiveau( resultat.getString( "niveau" ) );
+        etudiant.setMention( resultat.getString( "mention" ) );
 
         return( etudiant );
     }

@@ -19,7 +19,7 @@ public class ValidationDossierServlet extends HttpServlet
     private long serialVersionUID = 1L;
     private String VUE = "/reinscription/getDocument.jsp";
     private String PAGE_DEBUT = "/reinscription";
-    private String ATTRIBUT_MATRICULE = "matricule";
+    private String ATTRIBUT_ETUDIANT = "etudiant";
     private String ATTRIBUT_ERREUR = "erreurDossier";
     private ValidationDossierService service = new ValidationDossierService();
 
@@ -28,7 +28,6 @@ public class ValidationDossierServlet extends HttpServlet
     protected void doGet(HttpServletRequest requete, HttpServletResponse reponse) throws ServletException, IOException
     {
         HttpSession session;
-        String matricule;
         Etudiant etudiant;
 
         session = requete.getSession(false);
@@ -38,12 +37,12 @@ public class ValidationDossierServlet extends HttpServlet
         }
         else
         {
-            matricule=(String)session.getAttribute(ATTRIBUT_MATRICULE);
+            etudiant=(etudiant)session.getAttribute(ATTRIBUT_ETUDIANT);
         }
 
         try
         {
-            etudiant = service.verifierEligibilite(matricule);
+            etudiant = service.verifierEligibilite(etudiant.getMatricule());
         }
         catch (ReinscriptionException e)
         {
@@ -56,6 +55,11 @@ public class ValidationDossierServlet extends HttpServlet
         }
         requete.setAttribute("etudiant", etudiant);
         requete.getRequestDispatcher(VUE).forward(requete, reponse);
+    }
+
+    protected void doPost(HttpServletRequest requete, HttpServletResponse reponse) throws ServletException, IOException
+    {
+        
     }
 
     private void refuser(HttpServletRequest requete, HttpServletResponse reponse, String message) throws IOException

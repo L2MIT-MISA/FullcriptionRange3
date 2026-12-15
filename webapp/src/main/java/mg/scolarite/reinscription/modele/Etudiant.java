@@ -18,6 +18,7 @@ public class Etudiant
     private String annee;
     private String decision;
     private String niveau;
+    private String mention;
 
     public Etudiant() 
     {
@@ -80,6 +81,10 @@ public class Etudiant
     {
       return( niveau );
     }
+    public String getMention()
+    {
+      return( mention );
+    }
 
     // Setters
     public void setId( int id )
@@ -138,4 +143,9 @@ public class Etudiant
     {
       this.niveau = niveau;
     }
+    public void setMention( String mention )
+    {
+      this.mention = mention;
+    }
+
 }

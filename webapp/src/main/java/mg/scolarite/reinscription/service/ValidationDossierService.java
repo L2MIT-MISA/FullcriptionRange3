@@ -30,8 +30,8 @@ public class ValidationDossierService
     }
 
     // Vérifie que l'étudiant peut déposer un dossier et renvoie sa fiche rechargée depuis la base.
-    // Ordre : du moins coûteux au plus coûteux ; on s'arrête à la première cause de refus.
-    public Etudiant verifierEligibilite(String matricule) throws ReinscriptionException
+    // Ordre : on s'arrête à la première cause de refus.
+    public boolean verifierEligibilite(String matricule) throws ReinscriptionException
     {
         String normalise;
         Optional<Etudiant> etudiant;
@@ -42,7 +42,7 @@ public class ValidationDossierService
         }
         normalise = verification.normaliser(matricule);
 
-        // Décision du jury : ADMIS ou REDOUBLANT. 
+        // Décision du jury : ADMIS ou REDOUBLANT.
         verification.verifier(normalise);
 
         try

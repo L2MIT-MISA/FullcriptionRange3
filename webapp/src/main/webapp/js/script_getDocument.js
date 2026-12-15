@@ -5,13 +5,6 @@
 // Taille maximale par fichier : 5 Mo
 const MAX = 5 * 1024 * 1024;
 
-const PARCOURS_PAR_MENTION = {
-  MIT: [
-    { value: "GB", label: "Génie logiciel et Base de données" },
-    { value: "SR", label: "Administration systèmes et réseaux" },
-    { value: "IG", label: "Informatique générale" },
-  ],
-};
 
 const form = document.getElementById("upload-form");
 const statusEl = document.getElementById("status");
@@ -85,10 +78,32 @@ function validateParcours() {
 }
 
 // Remplit la liste des parcours selon la mention fournie par la session
-function remplirParcours() {
-  const liste = PARCOURS_PAR_MENTION[select.dataset.mention] || [];
-  select.length = 1; // conserve uniquement l'option "-- Sélectionner --"
-  liste.forEach((item) => select.add(new Option(item.label, item.value)));
+function dynamiserSelectParSession(selectId, listeParcours) {
+  // 1. Récupérer la valeur injectée par ${requestScope...}
+  const mention = document.getElementById(selectId).dataset.mention;
+  const niveau = document.getElementById(selectId).dataset.niveau;
+
+  // 2. Vider le select
+  select.innerHTML = '<option value="">-- Sélectionner --</option>';
+
+  // 3. filtrer le parcours selon la mention et le niveau
+  const parcoursFiltrer = listeParcours.filter(parcours => {
+    const mentionTrouver=parcours.mention == mention;
+    const niveauTrouver=parcours.niveau.includes(niveau);
+    return(mentionTrouver && niveauTrouver);
+  }
+
+  if(parcoursFiltrer.length === 0) {
+    select.innerHTML = '<option value="">Aucun parcours disponible</option>';
+    select.disabled = true;
+    return;
+  }
+
+  select.disabled = false;
+  // 4. Générer les options
+  parcoursFiltrer.forEach((item) => {
+    select.add(new Option(item.nom, item.id));
+  });
 }
 
 const drops = document.querySelectorAll(".drop");
@@ -107,7 +122,6 @@ drops.forEach((drop) => {
 });
 
 reference.addEventListener("input", () => setError("referenceBancaire", ""));
-select.addEventListener("change", () => setError("parcours", ""));
 
 form.addEventListener("reset", () => {
   // Le reset natif vide les champs APRÈS l'événement : on attend avant de redessiner
@@ -138,4 +152,187 @@ form.addEventListener("submit", (e) => {
   submitBtn.disabled = true;
 });
 
-remplirParcours();
+document.addEventListener("DOMContentLoaded", () => {
+  dynamiserSelectParSession("parcours", tousLesParcours);
+});
+
+
+const tousLesParcours = [
+  // MENTION : INFORMATIQUE ET TECHNOLOGIE (MIT)
+  { 
+    id: 'IT', 
+    nom: 'Informatique et Technologie (IT)', 
+    mention: 'Informatique et Technologie', 
+    niveaux: ['L1', 'L2', 'L3', 'M1', 'M2'] 
+  },
+  { 
+    id: 'MISA', 
+    nom: 'Mathématiques, Informatique et Statistiques Appliquées (MISA)', 
+    mention: 'Informatique et Technologie', 
+    niveaux: ['L3', 'M1', 'M2'] 
+  },
+  { 
+    id: 'INT', 
+    nom: 'Innovation et Technologie (INT)', 
+    mention: 'Informatique et Technologie', 
+    niveaux: ['M1', 'M2'] 
+  },
+
+  // MENTION : MATHÉMATIQUES ET INFORMATIQUE (MI)
+  { 
+    id: 'DMC', 
+    nom: 'Disciplines Mathématiques Communes (Tronc commun)', 
+    mention: 'Mathématiques et Informatique', 
+    niveaux: ['L1', 'L2'] 
+  },
+  { 
+    id: 'MF', 
+    nom: 'Mathématiques Fondamentales', 
+    mention: 'Mathématiques et Informatique', 
+    niveaux: ['L3'] 
+  },
+  { 
+    id: 'MA', 
+    nom: 'Mathématiques Appliquées', 
+    mention: 'Mathématiques et Informatique', 
+    niveaux: ['L3', 'M1', 'M2'] 
+  },
+  { 
+    id: 'PAAC', 
+    nom: 'Probabilité-Statistique, Algèbre Algorithmique et Calcul Numérique (PAAC)', 
+    mention: 'Mathématiques et Informatique', 
+    niveaux: ['L3'] 
+  },
+  { 
+    id: 'MS', 
+    nom: 'Mathématiques et Structures', 
+    mention: 'Mathématiques et Informatique', 
+    niveaux: ['M1', 'M2'] 
+  },
+
+  // MENTION : PHYSIQUE ET APPLICATIONS (PA)
+  { 
+    id: 'PA_TC', 
+    nom: 'Physique et Applications (Tronc commun)', 
+    mention: 'Physique et Applications', 
+    niveaux: ['L1', 'L2', 'L3'] 
+  },
+  { 
+    id: 'LIGCRR', 
+    nom: 'Licence d’Ingénierie en Gestion des Catastrophes et Réduction des Risques (LIGCRR)', 
+    mention: 'Physique et Applications', 
+    niveaux: ['L1', 'L2', 'L3'] 
+  },
+  { 
+    id: 'PHE', 
+    nom: 'Physique des Hautes Énergies', 
+    mention: 'Physique et Applications', 
+    niveaux: ['M1', 'M2'] 
+  },
+  { 
+    id: 'DACO', 
+    nom: 'Dynamique de l’Atmosphère, du Climat et des Océans', 
+    mention: 'Physique et Applications', 
+    niveaux: ['M1', 'M2'] 
+  },
+  { 
+    id: 'GEOPHYS', 
+    nom: 'Géophysique et Ressources Naturelles', 
+    mention: 'Physique et Applications', 
+    niveaux: ['M1', 'M2'] 
+  },
+
+  // MENTION : CHIMIE
+  { 
+    id: 'FBC', 
+    nom: 'Formation de Base en Chimie (Tronc commun)', 
+    mention: 'Chimie', 
+    niveaux: ['L1', 'L2'] 
+  },
+  { 
+    id: 'FC', 
+    nom: 'Fondamentaux en Chimie', 
+    mention: 'Chimie', 
+    niveaux: ['L3'] 
+  },
+  { 
+    id: 'ACP', 
+    nom: 'Arômes, Cosmétiques et Phytomédicaments (ACP)', 
+    mention: 'Chimie', 
+    niveaux: ['L3', 'M1', 'M2'] 
+  },
+  { 
+    id: 'ISTE', 
+    nom: 'Ingénierie en Sciences et Techniques de l’Eau', 
+    mention: 'Chimie', 
+    niveaux: ['L1', 'L2', 'L3', 'M1', 'M2'] 
+  },
+  { 
+    id: 'CSN', 
+    nom: 'Chimie des Substances Naturelles', 
+    mention: 'Chimie', 
+    niveaux: ['M1', 'M2'] 
+  },
+  { 
+    id: 'CM', 
+    nom: 'Chimie Moléculaire', 
+    mention: 'Chimie', 
+    niveaux: ['M1', 'M2'] 
+  },
+
+  // PORTAIL SCIENCES DE LA VIE ET DE LA TERRE (Biologie / Géosciences)
+  { 
+    id: 'PSVT', 
+    nom: 'Portail Sciences de la Vie et de la Terre (Tronc commun)', 
+    mention: 'Sciences de la Vie et de la Terre', 
+    niveaux: ['L1'] 
+  },
+  { 
+    id: 'FEB', 
+    nom: 'Fondamentaux en Biologie (FEB)', 
+    mention: 'Sciences de la Vie et de la Terre', 
+    niveaux: ['L2'] 
+  },
+  { 
+    id: 'BBM', 
+    nom: 'Biochimie et Biologie Moléculaire (BBM)', 
+    mention: 'Sciences de la Vie et de la Terre', 
+    niveaux: ['L3', 'M1', 'M2'] 
+  },
+  { 
+    id: 'BOE', 
+    nom: 'Biologie des Organismes et des Écosystèmes (BOE)', 
+    mention: 'Sciences de la Vie et de la Terre', 
+    niveaux: ['L3', 'M1', 'M2'] 
+  },
+  { 
+    id: 'PPC', 
+    nom: 'Physiologie Animale, Pharmacologie et Cosmétologie (PPC)', 
+    mention: 'Sciences de la Vie et de la Terre', 
+    niveaux: ['L2', 'L3', 'M1', 'M2'] 
+  },
+  { 
+    id: 'ENTAP', 
+    nom: 'Entomologie Appliquée (ENTAP)', 
+    mention: 'Sciences de la Vie et de la Terre', 
+    niveaux: ['L3', 'M1', 'M2'] 
+  },
+  { 
+    id: 'ABE', 
+    nom: 'Anthropologie Biologique et Évolution (ABE)', 
+    mention: 'Sciences de la Vie et de la Terre', 
+    niveaux: ['L3', 'M1', 'M2'] 
+  },
+  { 
+    id: 'GEODE', 
+    nom: 'Géologie Appliquée au Développement et à l’Environnement (GÉODE)', 
+    mention: 'Sciences de la Vie et de la Terre', 
+    niveaux: ['L2', 'L3', 'M1', 'M2'] 
+  },
+  { 
+    id: 'STE', 
+    nom: 'Sciences de la Terre et de l’Environnement (STE)', 
+    mention: 'Sciences de la Vie et de la Terre', 
+    niveaux: ['L2', 'L3', 'M1', 'M2'] 
+  }
+];
