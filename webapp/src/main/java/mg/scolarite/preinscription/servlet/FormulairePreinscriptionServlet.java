@@ -53,7 +53,7 @@ public class FormulairePreinscriptionServlet extends HttpServlet {
                         limite.get().atZoneSameInstant(ZoneId.systemDefault())
                                 .format(FORMAT_AFFICHAGE));
             }
-            if (!campagneService.estPreinscriptionOuverte())
+            if (!CampagneService.estOuverte(limite, OffsetDateTime.now()))
             {
                 request.setAttribute("erreur", MESSAGE_CLOTURE);
             }

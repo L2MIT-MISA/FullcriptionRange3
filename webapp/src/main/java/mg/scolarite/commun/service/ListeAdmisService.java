@@ -27,42 +27,37 @@ public class ListeAdmisService
     public List<EtudiantAutorise> lister(Administrateur connecte, String niveau, String mention,
                                          String parcours, String recherche) throws SQLException
     {
-        String niveauFiltre = normaliserNiveauFiltre(niveau);
+        String niveauFiltre = AdminSupport.texte(niveau);
+        if (niveauFiltre != null)
+        {
+            niveauFiltre = AdminSupport.exigerNiveau(niveauFiltre);
+        }
         String mentionFiltre = connecte.isSuperAdmin()
-                ? texte(mention)
-                : exigerMentionCompte(connecte);
-        return dao.lister(niveauFiltre, mentionFiltre, texte(parcours), texte(recherche));
+                ? AdminSupport.texte(mention)
+                : AdminSupport.mentionCompte(connecte);
+        return dao.lister(niveauFiltre, mentionFiltre, AdminSupport.texte(parcours),
+                AdminSupport.texte(recherche));
     }
 
     public void ajouter(Administrateur connecte, String numeroBacc, String niveau, String nom,
                         String prenom, String mention, String parcours, boolean admis)
             throws SQLException
     {
-        String numero = exigerTexte(numeroBacc, "Le numéro de baccalauréat est obligatoire.");
-        if (numero.length() > 50)
-        {
-            throw new IllegalArgumentException("Le numéro de baccalauréat est trop long.");
-        }
-        String niveauValide = exigerNiveau(niveau);
+        String numero = AdminSupport.exigerTexte(numeroBacc,
+                "Le numéro de baccalauréat est obligatoire.");
+        AdminSupport.exigerLongueur(numero, 50, "Le numéro de baccalauréat est trop long.");
+        String niveauValide = AdminSupport.exigerNiveau(niveau);
         String mentionValide = connecte.isSuperAdmin()
-                ? exigerTexte(mention, "La mention est obligatoire.")
-                : exigerMentionCompte(connecte);
-        if (mentionValide.length() > 100)
-        {
-            throw new IllegalArgumentException("La mention est trop longue.");
-        }
-        String parcoursValide = exigerTexte(parcours, "Le parcours est obligatoire.");
-        if (parcoursValide.length() > 150)
-        {
-            throw new IllegalArgumentException("Le parcours est trop long.");
-        }
-        String nomValide = texte(nom);
-        String prenomValide = texte(prenom);
-        if ((nomValide != null && nomValide.length() > 100)
-                || (prenomValide != null && prenomValide.length() > 150))
-        {
-            throw new IllegalArgumentException("Le nom ou le prénom est trop long.");
-        }
+                ? AdminSupport.exigerTexte(mention, "La mention est obligatoire.")
+                : AdminSupport.mentionCompte(connecte);
+        AdminSupport.exigerLongueur(mentionValide, 100, "La mention est trop longue.");
+        String parcoursValide = AdminSupport.exigerTexte(parcours,
+                "Le parcours est obligatoire.");
+        AdminSupport.exigerLongueur(parcoursValide, 150, "Le parcours est trop long.");
+        String nomValide = AdminSupport.texte(nom);
+        String prenomValide = AdminSupport.texte(prenom);
+        AdminSupport.exigerLongueur(nomValide, 100, "Le nom ou le prénom est trop long.");
+        AdminSupport.exigerLongueur(prenomValide, 150, "Le nom ou le prénom est trop long.");
 
         if (dao.existe(numero, niveauValide, mentionValide, parcoursValide))
         {
@@ -97,64 +92,13 @@ public class ListeAdmisService
     private String[] cle(Administrateur connecte, String numeroBacc, String niveau,
                          String mention, String parcours)
     {
-        String numero = exigerTexte(numeroBacc, "Le numéro de baccalauréat est obligatoire.");
-        String niveauValide = exigerNiveau(niveau);
-        String mentionValide = exigerTexte(mention, "La mention est obligatoire.");
-        String parcoursValide = exigerTexte(parcours, "Le parcours est obligatoire.");
-        verifierMention(connecte, mentionValide);
+        String numero = AdminSupport.exigerTexte(numeroBacc,
+                "Le numéro de baccalauréat est obligatoire.");
+        String niveauValide = AdminSupport.exigerNiveau(niveau);
+        String mentionValide = AdminSupport.exigerTexte(mention, "La mention est obligatoire.");
+        String parcoursValide = AdminSupport.exigerTexte(parcours,
+                "Le parcours est obligatoire.");
+        AdminSupport.verifierMention(connecte, mentionValide);
         return new String[] { numero, niveauValide, mentionValide, parcoursValide };
-    }
-
-    private static void verifierMention(Administrateur connecte, String mention)
-    {
-        if (!connecte.isSuperAdmin() && !exigerMentionCompte(connecte).equals(mention))
-        {
-            throw new IllegalArgumentException("Action non autorisée sur une autre mention.");
-        }
-    }
-
-    private static String normaliserNiveauFiltre(String niveau)
-    {
-        String valeur = texte(niveau);
-        if (valeur == null)
-        {
-            return null;
-        }
-        return exigerNiveau(valeur);
-    }
-
-    private static String exigerNiveau(String niveau)
-    {
-        String valeur = texte(niveau);
-        if (!"L1".equals(valeur) && !"M1".equals(valeur))
-        {
-            throw new IllegalArgumentException("Le niveau doit être L1 ou M1.");
-        }
-        return valeur;
-    }
-
-    private static String exigerMentionCompte(Administrateur connecte)
-    {
-        String mention = texte(connecte.getMention());
-        if (mention == null)
-        {
-            throw new IllegalArgumentException("Votre compte n'est associé à aucune mention.");
-        }
-        return mention;
-    }
-
-    private static String exigerTexte(String valeur, String message)
-    {
-        String resultat = texte(valeur);
-        if (resultat == null)
-        {
-            throw new IllegalArgumentException(message);
-        }
-        return resultat;
-    }
-
-    private static String texte(String valeur)
-    {
-        return valeur == null || valeur.isBlank() ? null : valeur.trim();
     }
 }

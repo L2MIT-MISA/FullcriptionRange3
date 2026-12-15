@@ -42,7 +42,11 @@ public class CampagneService
 
     public boolean estPreinscriptionOuverte(OffsetDateTime instant) throws SQLException
     {
-        Optional<OffsetDateTime> limite = dateLimitePreinscription();
+        return estOuverte(dateLimitePreinscription(), instant);
+    }
+
+    public static boolean estOuverte(Optional<OffsetDateTime> limite, OffsetDateTime instant)
+    {
         return limite.isEmpty() || !instant.isAfter(limite.get());
     }
 

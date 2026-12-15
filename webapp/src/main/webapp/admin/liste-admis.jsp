@@ -1,31 +1,8 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Étudiants autorisés — Scolarité</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/admission.css">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/admin.css">
-</head>
-<body>
-<main class="container">
-    <header class="entete-admin">
-        <div>
-            <h1>Étudiants autorisés à l’inscription</h1>
-            <p>Gérez la liste des étudiants admis à se connecter à l’espace d’inscription.</p>
-        </div>
-        <div class="entete-actions">
-            <a class="lien-secondaire" href="${pageContext.request.contextPath}/Admission.jsp">Accueil</a>
-            <form method="post" action="${pageContext.request.contextPath}/admin/logout">
-                <input type="hidden" name="csrf" value="${csrf}">
-                <button type="submit" class="bouton bouton-secondaire">Se déconnecter</button>
-            </form>
-        </div>
-    </header>
-
-    <%@ include file="fragments/navigation.jsp" %>
+<c:set var="titrePage" value="Étudiants autorisés à l’inscription"/>
+<c:set var="descriptionPage" value="Gérez la liste des étudiants admis à se connecter à l’espace d’inscription."/>
+<%@ include file="fragments/entete.jsp" %>
 
     <c:if test="${param.ok == '1'}">
         <p class="succes" role="status">Opération enregistrée.</p>
@@ -188,6 +165,4 @@
             </table>
         </div>
     </section>
-</main>
-</body>
-</html>
+<%@ include file="fragments/pied.jsp" %>

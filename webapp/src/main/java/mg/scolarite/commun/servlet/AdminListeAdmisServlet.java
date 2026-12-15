@@ -10,7 +10,6 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import mg.scolarite.commun.filtre.AdminAuthFilter;
 import mg.scolarite.commun.modele.Administrateur;
 import mg.scolarite.commun.service.ListeAdmisService;
 
@@ -22,8 +21,6 @@ public class AdminListeAdmisServlet extends HttpServlet
 {
     private static final long serialVersionUID = 1L;
     private static final String VUE = "/admin/liste-admis.jsp";
-    private static final String MESSAGE_INDISPONIBLE =
-            "Service indisponible. Vérifiez la configuration de la base.";
 
     private final ListeAdmisService service = new ListeAdmisService();
 
@@ -39,7 +36,7 @@ public class AdminListeAdmisServlet extends HttpServlet
             throws ServletException, IOException
     {
         request.setCharacterEncoding("UTF-8");
-        Administrateur connecte = administrateurConnecte(request);
+        Administrateur connecte = AdminServletSupport.connecte(request);
         String action = request.getParameter("action");
 
         try
@@ -55,21 +52,20 @@ public class AdminListeAdmisServlet extends HttpServlet
                         request.getParameter("parcours"),
                         request.getParameter("admis") != null);
             }
-            else if ("supprimer".equals(action))
+            else if ("supprimer".equals(action) || "basculer".equals(action))
             {
-                service.supprimer(connecte,
-                        request.getParameter("numeroBacc"),
-                        request.getParameter("niveau"),
-                        request.getParameter("mention"),
-                        request.getParameter("parcours"));
-            }
-            else if ("basculer".equals(action))
-            {
-                service.basculer(connecte,
-                        request.getParameter("numeroBacc"),
-                        request.getParameter("niveau"),
-                        request.getParameter("mention"),
-                        request.getParameter("parcours"));
+                String numero = request.getParameter("numeroBacc");
+                String niveau = request.getParameter("niveau");
+                String mention = request.getParameter("mention");
+                String parcours = request.getParameter("parcours");
+                if ("supprimer".equals(action))
+                {
+                    service.supprimer(connecte, numero, niveau, mention, parcours);
+                }
+                else
+                {
+                    service.basculer(connecte, numero, niveau, mention, parcours);
+                }
             }
             else
             {
@@ -86,7 +82,7 @@ public class AdminListeAdmisServlet extends HttpServlet
         catch (SQLException e)
         {
             getServletContext().log("Echec de la gestion de la liste des admis", e);
-            request.setAttribute("erreur", MESSAGE_INDISPONIBLE);
+            request.setAttribute("erreur", AdminServletSupport.MESSAGE_INDISPONIBLE);
             afficher(request, response);
         }
     }
@@ -94,7 +90,7 @@ public class AdminListeAdmisServlet extends HttpServlet
     private void afficher(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException
     {
-        Administrateur connecte = administrateurConnecte(request);
+        Administrateur connecte = AdminServletSupport.connecte(request);
         boolean affichageListe = request.getParameter("action") == null;
         String niveau = affichageListe ? request.getParameter("niveau") : null;
         String mention = affichageListe ? request.getParameter("mention") : null;
@@ -119,16 +115,10 @@ public class AdminListeAdmisServlet extends HttpServlet
         catch (SQLException e)
         {
             getServletContext().log("Echec de la lecture de la liste des admis", e);
-            request.setAttribute("erreur", MESSAGE_INDISPONIBLE);
+            request.setAttribute("erreur", AdminServletSupport.MESSAGE_INDISPONIBLE);
             request.setAttribute("etudiants", List.of());
         }
 
         request.getRequestDispatcher(VUE).forward(request, response);
-    }
-
-    private Administrateur administrateurConnecte(HttpServletRequest request)
-    {
-        return (Administrateur) request.getSession()
-                .getAttribute(AdminAuthFilter.SESSION_ADMIN);
     }
 }

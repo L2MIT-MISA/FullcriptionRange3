@@ -26,67 +26,29 @@ public class EtudiantAdminDao
             throws SQLException
     {
         boolean master = "M1".equals(niveau);
-        StringBuilder sql = new StringBuilder("SELECT " + colonnesInscrit(master)
-                + " FROM " + tableInscrit(niveau));
         List<String> conditions = new ArrayList<>();
         List<String> parametres = new ArrayList<>();
+        JdbcAdmin.ajouterCondition(conditions, parametres, "mention", mention);
+        JdbcAdmin.ajouterRecherche(conditions, parametres, recherche,
+                "numero_bacc", "nom", "prenom", "numero_inscription");
 
-        if (mention != null)
-        {
-            conditions.add("mention = ?");
-            parametres.add(mention);
-        }
-        if (recherche != null)
-        {
-            conditions.add("(numero_bacc ILIKE ? OR nom ILIKE ? OR prenom ILIKE ? "
-                    + "OR numero_inscription ILIKE ?)");
-            String motif = "%" + recherche + "%";
-            parametres.add(motif);
-            parametres.add(motif);
-            parametres.add(motif);
-            parametres.add(motif);
-        }
-        if (!conditions.isEmpty())
-        {
-            sql.append(" WHERE ").append(String.join(" AND ", conditions));
-        }
-        sql.append(" ORDER BY nom, prenom, id");
-
-        List<EtudiantInscrit> resultat = new ArrayList<>();
-        try (Connection connexion = ConnexionBD.getConnexion();
-             PreparedStatement requete = connexion.prepareStatement(sql.toString()))
-        {
-            for (int i = 0; i < parametres.size(); i++)
-            {
-                requete.setString(i + 1, parametres.get(i));
-            }
-            try (ResultSet lignes = requete.executeQuery())
-            {
-                while (lignes.next())
-                {
-                    resultat.add(lireInscrit(lignes));
-                }
-            }
-        }
-        return resultat;
+        String sql = "SELECT " + colonnesInscrit(master) + " FROM " + tableInscrit(niveau)
+                + (conditions.isEmpty() ? "" : " WHERE " + String.join(" AND ", conditions))
+                + " ORDER BY nom, prenom, id";
+        return lireInscrits(sql, parametres);
     }
 
     public Optional<EtudiantInscrit> trouverInscrit(String niveau, long id) throws SQLException
     {
-        boolean master = "M1".equals(niveau);
-        String sql = "SELECT " + colonnesInscrit(master) + " FROM " + tableInscrit(niveau)
-                + " WHERE id = ?";
+        String sql = "SELECT " + colonnesInscrit("M1".equals(niveau)) + " FROM "
+                + tableInscrit(niveau) + " WHERE id = ?";
         try (Connection connexion = ConnexionBD.getConnexion();
              PreparedStatement requete = connexion.prepareStatement(sql))
         {
-            requete.setLong(1, id);
+            JdbcAdmin.lier(requete, id);
             try (ResultSet lignes = requete.executeQuery())
             {
-                if (!lignes.next())
-                {
-                    return Optional.empty();
-                }
-                return Optional.of(lireInscrit(lignes));
+                return lignes.next() ? Optional.of(lireInscrit(lignes)) : Optional.empty();
             }
         }
     }
@@ -94,64 +56,37 @@ public class EtudiantAdminDao
     public boolean supprimerInscrit(String niveau, long id) throws SQLException
     {
         String table = tableInscrit(niveau);
-        try (Connection connexion = ConnexionBD.getConnexion())
+        return JdbcAdmin.enTransaction(connexion ->
         {
-            connexion.setAutoCommit(false);
-            try
+            String numero = lireNumeroInscription(connexion, table, id);
+            if (numero == null)
             {
-                String numero = lireNumeroInscription(connexion, table, id);
-                if (numero == null)
-                {
-                    connexion.rollback();
-                    return false;
-                }
-                try (PreparedStatement requete = connexion.prepareStatement(
-                        "DELETE FROM pieces_inscrits WHERE niveau = ? AND numero_inscription = ?"))
-                {
-                    requete.setString(1, niveau);
-                    requete.setString(2, numero);
-                    requete.executeUpdate();
-                }
-                boolean supprime;
-                try (PreparedStatement requete = connexion.prepareStatement(
-                        "DELETE FROM " + table + " WHERE id = ?"))
-                {
-                    requete.setLong(1, id);
-                    supprime = requete.executeUpdate() == 1;
-                }
-                connexion.commit();
-                return supprime;
+                return false;
             }
-            catch (SQLException e)
-            {
-                connexion.rollback();
-                throw e;
-            }
-        }
+            JdbcAdmin.executerMaj(connexion,
+                    "DELETE FROM pieces_inscrits WHERE niveau = ? AND numero_inscription = ?",
+                    niveau, numero);
+            return JdbcAdmin.executerMaj(connexion,
+                    "DELETE FROM " + table + " WHERE id = ?", id) == 1;
+        });
     }
 
     public List<EtudiantReinscription> listerEtudiantsReinscription(String recherche)
             throws SQLException
     {
-        StringBuilder sql = new StringBuilder("SELECT " + COLONNES_REINSCRIPTION
-                + " FROM etudiant");
-        if (recherche != null)
-        {
-            sql.append(" WHERE matricule ILIKE ? OR nom ILIKE ? OR prenom ILIKE ?");
-        }
-        sql.append(" ORDER BY nom, prenom, matricule");
+        List<String> conditions = new ArrayList<>();
+        List<String> parametres = new ArrayList<>();
+        JdbcAdmin.ajouterRecherche(conditions, parametres, recherche,
+                "matricule", "nom", "prenom");
+        String sql = "SELECT " + COLONNES_REINSCRIPTION + " FROM etudiant"
+                + (conditions.isEmpty() ? "" : " WHERE " + String.join(" AND ", conditions))
+                + " ORDER BY nom, prenom, matricule";
 
         List<EtudiantReinscription> resultat = new ArrayList<>();
         try (Connection connexion = ConnexionBD.getConnexion();
-             PreparedStatement requete = connexion.prepareStatement(sql.toString()))
+             PreparedStatement requete = connexion.prepareStatement(sql))
         {
-            if (recherche != null)
-            {
-                String motif = "%" + recherche + "%";
-                requete.setString(1, motif);
-                requete.setString(2, motif);
-                requete.setString(3, motif);
-            }
+            JdbcAdmin.lier(requete, parametres.toArray());
             try (ResultSet lignes = requete.executeQuery())
             {
                 while (lignes.next())
@@ -170,65 +105,48 @@ public class EtudiantAdminDao
         try (Connection connexion = ConnexionBD.getConnexion();
              PreparedStatement requete = connexion.prepareStatement(sql))
         {
-            requete.setLong(1, id);
+            JdbcAdmin.lier(requete, id);
             try (ResultSet lignes = requete.executeQuery())
             {
-                if (!lignes.next())
-                {
-                    return Optional.empty();
-                }
-                return Optional.of(lireReinscription(lignes));
+                return lignes.next()
+                        ? Optional.of(lireReinscription(lignes)) : Optional.empty();
             }
         }
     }
 
     public boolean supprimerEtudiantReinscription(long id) throws SQLException
     {
-        try (Connection connexion = ConnexionBD.getConnexion())
+        return JdbcAdmin.enTransaction(connexion ->
         {
-            connexion.setAutoCommit(false);
-            try
+            JdbcAdmin.executerMaj(connexion,
+                    "UPDATE reference_bancaire SET etudiant_id = NULL, utilisee = FALSE "
+                    + "WHERE etudiant_id = ?", id);
+            JdbcAdmin.executerMaj(connexion,
+                    "DELETE FROM resultat_annuel WHERE etudiant_id = ?", id);
+            JdbcAdmin.executerMaj(connexion,
+                    "DELETE FROM reinscription WHERE etudiant_id = ?", id);
+            return JdbcAdmin.executerMaj(connexion,
+                    "DELETE FROM etudiant WHERE id = ?", id) == 1;
+        });
+    }
+
+    private List<EtudiantInscrit> lireInscrits(String sql, List<String> parametres)
+            throws SQLException
+    {
+        List<EtudiantInscrit> resultat = new ArrayList<>();
+        try (Connection connexion = ConnexionBD.getConnexion();
+             PreparedStatement requete = connexion.prepareStatement(sql))
+        {
+            JdbcAdmin.lier(requete, parametres.toArray());
+            try (ResultSet lignes = requete.executeQuery())
             {
-                try (PreparedStatement requete = connexion.prepareStatement(
-                        "UPDATE reference_bancaire SET etudiant_id = NULL, utilisee = FALSE "
-                        + "WHERE etudiant_id = ?"))
+                while (lignes.next())
                 {
-                    requete.setLong(1, id);
-                    requete.executeUpdate();
+                    resultat.add(lireInscrit(lignes));
                 }
-                try (PreparedStatement requete = connexion.prepareStatement(
-                        "DELETE FROM resultat_annuel WHERE etudiant_id = ?"))
-                {
-                    requete.setLong(1, id);
-                    requete.executeUpdate();
-                }
-                try (PreparedStatement requete = connexion.prepareStatement(
-                        "DELETE FROM reinscription WHERE etudiant_id = ?"))
-                {
-                    requete.setLong(1, id);
-                    requete.executeUpdate();
-                }
-                boolean supprime;
-                try (PreparedStatement requete = connexion.prepareStatement(
-                        "DELETE FROM etudiant WHERE id = ?"))
-                {
-                    requete.setLong(1, id);
-                    supprime = requete.executeUpdate() == 1;
-                }
-                if (!supprime)
-                {
-                    connexion.rollback();
-                    return false;
-                }
-                connexion.commit();
-                return true;
-            }
-            catch (SQLException e)
-            {
-                connexion.rollback();
-                throw e;
             }
         }
+        return resultat;
     }
 
     private String lireNumeroInscription(Connection connexion, String table, long id)
@@ -237,7 +155,7 @@ public class EtudiantAdminDao
         try (PreparedStatement requete = connexion.prepareStatement(
                 "SELECT numero_inscription FROM " + table + " WHERE id = ?"))
         {
-            requete.setLong(1, id);
+            JdbcAdmin.lier(requete, id);
             try (ResultSet lignes = requete.executeQuery())
             {
                 return lignes.next() ? lignes.getString(1) : null;

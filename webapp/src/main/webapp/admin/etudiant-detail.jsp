@@ -1,31 +1,8 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fiche étudiant — Scolarité</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/admission.css">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/admin.css">
-</head>
-<body>
-<main class="container">
-    <header class="entete-admin">
-        <div>
-            <h1>Fiche de l’étudiant</h1>
-            <p>Informations enregistrées dans la liste officielle.</p>
-        </div>
-        <div class="entete-actions">
-            <a class="lien-secondaire" href="${pageContext.request.contextPath}/Admission.jsp">Accueil</a>
-            <form method="post" action="${pageContext.request.contextPath}/admin/logout">
-                <input type="hidden" name="csrf" value="${csrf}">
-                <button type="submit" class="bouton bouton-secondaire">Se déconnecter</button>
-            </form>
-        </div>
-    </header>
-
-    <%@ include file="fragments/navigation.jsp" %>
+<c:set var="titrePage" value="Fiche de l’étudiant"/>
+<c:set var="descriptionPage" value="Informations enregistrées dans la liste officielle."/>
+<%@ include file="fragments/entete.jsp" %>
 
     <c:if test="${not empty erreur}">
         <p class="erreur" role="alert"><c:out value="${erreur}"/></p>
@@ -115,6 +92,4 @@
             </div>
         </c:if>
     </section>
-</main>
-</body>
-</html>
+<%@ include file="fragments/pied.jsp" %>

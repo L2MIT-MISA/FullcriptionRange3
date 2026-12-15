@@ -10,7 +10,6 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import mg.scolarite.commun.filtre.AdminAuthFilter;
 import mg.scolarite.commun.modele.Administrateur;
 import mg.scolarite.commun.service.AdministrateurService;
 
@@ -21,8 +20,6 @@ import mg.scolarite.commun.service.AdministrateurService;
 public class AdminGestionServlet extends HttpServlet
 {
     private static final long serialVersionUID = 1L;
-    private static final String MESSAGE_INDISPONIBLE =
-            "Service indisponible. Vérifiez la configuration de la base.";
 
     private final AdministrateurService service = new AdministrateurService();
 
@@ -73,7 +70,7 @@ public class AdminGestionServlet extends HttpServlet
         catch (SQLException e)
         {
             getServletContext().log("Echec de la gestion des administrateurs", e);
-            request.setAttribute("erreur", MESSAGE_INDISPONIBLE);
+            request.setAttribute("erreur", AdminServletSupport.MESSAGE_INDISPONIBLE);
             afficher(request, response);
         }
     }
@@ -90,7 +87,7 @@ public class AdminGestionServlet extends HttpServlet
 
     private void changerActif(HttpServletRequest request, boolean actif) throws SQLException
     {
-        Administrateur connecte = administrateurConnecte(request);
+        Administrateur connecte = AdminServletSupport.connecte(request);
         service.changerActif(lireId(request), actif, connecte.getId());
     }
 
@@ -109,16 +106,11 @@ public class AdminGestionServlet extends HttpServlet
         catch (SQLException e)
         {
             getServletContext().log("Echec de la lecture des administrateurs", e);
-            request.setAttribute("erreur", MESSAGE_INDISPONIBLE);
+            request.setAttribute("erreur", AdminServletSupport.MESSAGE_INDISPONIBLE);
             request.setAttribute("administrateurs", List.of());
         }
 
         request.getRequestDispatcher("/admin/admins.jsp").forward(request, response);
-    }
-
-    private Administrateur administrateurConnecte(HttpServletRequest request)
-    {
-        return (Administrateur) request.getSession().getAttribute(AdminAuthFilter.SESSION_ADMIN);
     }
 
     private long lireId(HttpServletRequest request)

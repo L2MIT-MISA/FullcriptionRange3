@@ -10,7 +10,6 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import mg.scolarite.commun.filtre.AdminAuthFilter;
 import mg.scolarite.commun.modele.Administrateur;
 import mg.scolarite.commun.service.EtudiantAdminService;
 
@@ -23,8 +22,6 @@ public class AdminEtudiantsServlet extends HttpServlet
     private static final long serialVersionUID = 1L;
     private static final String VUE_LISTE = "/admin/etudiants.jsp";
     private static final String VUE_DETAIL = "/admin/etudiant-detail.jsp";
-    private static final String MESSAGE_INDISPONIBLE =
-            "Service indisponible. Vérifiez la configuration de la base.";
 
     private final EtudiantAdminService service = new EtudiantAdminService();
 
@@ -32,7 +29,7 @@ public class AdminEtudiantsServlet extends HttpServlet
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException
     {
-        Administrateur connecte = administrateurConnecte(request);
+        Administrateur connecte = AdminServletSupport.connecte(request);
         String source = sourceLecture(request.getParameter("source"), connecte);
         String niveau = niveau(request.getParameter("niveau"));
         String mention = request.getParameter("mention");
@@ -43,42 +40,24 @@ public class AdminEtudiantsServlet extends HttpServlet
         request.setAttribute("mentionChoisie", mention);
         request.setAttribute("recherche", recherche);
 
-        try
+        if ("detail".equals(request.getParameter("action")))
         {
-            if ("detail".equals(request.getParameter("action")))
+            try
             {
                 long id = lireId(request.getParameter("id"));
-                if ("reinscription".equals(source))
-                {
-                    request.setAttribute("etudiant",
-                            service.trouverEtudiantReinscription(connecte, id));
-                }
-                else
-                {
-                    request.setAttribute("etudiant",
-                            service.trouverInscrit(connecte, niveau, id));
-                }
+                request.setAttribute("etudiant", "reinscription".equals(source)
+                        ? service.trouverEtudiantReinscription(connecte, id)
+                        : service.trouverInscrit(connecte, niveau, id));
                 request.getRequestDispatcher(VUE_DETAIL).forward(request, response);
                 return;
             }
+            catch (IllegalArgumentException | SQLException e)
+            {
+                signaler(request, e, "Echec de la lecture d'un étudiant");
+            }
+        }
 
-            request.setAttribute("etudiants",
-                    charger(connecte, source, niveau, mention, recherche));
-            request.getRequestDispatcher(VUE_LISTE).forward(request, response);
-        }
-        catch (IllegalArgumentException e)
-        {
-            request.setAttribute("erreur", e.getMessage());
-            afficherListeSecurisee(request, response, connecte, source, niveau,
-                    mention, recherche);
-        }
-        catch (SQLException e)
-        {
-            getServletContext().log("Echec de la lecture des étudiants", e);
-            request.setAttribute("erreur", MESSAGE_INDISPONIBLE);
-            afficherListeSecurisee(request, response, connecte, source, niveau,
-                    mention, recherche);
-        }
+        afficherListe(request, response, connecte, source, niveau, mention, recherche);
     }
 
     @Override
@@ -86,20 +65,17 @@ public class AdminEtudiantsServlet extends HttpServlet
             throws ServletException, IOException
     {
         request.setCharacterEncoding("UTF-8");
-        Administrateur connecte = administrateurConnecte(request);
-        String action = request.getParameter("action");
+        Administrateur connecte = AdminServletSupport.connecte(request);
 
         try
         {
-            if (!"supprimer".equals(action))
+            if (!"supprimer".equals(request.getParameter("action")))
             {
                 throw new IllegalArgumentException("Action inconnue.");
             }
 
             long id = lireId(request.getParameter("id"));
-            String source = "reinscription".equals(request.getParameter("source"))
-                    ? "reinscription" : "inscription";
-            if ("reinscription".equals(source))
+            if ("reinscription".equals(request.getParameter("source")))
             {
                 service.supprimerEtudiantReinscription(connecte, id);
                 response.sendRedirect(request.getContextPath()
@@ -112,66 +88,50 @@ public class AdminEtudiantsServlet extends HttpServlet
             response.sendRedirect(request.getContextPath()
                     + "/admin/etudiants?source=inscription&niveau=" + niveau + "&ok=1");
         }
-        catch (IllegalArgumentException e)
+        catch (IllegalArgumentException | SQLException e)
         {
-            request.setAttribute("erreur", e.getMessage());
-            doGet(request, response);
-        }
-        catch (SQLException e)
-        {
-            getServletContext().log("Echec de la suppression d'un étudiant", e);
-            request.setAttribute("erreur", MESSAGE_INDISPONIBLE);
+            signaler(request, e, "Echec de la suppression d'un étudiant");
             doGet(request, response);
         }
     }
 
-    private List<?> charger(Administrateur connecte, String source, String niveau,
-                            String mention, String recherche) throws SQLException
-    {
-        if ("reinscription".equals(source))
-        {
-            return service.listerEtudiantsReinscription(connecte, recherche);
-        }
-        return service.listerInscrits(connecte, niveau, mention, recherche);
-    }
-
-    private void afficherListeSecurisee(HttpServletRequest request, HttpServletResponse response,
-                                         Administrateur connecte, String source, String niveau,
-                                         String mention, String recherche)
+    private void afficherListe(HttpServletRequest request, HttpServletResponse response,
+                               Administrateur connecte, String source, String niveau,
+                               String mention, String recherche)
             throws ServletException, IOException
     {
-        request.setAttribute("source", source);
-        request.setAttribute("etudiants", List.of());
         try
         {
-            request.setAttribute("etudiants", charger(connecte, source, niveau, mention, recherche));
+            Object etudiants = "reinscription".equals(source)
+                    ? service.listerEtudiantsReinscription(connecte, recherche)
+                    : service.listerInscrits(connecte, niveau, mention, recherche);
+            request.setAttribute("etudiants", etudiants);
         }
         catch (IllegalArgumentException | SQLException e)
         {
-            if (!"inscription".equals(source))
-            {
-                request.setAttribute("source", "inscription");
-                try
-                {
-                    request.setAttribute("etudiants", charger(connecte, "inscription", niveau,
-                            mention, recherche));
-                }
-                catch (IllegalArgumentException | SQLException ignore)
-                {
-                    request.setAttribute("etudiants", List.of());
-                }
-            }
+            signaler(request, e, "Echec de la lecture des étudiants");
+            request.setAttribute("etudiants", List.of());
         }
         request.getRequestDispatcher(VUE_LISTE).forward(request, response);
     }
 
+    private void signaler(HttpServletRequest request, Exception erreur, String message)
+    {
+        if (erreur instanceof SQLException)
+        {
+            getServletContext().log(message, erreur);
+            request.setAttribute("erreur", AdminServletSupport.MESSAGE_INDISPONIBLE);
+        }
+        else
+        {
+            request.setAttribute("erreur", erreur.getMessage());
+        }
+    }
+
     private static String sourceLecture(String source, Administrateur connecte)
     {
-        if ("reinscription".equals(source) && connecte.isSuperAdmin())
-        {
-            return "reinscription";
-        }
-        return "inscription";
+        return "reinscription".equals(source) && connecte.isSuperAdmin()
+                ? "reinscription" : "inscription";
     }
 
     private static String niveau(String valeur)
@@ -193,11 +153,5 @@ public class AdminEtudiantsServlet extends HttpServlet
         {
             throw new IllegalArgumentException("Étudiant introuvable.");
         }
-    }
-
-    private Administrateur administrateurConnecte(HttpServletRequest request)
-    {
-        return (Administrateur) request.getSession()
-                .getAttribute(AdminAuthFilter.SESSION_ADMIN);
     }
 }

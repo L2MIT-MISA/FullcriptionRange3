@@ -29,20 +29,20 @@ public class EtudiantAdminService
                                                   String mention, String recherche)
             throws SQLException
     {
-        String niveauValide = exigerNiveau(niveau);
+        String niveauValide = AdminSupport.exigerNiveau(niveau);
         String mentionFiltre = connecte.isSuperAdmin()
-                ? texte(mention)
-                : exigerMentionCompte(connecte);
-        return dao.listerInscrits(niveauValide, mentionFiltre, texte(recherche));
+                ? AdminSupport.texte(mention)
+                : AdminSupport.mentionCompte(connecte);
+        return dao.listerInscrits(niveauValide, mentionFiltre, AdminSupport.texte(recherche));
     }
 
     public EtudiantInscrit trouverInscrit(Administrateur connecte, String niveau, long id)
             throws SQLException
     {
-        String niveauValide = exigerNiveau(niveau);
+        String niveauValide = AdminSupport.exigerNiveau(niveau);
         EtudiantInscrit etudiant = dao.trouverInscrit(niveauValide, id)
                 .orElseThrow(() -> new IllegalArgumentException("Étudiant introuvable."));
-        verifierMention(connecte, etudiant.getMention());
+        AdminSupport.verifierMention(connecte, etudiant.getMention());
         return etudiant;
     }
 
@@ -60,14 +60,14 @@ public class EtudiantAdminService
                                                                      String recherche)
             throws SQLException
     {
-        verifierSuperAdmin(connecte);
-        return dao.listerEtudiantsReinscription(texte(recherche));
+        AdminSupport.verifierSuperAdmin(connecte);
+        return dao.listerEtudiantsReinscription(AdminSupport.texte(recherche));
     }
 
     public EtudiantReinscription trouverEtudiantReinscription(Administrateur connecte, long id)
             throws SQLException
     {
-        verifierSuperAdmin(connecte);
+        AdminSupport.verifierSuperAdmin(connecte);
         return dao.trouverEtudiantReinscription(id)
                 .orElseThrow(() -> new IllegalArgumentException("Étudiant introuvable."));
     }
@@ -75,53 +75,10 @@ public class EtudiantAdminService
     public void supprimerEtudiantReinscription(Administrateur connecte, long id)
             throws SQLException
     {
-        verifierSuperAdmin(connecte);
+        AdminSupport.verifierSuperAdmin(connecte);
         if (!dao.supprimerEtudiantReinscription(id))
         {
             throw new IllegalArgumentException("Étudiant introuvable.");
         }
-    }
-
-    private static void verifierSuperAdmin(Administrateur connecte)
-    {
-        if (!connecte.isSuperAdmin())
-        {
-            throw new IllegalArgumentException(
-                    "Action réservée au super administrateur.");
-        }
-    }
-
-    private static void verifierMention(Administrateur connecte, String mention)
-    {
-        if (!connecte.isSuperAdmin()
-                && !exigerMentionCompte(connecte).equals(mention))
-        {
-            throw new IllegalArgumentException("Action non autorisée sur une autre mention.");
-        }
-    }
-
-    private static String exigerMentionCompte(Administrateur connecte)
-    {
-        String mention = texte(connecte.getMention());
-        if (mention == null)
-        {
-            throw new IllegalArgumentException("Votre compte n'est associé à aucune mention.");
-        }
-        return mention;
-    }
-
-    private static String exigerNiveau(String niveau)
-    {
-        String valeur = texte(niveau);
-        if (!"L1".equals(valeur) && !"M1".equals(valeur))
-        {
-            throw new IllegalArgumentException("Le niveau doit être L1 ou M1.");
-        }
-        return valeur;
-    }
-
-    private static String texte(String valeur)
-    {
-        return valeur == null || valeur.isBlank() ? null : valeur.trim();
     }
 }

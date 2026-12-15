@@ -27,8 +27,6 @@ public class AdminParametresServlet extends HttpServlet
 {
     private static final long serialVersionUID = 1L;
     private static final String VUE = "/admin/parametres.jsp";
-    private static final String MESSAGE_INDISPONIBLE =
-            "Service indisponible. Vérifiez la configuration de la base.";
     private static final DateTimeFormatter FORMAT_SAISIE =
             DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
     private static final DateTimeFormatter FORMAT_AFFICHAGE =
@@ -61,7 +59,7 @@ public class AdminParametresServlet extends HttpServlet
         catch (SQLException e)
         {
             getServletContext().log("Echec de l'enregistrement de la date limite", e);
-            request.setAttribute("erreur", MESSAGE_INDISPONIBLE);
+            request.setAttribute("erreur", AdminServletSupport.MESSAGE_INDISPONIBLE);
             afficher(request, response);
         }
     }
@@ -94,7 +92,7 @@ public class AdminParametresServlet extends HttpServlet
         catch (SQLException e)
         {
             getServletContext().log("Echec de la lecture de l'année active", e);
-            request.setAttribute("erreur", MESSAGE_INDISPONIBLE);
+            request.setAttribute("erreur", AdminServletSupport.MESSAGE_INDISPONIBLE);
         }
 
         request.getRequestDispatcher(VUE).forward(request, response);

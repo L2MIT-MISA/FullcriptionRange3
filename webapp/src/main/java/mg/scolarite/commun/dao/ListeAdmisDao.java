@@ -15,52 +15,30 @@ import mg.scolarite.commun.util.ConnexionBD;
  */
 public class ListeAdmisDao
 {
+    private static final String CLE = " WHERE numero_bacc = ? AND niveau = ? "
+            + "AND mention = ? AND parcours = ?";
+
     public List<EtudiantAutorise> lister(String niveau, String mention, String parcours,
                                           String recherche) throws SQLException
     {
-        StringBuilder sql = new StringBuilder(
-                "SELECT numero_bacc, niveau, nom, prenom, mention, parcours, admis "
-                + "FROM liste_admis");
         List<String> conditions = new ArrayList<>();
         List<String> parametres = new ArrayList<>();
+        JdbcAdmin.ajouterCondition(conditions, parametres, "niveau", niveau);
+        JdbcAdmin.ajouterCondition(conditions, parametres, "mention", mention);
+        JdbcAdmin.ajouterCondition(conditions, parametres, "parcours", parcours);
+        JdbcAdmin.ajouterRecherche(conditions, parametres, recherche,
+                "numero_bacc", "nom", "prenom");
 
-        if (niveau != null)
-        {
-            conditions.add("niveau = ?");
-            parametres.add(niveau);
-        }
-        if (mention != null)
-        {
-            conditions.add("mention = ?");
-            parametres.add(mention);
-        }
-        if (parcours != null)
-        {
-            conditions.add("parcours = ?");
-            parametres.add(parcours);
-        }
-        if (recherche != null)
-        {
-            conditions.add("(numero_bacc ILIKE ? OR nom ILIKE ? OR prenom ILIKE ?)");
-            String motif = "%" + recherche + "%";
-            parametres.add(motif);
-            parametres.add(motif);
-            parametres.add(motif);
-        }
-        if (!conditions.isEmpty())
-        {
-            sql.append(" WHERE ").append(String.join(" AND ", conditions));
-        }
-        sql.append(" ORDER BY mention, parcours, nom, prenom, numero_bacc");
+        String sql = "SELECT numero_bacc, niveau, nom, prenom, mention, parcours, admis "
+                + "FROM liste_admis"
+                + (conditions.isEmpty() ? "" : " WHERE " + String.join(" AND ", conditions))
+                + " ORDER BY mention, parcours, nom, prenom, numero_bacc";
 
         List<EtudiantAutorise> resultat = new ArrayList<>();
         try (Connection connexion = ConnexionBD.getConnexion();
-             PreparedStatement requete = connexion.prepareStatement(sql.toString()))
+             PreparedStatement requete = connexion.prepareStatement(sql))
         {
-            for (int i = 0; i < parametres.size(); i++)
-            {
-                requete.setString(i + 1, parametres.get(i));
-            }
+            JdbcAdmin.lier(requete, parametres.toArray());
             try (ResultSet lignes = requete.executeQuery())
             {
                 while (lignes.next())
@@ -75,71 +53,32 @@ public class ListeAdmisDao
     public boolean existe(String numeroBacc, String niveau, String mention, String parcours)
             throws SQLException
     {
-        String sql = "SELECT 1 FROM liste_admis WHERE numero_bacc = ? AND niveau = ? "
-                + "AND mention = ? AND parcours = ?";
-        try (Connection connexion = ConnexionBD.getConnexion();
-             PreparedStatement requete = connexion.prepareStatement(sql))
-        {
-            requete.setString(1, numeroBacc);
-            requete.setString(2, niveau);
-            requete.setString(3, mention);
-            requete.setString(4, parcours);
-            try (ResultSet lignes = requete.executeQuery())
-            {
-                return lignes.next();
-            }
-        }
+        return JdbcAdmin.existe("SELECT 1 FROM liste_admis" + CLE,
+                numeroBacc, niveau, mention, parcours);
     }
 
     public void ajouter(EtudiantAutorise etudiant) throws SQLException
     {
-        String sql = "INSERT INTO liste_admis "
+        JdbcAdmin.executerMaj("INSERT INTO liste_admis "
                 + "(numero_bacc, niveau, nom, prenom, mention, parcours, admis) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
-        try (Connection connexion = ConnexionBD.getConnexion();
-             PreparedStatement requete = connexion.prepareStatement(sql))
-        {
-            requete.setString(1, etudiant.getNumeroBacc());
-            requete.setString(2, etudiant.getNiveau());
-            requete.setString(3, etudiant.getNom());
-            requete.setString(4, etudiant.getPrenom());
-            requete.setString(5, etudiant.getMention());
-            requete.setString(6, etudiant.getParcours());
-            requete.setBoolean(7, etudiant.isAdmis());
-            requete.executeUpdate();
-        }
+                + "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                etudiant.getNumeroBacc(), etudiant.getNiveau(), etudiant.getNom(),
+                etudiant.getPrenom(), etudiant.getMention(), etudiant.getParcours(),
+                etudiant.isAdmis());
     }
 
     public boolean supprimer(String numeroBacc, String niveau, String mention, String parcours)
             throws SQLException
     {
-        String sql = "DELETE FROM liste_admis WHERE numero_bacc = ? AND niveau = ? "
-                + "AND mention = ? AND parcours = ?";
-        try (Connection connexion = ConnexionBD.getConnexion();
-             PreparedStatement requete = connexion.prepareStatement(sql))
-        {
-            requete.setString(1, numeroBacc);
-            requete.setString(2, niveau);
-            requete.setString(3, mention);
-            requete.setString(4, parcours);
-            return requete.executeUpdate() == 1;
-        }
+        return JdbcAdmin.executerMaj("DELETE FROM liste_admis" + CLE,
+                numeroBacc, niveau, mention, parcours) == 1;
     }
 
     public boolean basculerAdmis(String numeroBacc, String niveau, String mention, String parcours)
             throws SQLException
     {
-        String sql = "UPDATE liste_admis SET admis = NOT admis WHERE numero_bacc = ? "
-                + "AND niveau = ? AND mention = ? AND parcours = ?";
-        try (Connection connexion = ConnexionBD.getConnexion();
-             PreparedStatement requete = connexion.prepareStatement(sql))
-        {
-            requete.setString(1, numeroBacc);
-            requete.setString(2, niveau);
-            requete.setString(3, mention);
-            requete.setString(4, parcours);
-            return requete.executeUpdate() == 1;
-        }
+        return JdbcAdmin.executerMaj("UPDATE liste_admis SET admis = NOT admis" + CLE,
+                numeroBacc, niveau, mention, parcours) == 1;
     }
 
     private EtudiantAutorise lire(ResultSet ligne) throws SQLException
