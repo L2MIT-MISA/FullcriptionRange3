@@ -10,6 +10,7 @@ Toute modification passe par une pull request dédiée, relue par une personne d
 | Phase          | Servlet           | Pages JSP                |
 | -------------- | ----------------- | ------------------------ |
 | Accueil        | —                 | `/Admission.jsp`         |
+| Administration | `/admin/login`, `/admin/logout`, `/admin/admins`, `/admin/liste-admis`, `/admin/etudiants`, `/admin/parametres` | `webapp/admin/` |
 | Préinscription | `/preinscription` | `webapp/preinscription/` |
 | Inscription    | `/inscription`    | `webapp/inscription/`    |
 | Réinscription  | `/reinscription`  | `webapp/reinscription/`  |
@@ -25,7 +26,7 @@ Toute modification passe par une pull request dédiée, relue par une personne d
 | Table                 | Contenu principal                          | Phase propriétaire |
 | --------------------- | ------------------------------------------ | ------------------ |
 | `administrateur`      | identifiant, hash, mention                 | commun             |
-| `annee_universitaire` | libellé, dates d'ouverture                 | commun             |
+| `annee_universitaire` | libellé, dates d'ouverture, date limite de préinscription (`TIMESTAMPTZ`, NULL = aucune) | commun |
 | `formation`           | établissement, mention, parcours, niveau   | commun             |
 | `candidat`            | numéro, statut, année, formation choisie   | préinscription     |
 | `identite`            | identité du candidat                       | préinscription     |

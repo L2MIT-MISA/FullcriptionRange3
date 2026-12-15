@@ -88,6 +88,6 @@ public class AdminLoginServlet extends HttpServlet
         {
             return "/admin/admins";
         }
-        return "/Admission.jsp";
+        return "/admin/liste-admis";
     }
 }

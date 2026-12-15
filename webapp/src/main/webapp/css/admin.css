@@ -19,7 +19,8 @@
     font-weight: bold;
 }
 
-.champ input {
+.champ input,
+.champ select {
     width: 100%;
     padding: 12px 14px;
     color: var(--texte);
@@ -29,7 +30,8 @@
     font: inherit;
 }
 
-.champ input:focus {
+.champ input:focus,
+.champ select:focus {
     border-color: #94b2df;
     outline: 2px solid #94b2df;
     outline-offset: 2px;
@@ -322,8 +324,68 @@
     font-size: 14px;
 }
 
+.navigation-admin {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.tabs-admin {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.tabs-admin a {
+    padding: 8px 14px;
+    color: var(--bleu);
+    background: white;
+    border: 1px solid var(--bordure);
+    border-radius: 999px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.tabs-admin a.actif {
+    color: white;
+    background: var(--bleu);
+    border-color: var(--bleu);
+}
+
+.filtres {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.filtres .champ {
+    flex: 1 1 180px;
+    margin-bottom: 0;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: minmax(160px, 220px) 1fr;
+    gap: 8px 16px;
+    margin: 0 0 22px;
+}
+
+.detail-grid dt {
+    color: var(--bleu);
+    font-weight: bold;
+}
+
+.detail-grid dd {
+    margin: 0;
+}
+
 @media (max-width: 760px) {
-    .grille-champs {
+    .grille-champs,
+    .detail-grid {
         grid-template-columns: 1fr;
     }
 

@@ -25,6 +25,8 @@
         </div>
     </header>
 
+    <%@ include file="fragments/navigation.jsp" %>
+
     <c:if test="${param.ok == '1'}">
         <p class="succes" role="status">Opération enregistrée.</p>
     </c:if>

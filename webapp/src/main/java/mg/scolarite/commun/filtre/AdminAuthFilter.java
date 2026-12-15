@@ -43,7 +43,7 @@ public class AdminAuthFilter implements Filter
             return;
         }
 
-        if (chemin.startsWith("/admin/admins"))
+        if (chemin.startsWith("/admin/admins") || chemin.startsWith("/admin/parametres"))
         {
             Administrateur administrateur = (Administrateur) session.getAttribute(SESSION_ADMIN);
             if (!administrateur.isSuperAdmin())

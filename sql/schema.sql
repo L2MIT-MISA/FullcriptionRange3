@@ -19,6 +19,7 @@ CREATE TABLE annee_universitaire (
     date_ouverture DATE NOT NULL,
     date_fermeture DATE NOT NULL,
     active         BOOLEAN NOT NULL DEFAULT FALSE,
+    date_limite_preinscription TIMESTAMPTZ,        -- NULL = aucune limite
     CONSTRAINT ck_annee_dates CHECK (date_fermeture >= date_ouverture)
 );
 

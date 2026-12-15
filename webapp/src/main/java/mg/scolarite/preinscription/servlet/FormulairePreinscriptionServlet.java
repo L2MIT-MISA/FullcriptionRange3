@@ -12,11 +12,15 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.Part;
 
 
+import mg.scolarite.commun.service.CampagneService;
 import mg.scolarite.preinscription.dao.FormationDao;
 import mg.scolarite.preinscription.modele.Formation;
 import java.sql.SQLException;
-import java.util.ArrayList;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Optional;
 
 @WebServlet(urlPatterns = {"/preinscription", "/preinscription/soumettre"}) 
 @MultipartConfig 
@@ -24,7 +28,13 @@ import java.util.List;
 
 public class FormulairePreinscriptionServlet extends HttpServlet {
 
+    private static final String MESSAGE_CLOTURE =
+            "La période de préinscription est clôturée.";
+    private static final DateTimeFormatter FORMAT_AFFICHAGE =
+            DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
     private FormationDao formationDao = new FormationDao();
+    private CampagneService campagneService = new CampagneService();
     
 
     @Override
@@ -35,6 +45,18 @@ public class FormulairePreinscriptionServlet extends HttpServlet {
 
             List<Formation> formations = formationDao.listerActives();   // nom de VOTRE méthode
             request.setAttribute("formations", formations);
+
+            Optional<OffsetDateTime> limite = campagneService.dateLimitePreinscription();
+            if (limite.isPresent())
+            {
+                request.setAttribute("dateLimitePreinscription",
+                        limite.get().atZoneSameInstant(ZoneId.systemDefault())
+                                .format(FORMAT_AFFICHAGE));
+            }
+            if (!campagneService.estPreinscriptionOuverte())
+            {
+                request.setAttribute("erreur", MESSAGE_CLOTURE);
+            }
 
         } catch (SQLException e) 
         {
@@ -48,6 +70,21 @@ public class FormulairePreinscriptionServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+
+        try
+        {
+            if (!campagneService.estPreinscriptionOuverte())
+            {
+                request.setAttribute("erreur", MESSAGE_CLOTURE);
+                doGet(request, response);
+                return;
+            }
+        }
+        catch (SQLException e)
+        {
+            throw new ServletException(
+                    "Impossible de vérifier la période de préinscription", e);
+        }
 
         
         String nom = request.getParameter("nom");

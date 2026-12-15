@@ -12,6 +12,7 @@
 <%
     String ctx = request.getContextPath();
     String erreur = (String) request.getAttribute("erreur");   // message déposé par le servlet en cas d'échec
+    String dateLimite = (String) request.getAttribute("dateLimitePreinscription");
     @SuppressWarnings("unchecked")
     List<Formation> formations = (List<Formation>) request.getAttribute("formations");
 %>
@@ -50,6 +51,9 @@
         <div class="badge-parcours"><span class="badge-dot"></span>Parcours : Préinscription en 1ère année</div>
         <h1>Dossier de préinscription</h1>
         <p class="subtitle">Complétez chaque étape pour passer à la suivante. Vos informations restent saisies si vous revenez en arrière.</p>
+        <% if (dateLimite != null) { %>
+        <p class="subtitle">Date limite de préinscription : <strong><%= h(dateLimite) %></strong></p>
+        <% } %>
       </div>
 
       <div class="stepper-wrapper">
