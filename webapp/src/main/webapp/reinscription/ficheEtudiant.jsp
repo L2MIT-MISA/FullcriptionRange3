@@ -12,7 +12,7 @@
 
     <body>
         <header>
-            <a href="${pageContext.request.contextPath}/matricule.jsp" class="retour">Retour</a>
+            <a href="${pageContext.request.contextPath}/reinscription" class="retour">Retour</a>
             <h1>Vérification de vos informations d'identification</h1>
             
             <p>
@@ -129,7 +129,7 @@
                 <label for="annee">
                     Année Universitaire (x) :
                 </label>
-                <input type="text" name="annee" readonly value="<%= etudiant.getAnnee() %>">
+                <input type="text" name="annee" readonly value="${sessionScope.anneeReinscription}">
                 <br>
 
                 <label for="decision">

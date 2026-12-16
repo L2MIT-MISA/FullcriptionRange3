@@ -31,7 +31,7 @@ public class ValidationDossierService
 
     // Vérifie que l'étudiant peut déposer un dossier et renvoie sa fiche rechargée depuis la base.
     // Ordre : on s'arrête à la première cause de refus.
-    public boolean verifierEligibilite(String matricule) throws ReinscriptionException
+    public Etudiant verifierEligibilite(String matricule) throws ReinscriptionException
     {
         String normalise;
         Optional<Etudiant> etudiant;

@@ -89,9 +89,9 @@ function dynamiserSelectParSession(selectId, listeParcours) {
   // 3. filtrer le parcours selon la mention et le niveau
   const parcoursFiltrer = listeParcours.filter(parcours => {
     const mentionTrouver=parcours.mention == mention;
-    const niveauTrouver=parcours.niveau.includes(niveau);
+    const niveauTrouver=parcours.niveaux.includes(niveau);
     return(mentionTrouver && niveauTrouver);
-  }
+  });
 
   if(parcoursFiltrer.length === 0) {
     select.innerHTML = '<option value="">Aucun parcours disponible</option>';

@@ -12,12 +12,12 @@ import mg.scolarite.reinscription.modele.Etudiant;
 // Classe responsable de l'accès aux données pour les étudiants.
 public class EtudiantDao 
 {
-    private static final String COLONNES = "e.id, e.matricule, e.nom, e.prenom, e.sexe, e.date_naissance, e.lieu_naissance, e.cin, e.email, e.num_telephone, e.adresse, e.annee, e.decision, e.niveau, p.nom_parcours, m.nom_mention";
+    private static final String COLONNES = "id, matricule, nom, prenom, sexe, date_naissance, lieu_naissance, cin, email, num_telephone, adresse, annee, decision, niveau, nom_mention, nom_parcours";
 
     // Recherche d'un étudiant
     public Optional<Etudiant> search ( String matricule ) throws SQLException 
     {
-        String sql = "SELECT " + COLONNES + " FROM etudiant e JOIN parcours p ON e.id_parcours = p.id_parcours JOIN mention m ON p.id_mention = m.id_mention WHERE e.matricule = ?";
+        String sql = "SELECT " + COLONNES + " FROM etudiant WHERE matricule = ?";
 
         try ( Connection connexion = ConnexionBD.getConnexion(); PreparedStatement requete = connexion.prepareStatement(sql) )
         {
