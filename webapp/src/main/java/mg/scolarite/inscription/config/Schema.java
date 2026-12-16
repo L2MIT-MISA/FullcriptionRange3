@@ -32,7 +32,12 @@ public final class Schema {
             "CREATE TABLE IF NOT EXISTS " + Sql.TEMP_CORRECTIONS + " (id SERIAL PRIMARY KEY, "
                 + "niveau VARCHAR(2) NOT NULL, dossier_id INTEGER NOT NULL, champ VARCHAR(40) NOT NULL, "
                 + "ancienne_valeur TEXT, nouvelle_valeur TEXT, motif TEXT, "
-                + "statut VARCHAR(20) NOT NULL DEFAULT 'En attente', date_demande TIMESTAMP NOT NULL DEFAULT now())"
+                + "statut VARCHAR(20) NOT NULL DEFAULT 'En attente', date_demande TIMESTAMP NOT NULL DEFAULT now())",
+            "CREATE TABLE IF NOT EXISTS " + Sql.TEMP_VERSEMENTS + " (id SERIAL PRIMARY KEY, "
+                + "niveau VARCHAR(2) NOT NULL, dossier_id INTEGER NOT NULL, "
+                + "reference_banque VARCHAR(80) NOT NULL, montant NUMERIC(12, 2) NOT NULL, "
+                + "date_ajout TIMESTAMP NOT NULL DEFAULT now(), "
+                + "UNIQUE (niveau, dossier_id, reference_banque))"
         );
     }
 

@@ -44,6 +44,8 @@ public final class Constantes {
     public static final String ACTION_SANS_CIN = "sansCin";
     public static final String ACTION_UPLOAD = "upload";
     public static final String ACTION_SOUMETTRE = "soumettre";
+    public static final String ACTION_AJOUTER = "ajouter";
+    public static final String ACTION_SUPPRIMER = "supprimer";
 
     public static final String SECTION_SUIVI = "suivi";
     public static final String SECTION_INFORMATIONS = "informations";
@@ -55,4 +57,14 @@ public final class Constantes {
     public static final String URL_DECONNEXION = "/inscription/deconnexion";
     public static final String JSP_CONNEXION = "/inscription/connexion.jsp";
     public static final String JSP_ESPACE = "/inscription/espace.jsp";
+
+    public static final String REQ_VERSEMENTS = "versements";
+    public static final String REQ_TOTAL_VERSE = "totalVerse";
+    public static final String REQ_RESTE = "reste";
+    public static final String REQ_MONTANT_DROITS = "montantDroits";
+    public static final String REQ_PAIEMENT_TERMINE = "paiementTermine";
+
+    public static final String PARAM_REFERENCE = "reference";
+    public static final String PARAM_MONTANT = "montant";
+    public static final String PARAM_ID = "id";
 }
