@@ -1,22 +1,37 @@
-/* Page de confirmation de réinscription (complète matricule.css) */
-.carte {
-    margin: 0 0 28px;
-    padding: 28px 24px;
-    border: 2px solid var(--bleu-messenger);
-    border-radius: 16px;
-    background: #f0f7ff;
+/* Page de confirmation de réinscription (complète charte.css) */
+.page-etroite { max-width: 680px; }
+
+.numero-bloc {
+    margin: 0 0 var(--space-4);
+    padding: var(--space-4) var(--space-3);
+    border: 1px solid var(--parcours-border);
+    border-radius: var(--radius-card);
+    background: var(--parcours-bg);
     text-align: center;
 }
-.carte__etiquette { margin: 0 0 8px; color: var(--encre-douce); font-size: 16px; }
-.carte__numero {
+.numero-bloc__etiquette {
+    margin: 0 0 var(--space-1);
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--text-muted);
+}
+.numero-bloc__valeur {
     margin: 0;
-    font-size: 36px;
-    font-weight: 700;
+    font: 700 34px/1.2 var(--font-serif);
     letter-spacing: 1px;
-    color: var(--bleu-fonce);
+    color: var(--color-primary);
     word-break: break-all;
 }
 
-.details { margin: 0 0 28px; display: grid; grid-template-columns: max-content 1fr; gap: 10px 24px; }
-.details dt { color: var(--encre-douce); }
-.details dd { margin: 0; font-weight: 500; }
+.details {
+    margin: 0 0 var(--space-4);
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 12px var(--space-4);
+}
+.details dt { color: var(--text-muted); font-size: 14px; }
+.details dd { margin: 0; font-weight: 600; color: var(--text-primary); }
+
+.pied { margin: 0 0 var(--space-3); color: var(--text-secondary); font-size: 14px; }

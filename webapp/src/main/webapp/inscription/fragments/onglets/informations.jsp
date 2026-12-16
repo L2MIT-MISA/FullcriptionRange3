@@ -2,21 +2,27 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <h2>Mes informations</h2>
 <p class="m">Ces informations viennent de votre préinscription. Vérifiez-les : en cas d’erreur ou de champ vide, utilisez « Corriger » ; la modification est transmise à la scolarité pour vérification. La mention et le parcours définissent votre filière et ne sont pas modifiables.</p>
-<div class="rows">
-  <div class="row"><div><span class="m">Numéro de baccalauréat</span><br><b><c:out value="${dossier.numeroBacc}"/></b></div></div>
-  <div class="row"><div><span class="m">Niveau d’inscription</span><br><b><c:out value="${dossier.niveau}"/></b></div></div>
-</div>
 <c:set var="m1vu" value="false"/>
-<div class="rows" style="border-top:0">
+<div class="champs">
 <c:forEach var="ch" items="${champs}">
-  <c:if test="${ch.m1 and not m1vu}"><h3 style="margin-top:1.5rem">Diplôme de licence</h3><c:set var="m1vu" value="true"/></c:if>
-  <div class="row">
-    <div><span class="m"><c:out value="${ch.label}"/><c:if test="${ch.requis}"> · obligatoire</c:if></span><br>
+  <c:if test="${ch.key == 'nom'}"><h3 class="rubrique">Identité personnelle</h3></c:if>
+  <c:if test="${ch.key == 'adresse'}"><h3 class="rubrique">Coordonnées</h3></c:if>
+  <c:if test="${ch.key == 'mention'}">
+    <h3 class="rubrique">Informations académiques</h3>
+    <div class="champ"><div class="champ-h"><span class="m">Numéro de baccalauréat</span></div><div class="champ-v"><b><c:out value="${dossier.numeroBacc}"/></b></div></div>
+    <div class="champ"><div class="champ-h"><span class="m">Niveau d’inscription</span></div><div class="champ-v"><b><c:out value="${dossier.niveau}"/></b></div></div>
+  </c:if>
+  <c:if test="${ch.m1 and not m1vu}"><h3 class="rubrique">Diplôme de licence</h3><c:set var="m1vu" value="true"/></c:if>
+  <div class="champ">
+    <div class="champ-h">
+      <span class="m"><c:out value="${ch.label}"/><c:if test="${ch.requis}"> · obligatoire</c:if></span>
+      <c:if test="${ch.manquant and not ch.vide}"><span class="bd err">À rectifier</span></c:if>
+    </div>
+    <div class="champ-v">
       <c:choose>
-        <c:when test="${ch.vide}"><b style="color:var(--er)">Non renseigné</b></c:when>
+        <c:when test="${ch.vide}"><b class="${ch.requis ? 'vide' : 'opt'}">Non renseigné</b></c:when>
         <c:otherwise><b><c:out value="${ch.affichage}"/></b></c:otherwise>
       </c:choose>
-      <c:if test="${ch.manquant and not ch.vide}"><span class="bd err">Valeur à corriger</span></c:if>
     </div>
     <c:if test="${ch.modifiable and not dossier.soumis}">
       <details>
@@ -49,7 +55,7 @@
 <c:if test="${not dossier.soumis}">
 <div class="sec">
   <c:choose>
-    <c:when test="${dossier.infosConfirmees}"><span class="bd ok">Informations confirmées</span></c:when>
+    <c:when test="${dossier.infosConfirmees}"><span class="bd ok">Validées</span></c:when>
     <c:when test="${not etat.infosCompletes}"><p>Complétez les champs en rouge avant de confirmer.</p><button class="p" disabled>Je confirme ces informations</button></c:when>
     <c:otherwise>
       <form method="post" action="<c:url value='/inscription/espace/informations'/>">

@@ -12,6 +12,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
+import mg.scolarite.commun.modele.Administrateur;
+
 /**
  * Portier des pages d'administration.
  */
@@ -39,6 +41,16 @@ public class AdminAuthFilter implements Filter
         {
             reponse.sendRedirect(requete.getContextPath() + "/admin/login");
             return;
+        }
+
+        if (chemin.startsWith("/admin/admins"))
+        {
+            Administrateur administrateur = (Administrateur) session.getAttribute(SESSION_ADMIN);
+            if (!administrateur.isSuperAdmin())
+            {
+                reponse.sendError(HttpServletResponse.SC_FORBIDDEN);
+                return;
+            }
         }
 
         reponse.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");

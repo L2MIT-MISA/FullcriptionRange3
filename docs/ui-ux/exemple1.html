@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="fr" data-parcours="preinscription">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portail d'Admission Universitaire — Version Éditoriale Encre & Safran</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS — PALETTE "ENCRE & SAFRAN" + ÉCHELLE D'ESPACEMENT
+       ========================================================================== */
+    :root {
+      /* Marque & Autorité */
+      --color-primary: #3B0D2C;          /* Prune Impérial */
+      --color-primary-light: #54143F;    /* Prune Satiné */
+      --color-primary-dark: #25061B;     /* Prune Profond */
+      --color-primary-ring: rgba(59, 13, 44, 0.14);
+
+      /* Accentuation */
+      --color-accent: #B45309;           /* Ocre Safran */
+      --color-accent-hover: #92400E;     /* Ambre Brûlé */
+      --color-accent-soft: #FEF3C7;      /* Doré Pâle */
+      --color-accent-ring: rgba(180, 83, 9, 0.18);
+
+      /* Neutres Chauds (Papier Vélin) */
+      --bg-page: #FBF9F7;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F6F2EE;
+      --bg-disabled: #F3EFEA;
+      --border-default: #D6CFC9;
+      --border-subtle: #EAE3DC;
+
+      /* Texte */
+      --text-primary: #1C1917;           /* Brun Encre */
+      --text-secondary: #57534E;         /* Pierre Chaude */
+      --text-muted: #78716C;             /* Taupe Doux */
+      --text-placeholder: #A8A29E;
+
+      /* États Sémantiques */
+      --success-text: #15803D;
+      --success-bg: #F0FDF4;
+      --success-border: #BBF7D0;
+
+      --error-text: #B91C1C;
+      --error-bg: #FEF2F2;
+      --error-border: #FECACA;
+
+      --warning-text: #B45309;
+      --warning-bg: #FFFBEB;
+      --warning-border: #FDE68A;
+
+      --info-text: #3B0D2C;
+      --info-bg: #FDF4F9;
+      --info-border: #F5D0E6;
+
+      /* Signature dynamique selon le parcours actif (défaut : Préinscription) */
+      --parcours-accent: #9D174D;
+      --parcours-bg: #FDF2F8;
+      --parcours-border: #FBCFE8;
+
+      /* Typographie */
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --font-heading: 'Plus Jakarta Sans', sans-serif;
+      --font-body: 'Inter', sans-serif;
+
+      /* Échelle d'espacement stricte (Base 8px) */
+      --space-1: 8px;
+      --space-2: 16px;
+      --space-3: 24px;
+      --space-4: 32px;
+      --space-5: 40px;
+
+      /* Géométrie & Ombres */
+      --radius-input: 8px;
+      --radius-card: 14px;
+      --shadow-card: 0 10px 28px -8px rgba(59, 13, 44, 0.07), 0 4px 10px -2px rgba(28, 25, 23, 0.03);
+    }
+
+    /* Signatures chromatiques discrètes par parcours */
+    [data-parcours="preinscription"] {
+      --parcours-accent: #9D174D;
+      --parcours-bg: #FDF2F8;
+      --parcours-border: #FBCFE8;
+    }
+    [data-parcours="inscription"] {
+      --parcours-accent: #B45309;
+      --parcours-bg: #FFFBEB;
+      --parcours-border: #FDE68A;
+    }
+    [data-parcours="reinscription"] {
+      --parcours-accent: #44403C;
+      --parcours-bg: #F5F5F4;
+      --parcours-border: #D6D3D1;
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE
+       ========================================================================== */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-page);
+      background-image: radial-gradient(rgba(59, 13, 44, 0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--text-primary);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Liseré supérieur réactif au parcours */
+    .top-accent-bar {
+      height: 4px;
+      background: linear-gradient(90deg, var(--color-primary) 0%, var(--parcours-accent) 100%);
+      transition: background 0.3s ease;
+    }
+
+    /* ==========================================================================
+       3. NAVBAR INSTITUTIONNELLE
+       ========================================================================== */
+    .navbar {
+      background-color: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-subtle);
+      height: 70px;
+      padding: 0 var(--space-4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+    }
+
+    .brand-crest {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+      color: #FDE68A;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 20px;
+      box-shadow: 0 2px 6px rgba(59, 13, 44, 0.2);
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 17px;
+      color: var(--color-primary);
+      display: block;
+      line-height: 1.2;
+    }
+
+    .brand-subtitle {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .year-pill {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-primary);
+      background: var(--bg-subtle);
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       4. LAYOUT PRINCIPAL (2 COLONNES : FORMULAIRE + FICHE RÉCAPITULATIVE)
+       ========================================================================== */
+    .page-container {
+      max-width: 1120px;
+      margin: var(--space-4) auto var(--space-5);
+      padding: 0 var(--space-3);
+    }
+
+    /* Sélecteur de parcours */
+    .parcours-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-1);
+      background-color: var(--bg-subtle);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      margin-bottom: var(--space-3);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 10px var(--space-2);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover:not(.active) {
+      background-color: rgba(255, 255, 255, 0.65);
+    }
+
+    .tab-btn.active {
+      background-color: var(--bg-surface);
+      border-color: var(--border-subtle);
+      box-shadow: 0 2px 6px rgba(28, 25, 23, 0.05);
+    }
+
+    .tab-title {
+      font-family: var(--font-heading);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: block;
+    }
+
+    .tab-btn.active .tab-title {
+      color: var(--color-primary);
+    }
+
+    .tab-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Grille éditoriale 2 colonnes */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: var(--space-3);
+      align-items: start;
+    }
+
+    /* ==========================================================================
+       5. CARTE DU FORMULAIRE (COLONNE GAUCHE)
+       ========================================================================== */
+    .form-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-top: 3px solid var(--parcours-accent);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      transition: border-top-color 0.25s ease;
+    }
+
+    .card-header {
+      padding: var(--space-4) var(--space-4) var(--space-3);
+      background: linear-gradient(180deg, #FDFBFA 0%, #FFFFFF 100%);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .badge-parcours {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background-color: var(--parcours-bg);
+      color: var(--parcours-accent);
+      border: 1px solid var(--parcours-border);
+      margin-bottom: 12px;
+      transition: all 0.25s ease;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: currentColor;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: 27px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--color-primary);
+      margin-bottom: var(--space-1);
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 14.5px;
+    }
+
+    /* Stepper */
+    .stepper-wrapper {
+      padding: 18px var(--space-4);
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .stepper-desktop {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .step-done .step-circle { background: var(--success-text); color: #FFF; }
+    .step-done .step-label { color: var(--text-primary); font-weight: 500; }
+
+    .step-active .step-circle {
+      background: var(--color-primary);
+      color: #FDE68A;
+      box-shadow: 0 0 0 4px var(--color-primary-ring);
+    }
+    .step-active .step-label { color: var(--color-primary); font-weight: 700; }
+
+    .step-pending .step-circle {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-default);
+      color: var(--text-muted);
+    }
+    .step-pending .step-label { color: var(--text-muted); }
+
+    .step-label {
+      font-family: var(--font-heading);
+      font-size: 13px;
+    }
+
+    .stepper-mobile { display: none; }
+    .progress-bar-bg {
+      height: 6px;
+      background: var(--border-default);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: var(--space-1);
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 75%;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+    }
+
+    /* Corps du formulaire */
+    .card-body {
+      padding: var(--space-4);
+    }
+
+    .section-block {
+      margin-bottom: var(--space-4);
+    }
+
+    .section-header {
+      margin-bottom: var(--space-2);
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    h2 {
+      font-family: var(--font-heading);
+      font-size: 17.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .section-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-2);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .required { color: var(--color-accent); }
+
+    input[type="text"],
+    input[type="email"],
+    select {
+      height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-input);
+      border: 1.5px solid var(--border-default);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 14.5px;
+      transition: all 0.15s ease;
+      width: 100%;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 3px var(--color-accent-ring);
+    }
+
+    input:disabled {
+      background-color: var(--bg-disabled);
+      border-color: var(--border-subtle);
+      color: var(--text-muted);
+      cursor: not-allowed;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .helper-text {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       6. GESTIONNAIRE DE PIÈCES JUSTIFICATIVES (3 ÉTATS RÉELS)
+       ========================================================================== */
+    .documents-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .doc-item {
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: var(--space-2);
+      background: var(--bg-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .doc-item.doc-verified {
+      background-color: var(--success-bg);
+      border-color: var(--success-border);
+    }
+
+    .doc-item.doc-rejected {
+      background-color: var(--error-bg);
+      border-color: var(--error-border);
+    }
+
+    .doc-item.doc-missing {
+      border: 1.5px dashed var(--border-default);
+      background-color: var(--bg-page);
+    }
+
+    .doc-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .doc-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .doc-sub {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .doc-rejected .doc-sub {
+      color: var(--error-text);
+      font-weight: 500;
+    }
+
+    .status-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .pill-verified {
+      background: #DCFCE7;
+      color: var(--success-text);
+    }
+
+    .pill-rejected {
+      background: #FEE2E2;
+      color: var(--error-text);
+    }
+
+    .btn-upload-sm {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 7px;
+      font-family: var(--font-heading);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      border: 1.5px solid var(--border-default);
+      background: var(--bg-surface);
+      color: var(--color-primary);
+      transition: all 0.15s ease;
+    }
+
+    .btn-upload-sm:hover {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+      background: #FFFBEB;
+    }
+
+    .doc-rejected .btn-upload-sm {
+      border-color: var(--error-text);
+      color: var(--error-text);
+      background: #FFFFFF;
+    }
+
+    /* Boutons d'action principaux */
+    .form-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: var(--space-3);
+      border-top: 1px solid var(--border-subtle);
+      gap: 12px;
+    }
+
+    .btn-group-right {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn {
+      height: 44px;
+      padding: 0 22px;
+      border-radius: var(--radius-input);
+      font-family: var(--font-heading);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--color-accent);
+      color: #FFFFFF;
+      border: none;
+      box-shadow: 0 2px 6px rgba(180, 83, 9, 0.25);
+    }
+    .btn-primary:hover {
+      background-color: var(--color-accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-surface);
+      color: var(--color-primary);
+      border: 1.5px solid var(--border-default);
+    }
+    .btn-secondary:hover {
+      background-color: var(--bg-subtle);
+      border-color: var(--color-primary);
+    }
+
+    .btn-tertiary {
+      background: transparent;
+      color: var(--text-secondary);
+      border: none;
+      padding: 0 12px;
+    }
+    .btn-tertiary:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       7. FICHE RÉCAPITULATIVE LATÉRALE (COLONNE DROITE STICKY)
+       ========================================================================== */
+    .summary-sidebar {
+      position: sticky;
+      top: 94px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .summary-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: var(--space-3);
+      box-shadow: var(--shadow-card);
+    }
+
+    .summary-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      margin-bottom: var(--space-2);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .summary-title {
+      font-family: var(--font-heading);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--color-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .summary-row {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 14px;
+    }
+
+    .summary-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .summary-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .checklist-mini {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 14px;
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .check-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-secondary);
+    }
+
+    .help-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: var(--space-2);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .help-box strong {
+      color: var(--color-primary);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* ==========================================================================
+       8. RESPONSIVE TABLETTE & MOBILE
+       ========================================================================== */
+    @media (max-width: 920px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .summary-sidebar {
+        position: static;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .navbar { padding: 0 var(--space-2); }
+      .page-container { padding: 0 var(--space-2); margin-top: var(--space-3); }
+      .parcours-tabs { grid-template-columns: 1fr; }
+      .card-header, .card-body { padding: var(--space-3) 20px; }
+      .stepper-wrapper { padding: 14px 20px; }
+      h1 { font-size: 22px; }
+      .stepper-desktop { display: none; }
+      .stepper-mobile { display: block; }
+      .form-grid { grid-template-columns: 1fr; }
+      .doc-item { flex-direction: column; align-items: flex-start; }
+      .form-actions { flex-direction: column-reverse; align-items: stretch; }
+      .btn-group-right { flex-direction: column; }
+      .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-accent-bar"></div>
+
+  <header class="navbar">
+    <a href="#" class="brand">
+      <div class="brand-crest">U</div>
+      <div>
+        <span class="brand-title">Portail Universitaire</span>
+        <span class="brand-subtitle">Direction de la Scolarité</span>
+      </div>
+    </a>
+    <span class="year-pill">Année 2026 — 2027</span>
+  </header>
+
+  <main class="page-container">
+    
+    <!-- Onglets des 3 parcours -->
+    <nav class="parcours-tabs" aria-label="Choix du parcours d'admission">
+      <button type="button" class="tab-btn active" onclick="switchParcours('preinscription', this)">
+        <span class="tab-title">1. Préinscription</span>
+        <span class="tab-desc">Nouveaux bacheliers & candidats</span>
+      </button>
+      <button type="button" class="tab-btn" onclick="switchParcours('inscription', this)">
+        <span class="tab-title">2. Inscription</span>
+        <span class="tab-desc">Candidats déclarés admis</span>
+      </button>
+      <button type="button" class="tab-btn" onclick="switchParcours('reinscription', this)">
+        <span class="tab-title">3. Réinscription</span>
+        <span class="tab-desc">Étudiants déjà immatriculés</span>
+      </button>
+    </nav>
+
+    <!-- Grille 2 Colonnes : Formulaire + Fiche Récapitulative -->
+    <div class="workspace-grid">
+      
+      <!-- COLONNE GAUCHE : FORMULAIRE PRINCIPAL -->
+      <section class="form-card">
+        <div class="card-header">
+          <div class="badge-parcours">
+            <span class="badge-dot"></span>
+            <span id="badgeText">Parcours : Préinscription en 1ère année</span>
+          </div>
+          <h1 id="pageTitle">Demande de Préinscription Académique</h1>
+          <p id="pageSubtitle" class="subtitle">Complétez votre orientation académique et vérifiez l'état de vos pièces justificatives avant la soumission finale.</p>
+        </div>
+
+        <!-- Stepper -->
+        <div class="stepper-wrapper">
+          <div class="stepper-desktop">
+            <div class="step-item step-done">
+              <div class="step-circle">✓</div>
+              <span class="step-label">Identité</span>
+            </div>
+            <div class="step-item step-done">
+              <div class="step-circle">✓</div>
+              <span class="step-label">Cursus</span>
+            </div>
+            <div class="step-item step-active">
+              <div class="step-circle">3</div>
+              <span class="step-label">Dossier & Pièces</span>
+            </div>
+            <div class="step-item step-pending">
+              <div class="step-circle">4</div>
+              <span class="step-label">Validation</span>
+            </div>
+          </div>
+
+          <div class="stepper-mobile">
+            <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--color-primary);">
+              <span>Étape 3 sur 4 : Dossier & Pièces</span>
+              <span>75%</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Corps du formulaire -->
+        <div class="card-body">
+          <form onsubmit="event.preventDefault();">
+            
+            <!-- Bloc 1 : Orientation -->
+            <div class="section-block">
+              <div class="section-header">
+                <h2>1. Affectation & Identification</h2>
+                <span class="section-hint">Champs obligatoires (<span class="required">*</span>)</span>
+              </div>
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="dynamicIdField" id="dynamicIdLabel">Numéro d'inscription au Baccalauréat <span class="required">*</span></label>
+                  <input type="text" id="dynamicIdField" value="2026-ANT-048291">
+                  <span class="helper-text" id="dynamicIdHelp">Figurant sur votre convocation officielle.</span>
+                </div>
+
+                <div class="form-group">
+                  <label for="mention">Mention / Filière choisie <span class="required">*</span></label>
+                  <select id="mention" onchange="updateSummaryMention(this)">
+                    <option value="Informatique et Technologie (MIT)" selected>Informatique et Technologie (MIT)</option>
+                    <option value="Mathématiques et Informatique">Mathématiques et Informatique</option>
+                    <option value="Physique et Applications">Physique et Applications</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bloc 2 : Pièces justificatives à 3 états -->
+            <div class="section-block">
+              <div class="section-header">
+                <h2>2. Pièces justificatives du dossier</h2>
+                <span class="section-hint">PDF, JPG ou PNG (max. 5 Mo)</span>
+              </div>
+
+              <div class="documents-list">
+                
+                <!-- État 1 : Pièce vérifiée -->
+                <div class="doc-item doc-verified">
+                  <div class="doc-meta">
+                    <span class="doc-title">✓ Copie légalisée de la CIN / Acte de naissance</span>
+                    <span class="doc-sub">Copie_CIN_Certifiee.pdf (1,4 Mo) — Validé par la scolarité</span>
+                  </div>
+                  <span class="status-pill pill-verified">Vérifié</span>
+                </div>
+
+                <!-- État 2 : Pièce refusée / à remplacer -->
+                <div class="doc-item doc-rejected">
+                  <div class="doc-meta">
+                    <span class="doc-title" id="rejectedDocTitle">⚠ Relevé de notes du Baccalauréat</span>
+                    <span class="doc-sub">Motif du rejet : Document flou ou coupé. Veuillez importer un scan lisible.</span>
+                  </div>
+                  <button type="button" class="btn-upload-sm" onclick="simulateUpload(this)">Remplacer</button>
+                </div>
+
+                <!-- État 3 : Pièce manquante à fournir -->
+                <div class="doc-item doc-missing">
+                  <div class="doc-meta">
+                    <span class="doc-title" id="missingDocTitle">Photo d'identité récente (fond clair) <span class="required">*</span></span>
+                    <span class="doc-sub">Aucun fichier téléversé pour le moment</span>
+                  </div>
+                  <button type="button" class="btn-upload-sm" onclick="simulateUpload(this)">+ Importer</button>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="form-actions">
+              <button type="button" class="btn btn-tertiary">← Étape précédente</button>
+              <div class="btn-group-right">
+                <button type="button" class="btn btn-secondary">Sauvegarder</button>
+                <button type="submit" class="btn btn-primary">Passer à la validation →</button>
+              </div>
+            </div>
+
+          </form>
+        </div>
+      </section>
+
+      <!-- COLONNE DROITE : FICHE RÉCAPITULATIVE STICKY -->
+      <aside class="summary-sidebar" aria-label="Récapitulatif du dossier">
+        <div class="summary-card">
+          <div class="summary-header">
+            <span class="summary-title">Fiche du dossier</span>
+            <span style="font-size: 12px; font-weight: 600; color: var(--success-text);">● En cours</span>
+          </div>
+
+          <div class="summary-row">
+            <span class="summary-label">Référence dossier</span>
+            <span class="summary-value">ADM-2026-9041</span>
+          </div>
+
+          <div class="summary-row">
+            <span class="summary-label">Candidat / Étudiant</span>
+            <span class="summary-value">RAVONIARISOA Nathalie</span>
+          </div>
+
+          <div class="summary-row">
+            <span class="summary-label">Démarche sélectionnée</span>
+            <span class="summary-value" id="summaryParcours" style="color: var(--parcours-accent);">Préinscription (L1)</span>
+          </div>
+
+          <div class="summary-row">
+            <span class="summary-label">Mention demandée</span>
+            <span class="summary-value" id="summaryMention">Informatique et Technologie (MIT)</span>
+          </div>
+
+          <div class="checklist-mini">
+            <div class="check-item">
+              <span>Identité & Coordonnées</span>
+              <span style="color: var(--success-text); font-weight: 600;">Complet</span>
+            </div>
+            <div class="check-item">
+              <span>Cursus & Mention</span>
+              <span style="color: var(--success-text); font-weight: 600;">Complet</span>
+            </div>
+            <div class="check-item">
+              <span>Pièces justificatives</span>
+              <span id="summaryDocsCount" style="color: var(--error-text); font-weight: 600;">1 / 3 validées</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="help-box">
+          <strong>Assistance Scolarité</strong>
+          En cas de rejet d'une pièce justificative, importez un nouveau fichier au format PDF avant la clôture des dépôts.
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <script>
+    function switchParcours(type, btn) {
+      document.documentElement.setAttribute('data-parcours', type);
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const badgeText = document.getElementById('badgeText');
+      const title = document.getElementById('pageTitle');
+      const subtitle = document.getElementById('pageSubtitle');
+      const idLabel = document.getElementById('dynamicIdLabel');
+      const idField = document.getElementById('dynamicIdField');
+      const idHelp = document.getElementById('dynamicIdHelp');
+      const summaryParcours = document.getElementById('summaryParcours');
+      const rejectedDocTitle = document.getElementById('rejectedDocTitle');
+      const missingDocTitle = document.getElementById('missingDocTitle');
+
+      if (type === 'preinscription') {
+        badgeText.textContent = 'Parcours : Préinscription en 1ère année';
+        title.textContent = 'Demande de Préinscription Académique';
+        subtitle.textContent = 'Complétez votre orientation académique et vérifiez l\'état de vos pièces justificatives avant la soumission finale.';
+        idLabel.innerHTML = 'Numéro d\'inscription au Baccalauréat <span class="required">*</span>';
+        idField.value = '2026-ANT-048291';
+        idField.disabled = false;
+        idHelp.textContent = 'Figurant sur votre convocation officielle.';
+        summaryParcours.textContent = 'Préinscription (L1)';
+        rejectedDocTitle.textContent = '⚠ Relevé de notes du Baccalauréat';
+        missingDocTitle.innerHTML = 'Photo d\'identité récente (fond clair) <span class="required">*</span>';
+      } 
+      else if (type === 'inscription') {
+        badgeText.textContent = 'Parcours : Inscription Administrative (Admis)';
+        title.textContent = 'Validation de l\'Inscription Définitive';
+        subtitle.textContent = 'Finalisez votre immatriculation officielle et déposez votre justificatif de paiement des droits universitaires.';
+        idLabel.innerHTML = 'Numéro d\'autorisation d\'inscription <span class="required">*</span>';
+        idField.value = 'SEL-2026-00384';
+        idField.disabled = false;
+        idHelp.textContent = 'Communiqué sur la liste officielle des candidats admis.';
+        summaryParcours.textContent = 'Inscription Définitive';
+        rejectedDocTitle.textContent = '⚠ Reçu de versement des droits d\'inscription';
+        missingDocTitle.innerHTML = 'Certificat de résidence récent <span class="required">*</span>';
+      } 
+      else if (type === 'reinscription') {
+        badgeText.textContent = 'Parcours : Réinscription Annuelle';
+        title.textContent = 'Dossier de Réinscription (L2 / L3 / Master)';
+        subtitle.textContent = 'Vos informations personnelles sont pré-remplies. Vérifiez votre passage en année supérieure et mettez à jour vos pièces.';
+        idLabel.innerHTML = 'Numéro de carte d\'étudiant (Matricule)';
+        idField.value = 'ETU-2024-11948';
+        idField.disabled = true;
+        idHelp.textContent = 'Matricule verrouillé lié à votre dossier universitaire.';
+        summaryParcours.textContent = 'Réinscription Annuelle';
+        rejectedDocTitle.textContent = '⚠ Relevé de notes de l\'année précédente';
+        missingDocTitle.innerHTML = 'Quitus de la bibliothèque universitaire <span class="required">*</span>';
+      }
+    }
+
+    function updateSummaryMention(selectEl) {
+      document.getElementById('summaryMention').textContent = selectEl.value;
+    }
+
+    // Simulation interactive d'import de fichier pour tester le passage au vert
+    function simulateUpload(btn) {
+      const row = btn.closest('.doc-item');
+      row.className = 'doc-item doc-verified';
+      const titleEl = row.querySelector('.doc-title');
+      titleEl.textContent = '✓ ' + titleEl.textContent.replace(/^[⚠✓]\s*/, '').replace('*', '').trim();
+      row.querySelector('.doc-sub').textContent = 'Document_Televerse_2026.pdf (1,1 Mo) — Prêt pour contrôle';
+      btn.outerHTML = '<span class="status-pill pill-verified">Téléversé</span>';
+    }
+  </script>
+</body>
+</html>

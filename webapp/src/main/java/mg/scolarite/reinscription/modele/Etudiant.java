@@ -19,9 +19,30 @@ public class Etudiant
     private String decision;
     private String niveau;
     private String mention;
+    private String parcours;
 
     public Etudiant() 
     {
+    }
+
+    public Etudiant( Etudiant etudiant )
+    {
+        this.id = etudiant.getId();
+        this.matricule = etudiant.getMatricule();
+        this.nom = etudiant.getNom();
+        this.prenom = etudiant.getPrenom();
+        this.sexe = etudiant.getSexe();
+        this.dateNaissance = etudiant.getDateNaissance();
+        this.lieuNaissance = etudiant.getLieuNaissance();
+        this.cin = etudiant.getCin();
+        this.email = etudiant.getEmail();
+        this.numTel = etudiant.getNumTel();
+        this.adresse = etudiant.getAdresse();
+        this.annee = etudiant.getAnnee();
+        this.decision = etudiant.getDecision();
+        this.niveau = etudiant.getNiveau();
+        this.mention = etudiant.getMention();
+        this.parcours = etudiant.getParcours();
     }
 
     // Getters
@@ -85,6 +106,10 @@ public class Etudiant
     {
       return( mention );
     }
+    public String getParcours()
+    {
+      return( parcours );
+    }
 
     // Setters
     public void setId( int id )
@@ -147,5 +172,8 @@ public class Etudiant
     {
       this.mention = mention;
     }
-
+    public void setParcours( String parcours )
+    {
+      this.parcours = parcours;
+    }
 }

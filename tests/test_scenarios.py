@@ -123,7 +123,7 @@ def main():
 
     # Pièces : ordre et suppression
     html = c.espace(cle_info, "pieces")
-    positions = [html.find(x) for x in ["CIN</b>", "Acte de naissance</b>", "Baccalauréat (original",
+    positions = [html.find(x) for x in ["CIN</b>", "Acte de naissance</b>", "Baccalauréat</b>",
                                         "Quittance des droits", "Photos d’identité</b>"]]
     verifier("ordre CIN, acte, bac, quittance, photos", all(p >= 0 for p in positions)
              and positions == sorted(positions), str(positions))
