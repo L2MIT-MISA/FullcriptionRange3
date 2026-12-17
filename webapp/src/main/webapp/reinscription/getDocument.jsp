@@ -16,14 +16,14 @@
 
       <header class="card-header">
         <span class="badge-parcours"><span class="badge-dot"></span>Parcours : Réinscription annuelle</span>
-        <h1>Dossier de réinscription (L2 / L3 / Master)</h1>
+        <h1>Dossier de réinscription (Licence / Master)</h1>
         <p class="subtitle">
           Votre matricule est pré-rempli. Joignez votre pièce d'identité et votre photo,
           puis saisissez le code de référence bancaire. Taille maximale : 5 Mo par fichier.
         </p>
       </header>
 
-      <form id="upload-form" class="card-body" method="post" action="/reinscription/validation" enctype="multipart/form-data" novalidate>
+      <form id="upload-form" class="card-body" method="post" action="${pageContext.request.contextPath}/reinscription/validation" enctype="multipart/form-data" novalidate>
 
         <%--Message d'échec laissé en session par le servlet : affiché une seule fois, puis supprimé. --%>
         <p class="alert" role="alert">${sessionScope.erreurDossier}</p>
@@ -46,7 +46,7 @@
             <div class="form-group">
               <label for="parcours">Parcours choisi <span class="required">*</span></label>
               <%--La mention vient de l'étudiant en session. test : MIT tant qu'aucun étudiant n'est en session. --%>
-              <select id="parcours" name="parcours" required data-mention="${sessionScope.etudiant.getMention()}">
+              <select id="parcours" name="parcours" required data-mention="${requestScope.etudiant.getMention()}" data-niveau="${requestScope.niveauCible}">
                 <option value="">-- Sélectionner --</option>
               </select>
               <p class="error" id="parcours-err" role="alert"></p>

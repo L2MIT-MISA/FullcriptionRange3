@@ -127,6 +127,8 @@ CREATE TABLE etudiant (
     annee     VARCHAR(20)  NOT NULL,
     decision  VARCHAR(20)  NOT NULL,
     niveau    VARCHAR(2)   NOT NULL DEFAULT 'L1',
+    nom_mention    VARCHAR(60)  NOT NULL,
+    nom_parcours   VARCHAR(20)  NOT NULL,
     CONSTRAINT ck_etudiant_niveau
         CHECK (niveau IN ('L1', 'L2', 'L3', 'M1', 'M2')),
     CONSTRAINT ck_etudiant_sexe

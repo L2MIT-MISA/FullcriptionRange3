@@ -11,15 +11,20 @@
     </head>
 
     <body>
+        <header>
+            <a href="${pageContext.request.contextPath}/reinscription" class="retour">Retour</a>
+            <h1>Vérification de vos informations d'identification</h1>
+            
+            <p>
+                Vos information personnelles sont pré-remplies. Veuillez vérifier les informations suivantes avant de confirmer votre inscription :
+                <br>
+                <small>
+                    * Champs obligatoires, (x) champs non-modifiables.
+                </small>
+            </p>
+        </header>
+
         <main>
-            <a href="${pageContext.request.contextPath}/matricule.jsp" class="retour">Retour</a>
-
-            <p>Vérification de vos informations d'identification</p>
-            <small>
-                * Champs obligatoires, (x) champs non-modifiables.
-            </small>
-            <br>
-
             <%
                 Etudiant etudiant = (Etudiant) session.getAttribute( "etudiant" );
             %>
@@ -109,18 +114,22 @@
                 <input type="text" name="adresse" value="<%= etudiant.getAdresse() %>" required>
                 <br>
 
+                <label for="mention">
+                    Mention (x) :
+                </label>
+                <input type="text" name="mention" value="<%= etudiant.getMention() %>" readonly>
+                <br>
+
+                <label for="parcours">
+                    Parcours * :
+                </label>
+                <input type="text" name="parcours" value="<%= etudiant.getParcours() %>" required>
+                <br>
+
                 <label for="annee">
                     Année Universitaire (x) :
                 </label>
-                <input type="text" name="annee" readonly value=
-                <% 
-                    if ( etudiant.getAnnee() != null ) 
-                    {
-                        String[] anneeParts = etudiant.getAnnee().split( "-" );
-                        out.print( (Integer.parseInt( anneeParts[0] ) + 1) + "-" + (Integer.parseInt( anneeParts[1] ) + 1 ) );
-                    }
-                %>
-                >
+                <input type="text" name="annee" readonly value="${sessionScope.anneeReinscription}">
                 <br>
 
                 <label for="decision">
