@@ -4,44 +4,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admissions — Scolarité</title>
-    <link rel="stylesheet" href="<%= request.getContextPath() %>/css/admission.css">
+    <title>Admissions — Portail d'Admission Universitaire</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="<%= request.getContextPath() %>/css/charte.css">
+    <link rel="stylesheet" href="<%= request.getContextPath() %>/css/accueil.css">
 </head>
 <body>
-<main class="container">
-    <header>
-        <h1>Admissions universitaires</h1>
-        <p>Choisissez l’étape correspondant à votre situation.</p>
+    <div class="top-accent-bar"></div>
+
+    <header class="navbar">
+        <a href="<%= request.getContextPath() %>/Admission.jsp" class="brand">
+            <div class="brand-crest" aria-hidden="true">U</div>
+            <div>
+                <span class="brand-title">Portail Universitaire</span>
+                <span class="brand-subtitle">Direction de la Scolarité</span>
+            </div>
+        </a>
     </header>
 
-    <section class="choices" aria-label="Types d’admission">
-        <a class="choice" href="<%= request.getContextPath() %>/preinscription">
-            <span class="number">1</span>
-            <div>
+    <main class="page-container">
+        <header class="intro">
+            <h1>Admissions universitaires</h1>
+            <p class="subtitle">Choisissez l'étape qui correspond à votre situation.</p>
+        </header>
+
+        <nav class="parcours-grille" aria-label="Parcours d'admission">
+            <a class="parcours-carte" data-parcours="preinscription" href="<%= request.getContextPath() %>/preinscription">
+                <span class="badge-parcours"><span class="badge-dot"></span>Étape 1</span>
                 <h2>Préinscription</h2>
-                <p>Pour débuter une nouvelle demande d’admission.</p>
-            </div>
-            <span class="action">Commencer →</span>
-        </a>
+                <p>Nouveaux bacheliers et candidats : déposez votre demande d'admission.</p>
+                <span class="parcours-action">Commencer →</span>
+            </a>
 
-        <a class="choice" href="<%= request.getContextPath() %>/inscription/connexion">
-            <span class="number">2</span>
-            <div>
+            <a class="parcours-carte" data-parcours="inscription" href="<%= request.getContextPath() %>/inscription/connexion">
+                <span class="badge-parcours"><span class="badge-dot"></span>Étape 2</span>
                 <h2>Inscription</h2>
-                <p>Pour finaliser une préinscription déjà acceptée.</p>
-            </div>
-            <span class="action">Continuer →</span>
-        </a>
+                <p>Candidats déclarés admis : finalisez votre dossier d'inscription.</p>
+                <span class="parcours-action">Continuer →</span>
+            </a>
 
-        <a class="choice" href="<%= request.getContextPath() %>/reinscription">
-            <span class="number">3</span>
-            <div>
+            <a class="parcours-carte" data-parcours="reinscription" href="<%= request.getContextPath() %>/reinscription">
+                <span class="badge-parcours"><span class="badge-dot"></span>Étape 3</span>
                 <h2>Réinscription</h2>
-                <p>Pour renouveler l’inscription d’un étudiant déjà connu.</p>
-            </div>
-            <span class="action">Renouveler →</span>
-        </a>
-    </section>
-</main>
+                <p>Étudiants déjà immatriculés : renouvelez votre inscription.</p>
+                <span class="parcours-action">Renouveler →</span>
+            </a>
+        </nav>
+    </main>
 </body>
 </html>
