@@ -20,6 +20,7 @@ public final class Sql {
     public static final String INSCRITS_L1 = "inscrits_l1";
     public static final String INSCRITS_M1 = "inscrits_m1";
     public static final String PIECES_INSCRITS = "pieces_inscrits";
+    public static final String TEMP_VERSEMENTS = "temp_versements";
 
     public static final String SELECT_ADMIS = "SELECT numero_bacc, niveau, nom, prenom, mention, parcours, admis FROM liste_admis WHERE numero_bacc = ? AND niveau = ?";
     public static final String SELECT_LISTE_VUE = "SELECT liste_vue FROM espace_etudiant WHERE numero_bacc = ? AND niveau = ?";
@@ -48,6 +49,11 @@ public final class Sql {
     public static final String NUMERO_EXISTANT = "SELECT numero_inscription FROM %s WHERE numero_bacc = ? LIMIT 1";
     public static final String INSCRIRE = "INSERT INTO %s (niveau, numero_bacc, statut_inscription, mention, parcours, %s) VALUES (?, ?, ?, ?, ?%s) RETURNING numero_inscription";
     public static final String COPIER_PIECE = "INSERT INTO pieces_inscrits (niveau, numero_inscription, code_piece, nom_fichier, type_mime, taille, contenu, date_depot) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+
+    public static final String SELECT_VERSEMENTS = "SELECT id, reference_banque, montant, date_ajout FROM temp_versements WHERE niveau = ? AND dossier_id = ? ORDER BY id";
+    public static final String REFERENCE_VERSEMENT = "SELECT COUNT(*) FROM temp_versements WHERE niveau = ? AND dossier_id = ? AND reference_banque = ?";
+    public static final String INSERT_VERSEMENT = "INSERT INTO temp_versements (niveau, dossier_id, reference_banque, montant) VALUES (?, ?, ?, ?)";
+    public static final String SUPPRIMER_VERSEMENT = "DELETE FROM temp_versements WHERE niveau = ? AND dossier_id = ? AND id = ?";
 
     public static String tableTemp(String niveau) {
         return "M1".equals(niveau) ? TEMP_M1 : TEMP_L1;

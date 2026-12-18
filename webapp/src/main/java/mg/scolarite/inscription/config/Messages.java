@@ -28,6 +28,14 @@ public final class Messages {
     public static final String OK_SANS_CIN = "Votre choix concernant la CIN est enregistré.";
     public static final String OK_SOUMISSION = "Dossier soumis. Votre numéro d’inscription : %s.";
 
+    public static final String ERREUR_REFERENCE_VIDE = "Saisissez le numéro de référence du versement bancaire.";
+    public static final String ERREUR_REFERENCE = "Numéro de référence invalide.";
+    public static final String ERREUR_REFERENCE_DOUBLE = "Ce numéro de référence est déjà enregistré.";
+    public static final String ERREUR_MONTANT = "Le montant doit etre un nombre positif (2 decimales max).";
+    public static final String ERREUR_DEJA_PAYE = "Le montant total des droits est déjà atteint.";
+    public static final String OK_VERSEMENT = "Versement enregistré.";
+    public static final String OK_SUPPRESSION_VERSEMENT = "Versement supprimé.";
+
     public static String completer(String champ) {
         return String.format(ERREUR_COMPLETER, champ);
     }
