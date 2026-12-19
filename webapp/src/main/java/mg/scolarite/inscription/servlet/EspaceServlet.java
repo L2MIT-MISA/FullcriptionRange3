@@ -90,6 +90,7 @@ public class EspaceServlet extends HttpServlet
             {
                 req.setAttribute(Constantes.REQ_DOSSIER, dossier);
                 req.setAttribute(Constantes.REQ_CHAMPS, Services.dossiers().vues(dossier));
+                req.setAttribute(Constantes.REQ_CORRECTIONS, Services.dossiers().corrections(dossier));
                 List<PieceVue> pieces = Services.pieces().pieces(dossier);
                 req.setAttribute(Constantes.REQ_PIECES, pieces);
                 req.setAttribute(Constantes.REQ_ETAT, Services.completude().etat(dossier, pieces));

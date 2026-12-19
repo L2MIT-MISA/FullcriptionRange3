@@ -14,7 +14,7 @@ public final class Sql {
     public static final String TEMP_L1 = "temp_l1";
     public static final String TEMP_M1 = "temp_m1";
     public static final String TEMP_PIECES = "temp_pieces";
-    public static final String TEMP_CORRECTIONS = "temp_corrections";
+    public static final String TEMP_CORRECTIONS = "temp_corrections ";
     public static final String SRC_L1 = "preinscrits_l1";
     public static final String SRC_M1 = "preinscrits_m1";
     public static final String INSCRITS_L1 = "inscrits_l1";
@@ -45,6 +45,9 @@ public final class Sql {
     public static final String PIECES_A_COPIER = "SELECT code_piece, nom_fichier, type_mime, taille, contenu, date_depot FROM temp_pieces WHERE niveau = ? AND dossier_id = ?";
 
     public static final String JOURNALISER = "INSERT INTO temp_corrections (niveau, dossier_id, champ, ancienne_valeur, nouvelle_valeur, motif) VALUES (?, ?, ?, ?, ?, ?)";
+
+    public static final String CORRECTION_EN_ATTENTE = "SELECT COUNT(*) FROM temp_corrections " + "WHERE niveau = ? AND dossier_id = ? AND champ = ? AND statut = 'En attente'";
+    public static final String CORRECTIONS_DOSSIER = "SELECT id, champ, ancienne_valeur, nouvelle_valeur, motif, statut, date_demande "  + "FROM temp_corrections " + "WHERE niveau = ? AND dossier_id = ? " + "ORDER BY date_demande DESC, id DESC";
 
     public static final String NUMERO_EXISTANT = "SELECT numero_inscription FROM %s WHERE numero_bacc = ? LIMIT 1";
     public static final String INSCRIRE = "INSERT INTO %s (niveau, numero_bacc, statut_inscription, mention, parcours, %s) VALUES (?, ?, ?, ?, ?%s) RETURNING numero_inscription";

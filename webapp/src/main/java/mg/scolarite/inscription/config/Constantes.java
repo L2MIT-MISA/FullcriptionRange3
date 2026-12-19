@@ -63,6 +63,7 @@ public final class Constantes {
     public static final String REQ_RESTE = "reste";
     public static final String REQ_MONTANT_DROITS = "montantDroits";
     public static final String REQ_PAIEMENT_TERMINE = "paiementTermine";
+    public static final String REQ_CORRECTIONS = "corrections";
 
     public static final String PARAM_REFERENCE = "reference";
     public static final String PARAM_MONTANT = "montant";
