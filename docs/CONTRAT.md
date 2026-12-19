@@ -7,33 +7,37 @@ Toute modification passe par une pull request dédiée, relue par une personne d
 
 ## URLs
 
-| Phase | Servlet | Pages JSP |
-|---|---|---|
-| Accueil | — | `/Admission.jsp` |
+| Phase          | Servlet           | Pages JSP                |
+| -------------- | ----------------- | ------------------------ |
+| Accueil        | —                 | `/Admission.jsp`         |
 | Préinscription | `/preinscription` | `webapp/preinscription/` |
-| Inscription | `/inscription` | `webapp/inscription/` |
-| Réinscription | `/reinscription` | `webapp/reinscription/` |
+| Inscription    | `/inscription`    | `webapp/inscription/`    |
+| Réinscription  | `/reinscription`  | `webapp/reinscription/`  |
 
-Une équipe ne déclare que des URLs commençant par le nom de sa phase (ex. `/reinscription/paiement`).
+## Session (validation du dossier → confirmation)
 
-La première étape de réinscription vérifie le matricule et le résultat de l'année précédente. Après validation, le matricule est stocké dans la session sous `matricule` puis l'application redirige vers `/reinscription/informations` (étape suivante à implémenter).
+- `etudiant` : instance de `Etudiant` (matricule et niveau actuel renseignés).
+- `validation` : `Boolean.TRUE` quand le dossier est validé, puis redirection vers `/reinscription/confirmation`.
+- La confirmation génère le numéro d'inscription et enregistre la ligne dans `reinscription`.
 
 ## Tables
 
-| Table | Contenu principal | Phase propriétaire |
-|---|---|---|
-| `administrateur` | identifiant, hash, mention | commun |
-| `annee_universitaire` | libellé, dates d'ouverture | commun |
-| `formation` | établissement, mention, parcours, niveau | commun |
-| `candidat` | numéro, statut, année, formation choisie | préinscription |
-| `identite` | identité du candidat | préinscription |
-| `baccalaureat` | série, numéro, mention, année | préinscription |
-| `conseil_formation` | filières alternatives proposées | préinscription |
-| `paiement` | référence bancaire, statut de vérification | commun |
-| `document` | type, fichier, statut de vérification | commun |
-| `inscription` | étudiant, formation, année, type, statut | inscription |
-| `etudiant` | matricule, nom, prénom | réinscription |
-| `resultat_annuel` | étudiant, année, décision du jury | réinscription |
+| Table                 | Contenu principal                          | Phase propriétaire |
+| --------------------- | ------------------------------------------ | ------------------ |
+| `administrateur`      | identifiant, hash, mention                 | commun             |
+| `annee_universitaire` | libellé, dates d'ouverture                 | commun             |
+| `formation`           | établissement, mention, parcours, niveau   | commun             |
+| `candidat`            | numéro, statut, année, formation choisie   | préinscription     |
+| `identite`            | identité du candidat                       | préinscription     |
+| `baccalaureat`        | série, numéro, mention, année              | préinscription     |
+| `conseil_formation`   | filières alternatives proposées            | préinscription     |
+| `paiement`            | référence bancaire, statut de vérification | commun             |
+| `document`            | type, fichier, statut de vérification      | commun             |
+| `inscription`         | étudiant, formation, année, type, statut   | inscription        |
+| `etudiant`            | matricule, nom, prénom, niveau actuel      | réinscription      |
+| `resultat_annuel`     | étudiant, année, décision du jury          | réinscription      |
+| `reinscription`       | étudiant, année, niveau, numéro            | réinscription      |
+| `reference_bancaire`  | code, status d'utilisation, etudiant_id    | réinscription      |
 
 Le schéma minimal des trois tables nécessaires à cette vérification se trouve dans `sql/schema.sql`.
 

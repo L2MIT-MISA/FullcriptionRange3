@@ -4,17 +4,17 @@
 
 BEGIN;
 
-INSERT INTO etudiant (matricule, nom, prenom) VALUES
-    ('TEST2026A01', 'RAKOTO', 'Jean'),
-    ('TEST2026A02', 'RABE', 'Marie'),
-    ('TEST2026A03', 'ANDRIA', 'Paul'),
-    ('TEST2026A04', 'RASOA', 'Lina'),
-    ('TEST2026A05', 'RANDRIA', 'Tiana'),
-    ('TEST2026A06', 'RAZAFY', 'Hery'),
-    ('TEST2026A07', 'RANAIVO', 'Mialy'),
-    ('TEST2026A08', 'RABEARISOA', 'Tojo'),
-    ('TEST2026A09', 'RAKOTOMALALA', 'Fara'),
-    ('TEST2026A10', 'ANDRIAMAMPIANINA', 'Solo')
+INSERT INTO etudiant (matricule, nom, prenom, sexe, date_naissance, lieu_naissance, cin, email, num_telephone, adresse, annee, decision, niveau, nom_mention, nom_parcours) VALUES
+    ('TEST2026A01', 'RAKOTO', 'Jean', 'M', DATE '2004-01-15', 'Antananarivo', '101101200001', 'etudiant01@test.univ', '0321234501', 'Lot 1 Antananarivo', '2025-2026', 'ADMIS', 'L1', 'Informatique et Technologie', 'IT'),
+    ('TEST2026A02', 'RABE', 'Marie', 'F', DATE '2004-01-15', 'Antananarivo', '101101200002', 'etudiant02@test.univ', '0321234502', 'Lot 2 Antananarivo', '2025-2026', 'REDOUBLANT', 'L2', 'Informatique et Technologie', 'IT'),
+    ('TEST2026A03', 'ANDRIA', 'Paul', 'M', DATE '2004-01-15', 'Antananarivo', '101101200003', 'etudiant03@test.univ', '0321234503', 'Lot 3 Antananarivo', '2025-2026', 'EXCLU', 'L3', 'Informatique et Technologie', 'IT'),
+    ('TEST2026A04', 'RASOA', 'Lina', 'F', DATE '2004-01-15', 'Antananarivo', '101101200004', 'etudiant04@test.univ', '0321234504', 'Lot 4 Antananarivo', '2025-2026', 'ADMIS', 'M1', 'Informatique et Technologie', 'IT'),
+    ('TEST2026A05', 'RANDRIA', 'Tiana', 'F', DATE '2004-01-15', 'Antananarivo', '101101200005', 'etudiant05@test.univ', '0321234505', 'Lot 5 Antananarivo', '2025-2026', 'REDOUBLANT', 'L2', 'Informatique et Technologie', 'IT'),
+    ('TEST2026A06', 'RAZAFY', 'Hery', 'M', DATE '2004-01-15', 'Antananarivo', '101101200006', 'etudiant06@test.univ', '0321234506', 'Lot 6 Antananarivo', '2025-2026', 'ADMIS', 'L1', 'Informatique et Technologie', 'IT'),
+    ('TEST2026A07', 'RANAIVO', 'Mialy', 'F', DATE '2004-01-15', 'Antananarivo', '101101200007', 'etudiant07@test.univ', '0321234507', 'Lot 7 Antananarivo', '2025-2026', 'EXCLU', 'L3', 'Informatique et Technologie', 'IT'),
+    ('TEST2026A08', 'RABEARISOA', 'Tojo', 'M', DATE '2004-01-15', 'Antananarivo', '101101200008', 'etudiant08@test.univ', '0321234508', 'Lot 8 Antananarivo', '2025-2026', 'ADMIS', 'M1', 'Informatique et Technologie', 'IT'),
+    ('TEST2026A09', 'RAKOTOMALALA', 'Fara', 'F', DATE '2004-01-15', 'Antananarivo', '101101200009', 'etudiant09@test.univ', '0321234509', 'Lot 9 Antananarivo', '2025-2026', 'REDOUBLANT', 'M2', 'Informatique et Technologie', 'IT'),
+    ('TEST2026A10', 'ANDRIAMAMPIANINA', 'Solo', 'M', DATE '2004-01-15', 'Antananarivo', '101101200010', 'etudiant10@test.univ', '0321234510', 'Lot 10 Antananarivo', '2025-2026', 'ADMIS', 'L2', 'Informatique et Technologie', 'MISA')
 ON CONFLICT (matricule) DO NOTHING;
 
 INSERT INTO annee_universitaire (libelle, date_ouverture, date_fermeture, active) VALUES

@@ -24,3 +24,6 @@ config.properties
 
 #war
 *.war
+
+#contexte de developpement
+CONTEXTE.md
