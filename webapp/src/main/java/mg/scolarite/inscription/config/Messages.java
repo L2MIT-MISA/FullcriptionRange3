@@ -23,10 +23,20 @@ public final class Messages {
     public static final String ERREUR_ACTION = "Action inconnue.";
     public static final String SESSION_EXPIREE = "Votre session a expiré. Rechargez la page puis renvoyez votre fichier.";
     public static final String OK_CONFIRMATION = "Vos informations sont confirmées.";
-    public static final String OK_CORRECTION = "Modification enregistrée et transmise à la scolarité pour vérification. Pensez à confirmer de nouveau vos informations.";
+    public static final String OK_CORRECTION = "Votre demande de correction a été envoyée. Elle sera appliquée après validation.";
     public static final String OK_UPLOAD = "Pièce enregistrée dans votre espace. Elle sera vérifiée par la scolarité.";
     public static final String OK_SANS_CIN = "Votre choix concernant la CIN est enregistré.";
     public static final String OK_SOUMISSION = "Dossier soumis. Votre numéro d’inscription : %s.";
+
+    public static final String ERREUR_REFERENCE_VIDE = "Saisissez le numéro de référence du versement bancaire.";
+    public static final String ERREUR_REFERENCE = "Numéro de référence invalide.";
+    public static final String ERREUR_REFERENCE_DOUBLE = "Ce numéro de référence est déjà enregistré.";
+    public static final String ERREUR_MONTANT = "Le montant doit etre un nombre positif (2 decimales max).";
+    public static final String ERREUR_DEJA_PAYE = "Le montant total des droits est déjà atteint.";
+    public static final String OK_VERSEMENT = "Versement enregistré.";
+    public static final String OK_SUPPRESSION_VERSEMENT = "Versement supprimé.";
+
+    public static final String ERREUR_CORRECTION_ATTENTE = "Une demande de correction est déjà en attente pour ce champ.";
 
     public static String completer(String champ) {
         return String.format(ERREUR_COMPLETER, champ);

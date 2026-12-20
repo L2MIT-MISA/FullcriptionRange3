@@ -11,6 +11,7 @@ import mg.scolarite.inscription.dao.DossierDao;
 import mg.scolarite.inscription.modele.Champ;
 import mg.scolarite.inscription.modele.ChampVue;
 import mg.scolarite.inscription.modele.Dossier;
+import mg.scolarite.inscription.modele.Correction;
 import mg.scolarite.inscription.util.Validateurs;
 
 public class DossierServiceImpl implements DossierService {
@@ -34,22 +35,39 @@ public class DossierServiceImpl implements DossierService {
     }
 
     @Override
+    public List<Correction> corrections(Dossier dossier) throws SQLException
+    {
+        return correctionDao.listerParDossier(dossier.getNiveau(), dossier.getId());
+    }
+
+    @Override
     public void corriger(Dossier dossier, String cle, String brute, String motif) throws SQLException {
         Champ champ = null;
-        for (Champ c : ReglesMetier.CHAMPS) {
+        for (Champ c : ReglesMetier.CHAMPS) 
+        {
             if (c.getKey().equals(cle) && (!c.isM1() || dossier.isM1())) champ = c;
         }
-        if (champ == null || !champ.isModifiable()) throw new IllegalArgumentException(Messages.ERREUR_CHAMP);
+
+        if (champ == null || !champ.isModifiable()) 
+        {
+            throw new IllegalArgumentException(Messages.ERREUR_CHAMP);
+        }
         exigirModifiable(dossier);
+
         Object valeur = Validateurs.normaliser(champ, brute);
         String motifNet = motif == null ? null : motif.trim();
-        if (motifNet != null && motifNet.length() > ReglesMetier.LONGUEUR_MOTIF) {
+        if (motifNet != null && motifNet.length() > ReglesMetier.LONGUEUR_MOTIF) 
+        {
             motifNet = motifNet.substring(0, ReglesMetier.LONGUEUR_MOTIF);
         }
-        dossierDao.modifierChamp(dossier.getNiveau(), dossier.getId(), cle, valeur);
+
+        if(correctionDao.demandeEnAttente(dossier.getNiveau(), dossier.getId(), cle))
+        {
+            throw new IllegalArgumentException(Messages.ERREUR_CORRECTION_ATTENTE);
+        }
+
         correctionDao.journaliser(dossier.getNiveau(), dossier.getId(), cle,
             dossier.getValeurs().get(cle), valeur == null ? null : valeur.toString(), motifNet);
-        dossier.getValeurs().put(cle, valeur == null ? null : valeur.toString());
     }
 
     @Override

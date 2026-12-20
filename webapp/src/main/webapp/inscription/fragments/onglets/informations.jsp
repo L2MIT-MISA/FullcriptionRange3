@@ -2,6 +2,28 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <h2>Mes informations</h2>
 <p class="m">Ces informations viennent de votre préinscription. Vérifiez-les : en cas d’erreur ou de champ vide, utilisez « Corriger » ; la modification est transmise à la scolarité pour vérification. La mention et le parcours définissent votre filière et ne sont pas modifiables.</p>
+
+<c:if test="${not empty corrections}">
+<div class="sec">
+  <h3>Mes demandes de correction</h3>
+  <c:forEach var="c" items="${corrections}">
+    <div>
+      <b><c:out value="${c.libelleChamp}"/></b> :
+      <c:out value="${c.nouvelleValeur}"/>
+      <c:choose>
+        <c:when test="${c.statut == 'Validée'}"><span class="bd ok">Validée</span></c:when>
+        <c:when test="${c.statut == 'Refusée'}"><span class="bd err">Refusée</span></c:when>
+        <c:otherwise><span class="bd warn">En attente</span></c:otherwise>
+      </c:choose>
+      <c:if test="${not empty c.motif}">
+        <span class="m">· <c:out value="${c.motif}"/></span>
+      </c:if>
+      <span class="m">· <c:out value="${c.dateAffichage}"/></span>
+    </div>
+  </c:forEach>
+</div>
+</c:if>
+
 <c:set var="m1vu" value="false"/>
 <div class="champs">
 <c:forEach var="ch" items="${champs}">
