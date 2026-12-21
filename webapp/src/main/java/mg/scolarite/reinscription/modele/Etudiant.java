@@ -18,8 +18,8 @@ public class Etudiant
     private String annee;
     private String decision;
     private String niveau;
-    private String mention;
-    private String parcours;
+    private Mention mention;
+    private Parcours parcours;
 
     public Etudiant() 
     {
@@ -102,11 +102,11 @@ public class Etudiant
     {
       return( niveau );
     }
-    public String getMention()
+    public Mention getMention()
     {
       return( mention );
     }
-    public String getParcours()
+    public Parcours getParcours()
     {
       return( parcours );
     }
@@ -168,12 +168,64 @@ public class Etudiant
     {
       this.niveau = niveau;
     }
-    public void setMention( String mention )
+    public void setMention( Mention mention )
     {
       this.mention = mention;
     }
-    public void setParcours( String parcours )
+    public void setParcours( Parcours parcours )
     {
       this.parcours = parcours;
+    }
+
+
+    // Retourne le niveau suivant de l'étudiant en fonction de sa décision et de son niveau actuel
+    public String getNextNiveau()
+    {
+        String[] niveaux = { "L1", "L2", "L3", "M1", "M2" };
+
+        for ( int i = 0; i < niveaux.length; i++ )
+        {
+            if ( niveaux[i].equals( this.niveau ) )
+            {
+                if ( this.decision.equals( "ADMIS" ) && i < niveaux.length - 1 )
+                {
+                    return( niveaux[i + 1] );
+                }
+                else
+                {
+                    return( this.niveau );
+                }
+            }
+        }
+
+        return( this.niveau );
+    }
+
+    // Retourne l'année universitaire suivante de l'étudiant
+    public String getNextAnnee()
+    {
+        String[] anneeParts = this.annee.split( "-" );
+        String nextAnnee = ( Integer.parseInt( anneeParts[0] ) + 1 ) + "-" + ( Integer.parseInt( anneeParts[1] ) + 1 );
+
+        return( nextAnnee );
+    }
+
+    // Vérifie si l'étudiant peut changer de parcours pour la réinscription
+    public int peutChangerParcours()
+    {
+        if ( this.mention == null || this.parcours == null )
+        {
+            return( 0 );
+        }
+
+        for ( Parcours parcours : this.mention.getParcoursParNiveau( this.getNextNiveau() ) )
+        {
+            if ( !this.parcours.getNomParcours().equals( parcours.getNomParcours() ) )
+            {
+                return( 1 );
+            }
+        }
+
+        return( 0 );
     }
 }

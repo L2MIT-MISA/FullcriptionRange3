@@ -1,6 +1,8 @@
 <%@ page contentType="text/html; charset=UTF-8" 
     pageEncoding="UTF-8"
-    import="mg.scolarite.reinscription.modele.Etudiant" 
+    import="mg.scolarite.reinscription.modele.Etudiant,
+            mg.scolarite.reinscription.modele.Mention,
+            mg.scolarite.reinscription.modele.Parcours"
 %>
 
 <!DOCTYPE html>
@@ -31,7 +33,7 @@
 
             <form method="post" action="${pageContext.request.contextPath}/reinscription/ficheEtudiant">
                 <label for="matricule">
-                    Matricule (x) :
+                    Ancien Matricule (x) :
                 </label>
                 <input type="text" name="matricule" value="<%= etudiant.getMatricule() %>" readonly>
                 <br>
@@ -95,6 +97,9 @@
                 </label>
                 <input type="text" name="cin" value="<%= etudiant.getCin() %>" readonly>
                 <br>
+                <small>
+                    'null' si mineur.
+                </small>
 
                 <label for="email">
                     Email * :
@@ -117,19 +122,56 @@
                 <label for="mention">
                     Mention (x) :
                 </label>
-                <input type="text" name="mention" value="<%= etudiant.getMention() %>" readonly>
+                <input type="text" name="mention" value="<%= etudiant.getMention().getNomMention() %>" readonly>
                 <br>
 
                 <label for="parcours">
                     Parcours * :
                 </label>
-                <input type="text" name="parcours" value="<%= etudiant.getParcours() %>" required>
+                <select name="parcours"
+                    <%
+                        if ( etudiant.peutChangerParcours() == 1 )
+                        {
+                            out.print( "required" );
+                        }
+                        else
+                        {
+                            out.print( "disabled" );
+                        }
+                    %>
+                >
+
+                    <%
+                        for ( Parcours parcours : etudiant.getMention().getParcoursParNiveau( etudiant.getNextNiveau() ) )
+                        {
+                            String nomParcours = parcours.getNomParcours();
+                            out.print( "<option value=\"" + nomParcours + "\" " );
+                            if ( nomParcours.equals( etudiant.getParcours().getNomParcours() ) )
+                            {
+                                out.print( "selected" );
+                            }
+                            out.print( ">" + nomParcours + "</option>" );
+                        }
+                    %>
+                </select>
+                <%
+                    if ( etudiant.peutChangerParcours() == 0 )
+                    {
+                        out.print( "<input type=\"hidden\" name=\"parcours\" value=\"" + etudiant.getParcours().getNomParcours() + "\">" );
+                    }
+                %>
+                <br>
+
+                <label for="niveau">
+                    Niveau (x) :
+                </label>
+                <input type="text" name="niveau" value="<%= etudiant.getNextNiveau() %>" readonly>
                 <br>
 
                 <label for="annee">
                     Année Universitaire (x) :
                 </label>
-                <input type="text" name="annee" readonly value="${sessionScope.anneeReinscription}">
+                <input type="text" name="annee" readonly value="<%= etudiant.getNextAnnee() %>">
                 <br>
 
                 <label for="decision">

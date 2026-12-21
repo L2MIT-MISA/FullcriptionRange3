@@ -8,18 +8,20 @@ import java.util.Optional;
 
 import mg.scolarite.commun.util.ConnexionBD;
 import mg.scolarite.reinscription.modele.Etudiant;
+import mg.scolarite.reinscription.modele.Mention;
+import mg.scolarite.reinscription.modele.Parcours;
 
 // Classe responsable de l'accès aux données pour les étudiants.
 public class EtudiantDao 
 {
-    private static final String COLONNES = "id, matricule, nom, prenom, sexe, date_naissance, lieu_naissance, cin, email, num_telephone, adresse, annee, decision, niveau, nom_mention, nom_parcours";
+    private static final String COLONNES = "e.id, e.matricule, e.nom, e.prenom, e.sexe, e.date_naissance, e.lieu_naissance, e.cin, e.email, e.num_telephone, e.adresse, e.annee, e.decision, e.niveau, p.nom_parcours, m.nom_mention";
 
     // Recherche d'un étudiant
     public Optional<Etudiant> search ( String matricule ) throws SQLException 
     {
-        String sql = "SELECT " + COLONNES + " FROM etudiant WHERE matricule = ?";
+        String sql = "SELECT " + COLONNES + " FROM etudiant e LEFT JOIN parcours p ON e.id_parcours = p.id_parcours LEFT JOIN mention m ON p.id_mention = m.id_mention WHERE e.matricule = ?";
 
-        try ( Connection connexion = ConnexionBD.getConnexion(); PreparedStatement requete = connexion.prepareStatement(sql) )
+        try ( Connection connexion = ConnexionBD.getConnexion(); PreparedStatement requete = connexion.prepareStatement( sql ) )
         {
             requete.setString( 1, matricule );
 
@@ -38,7 +40,11 @@ public class EtudiantDao
     private Etudiant read( ResultSet resultat ) throws SQLException 
     {
         Etudiant etudiant = new Etudiant();
-
+        MentionDao mentionDao = new MentionDao();
+        ParcoursDao parcoursDao = new ParcoursDao();
+        Optional<Mention> mention;
+        Optional<Parcours> parcours;
+        
         etudiant.setId( resultat.getInt( "id" ) );
         etudiant.setMatricule( resultat.getString( "matricule" ) );
         etudiant.setNom( resultat.getString( "nom" ) );
@@ -53,8 +59,18 @@ public class EtudiantDao
         etudiant.setAnnee( resultat.getString( "annee" ) );
         etudiant.setDecision( resultat.getString( "decision" ) );
         etudiant.setNiveau( resultat.getString( "niveau" ) );
-        etudiant.setMention( resultat.getString( "nom_mention" ) );
-        etudiant.setParcours( resultat.getString( "nom_parcours" ) );
+        
+        mention = mentionDao.search( resultat.getString( "nom_mention" ) );
+        if ( mention.isPresent() )
+        {
+            etudiant.setMention( mention.get() );
+        }
+
+        parcours = parcoursDao.search( resultat.getString( "nom_parcours" ), resultat.getString( "nom_mention" ), resultat.getString( "niveau" ) );
+        if ( parcours.isPresent() )
+        {
+            etudiant.setParcours( parcours.get() );
+        }
 
         return( etudiant );
     }

@@ -112,6 +112,25 @@ CREATE TABLE document (
 -- Tables réinscription
 -- ------------------------------------------------------------------
 
+-- Liste des mentions et parcours de la Faculté des Sciences
+CREATE TABLE mention (
+    id_mention INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nom_mention VARCHAR(120) NOT NULL UNIQUE
+);
+
+CREATE TABLE parcours (
+    id_parcours INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nom_parcours VARCHAR(120) NOT NULL,
+    niveau VARCHAR(2) NOT NULL,
+    id_mention INT NOT NULL,
+
+    FOREIGN KEY (id_mention) REFERENCES mention(id_mention),
+    CONSTRAINT ck_parcours_niveau
+        CHECK (niveau IN ('L1', 'L2', 'L3', 'M1', 'M2')),
+    CONSTRAINT uq_parcours UNIQUE (nom_parcours, niveau, id_mention)
+);
+
+
 CREATE TABLE etudiant (
     id        BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     matricule VARCHAR(30)  NOT NULL UNIQUE,
@@ -127,24 +146,14 @@ CREATE TABLE etudiant (
     annee     VARCHAR(20)  NOT NULL,
     decision  VARCHAR(20)  NOT NULL,
     niveau    VARCHAR(2)   NOT NULL DEFAULT 'L1',
-    nom_mention    VARCHAR(60)  NOT NULL,
-    nom_parcours   VARCHAR(20)  NOT NULL,
+    id_parcours INT NOT NULL,
+    FOREIGN KEY (id_parcours) REFERENCES parcours(id_parcours),
     CONSTRAINT ck_etudiant_niveau
         CHECK (niveau IN ('L1', 'L2', 'L3', 'M1', 'M2')),
     CONSTRAINT ck_etudiant_sexe
         CHECK (sexe IN ('M', 'F')),
     CONSTRAINT ck_etudiant_decision
         CHECK (decision IN ('ADMIS', 'REDOUBLANT', 'EXCLU'))
-);
-
-CREATE TABLE resultat_annuel (
-    id                     BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    etudiant_id            BIGINT      NOT NULL REFERENCES etudiant(id),
-    annee_universitaire_id BIGINT      NOT NULL REFERENCES annee_universitaire(id),
-    decision               VARCHAR(20) NOT NULL,
-    CONSTRAINT ck_resultat_annuel_decision
-        CHECK (decision IN ('ADMIS', 'REDOUBLANT', 'EXCLU')),
-    CONSTRAINT uq_resultat_annuel UNIQUE (etudiant_id, annee_universitaire_id)
 );
 
 -- Numéro d'inscription généré à la réinscription (séquence). Format : UAO0001-2026L2.
