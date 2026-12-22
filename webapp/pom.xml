@@ -19,9 +19,10 @@
         <jsp.version>3.1.1</jsp.version>
         <jstl-api.version>3.0.0</jstl-api.version>
         <jstl-impl.version>3.0.1</jstl-impl.version>
-        <junit.version>5.11.4</junit.version>
         <postgresql.version>42.7.7</postgresql.version>
+        <junit.version>5.11.4</junit.version>
         <mockito.version>5.14.2</mockito.version>
+        <tess4j.version>5.13.0</tess4j.version>
 
         <maven-compiler-plugin.version>3.13.0</maven-compiler-plugin.version>
         <maven-war-plugin.version>3.4.0</maven-war-plugin.version>
@@ -29,7 +30,6 @@
     </properties>
 
     <dependencies>
-        <!-- Fournies par Tomcat 10.1 : ne pas embarquer dans le WAR -->
         <dependency>
             <groupId>jakarta.servlet</groupId>
             <artifactId>jakarta.servlet-api</artifactId>
@@ -43,7 +43,6 @@
             <scope>provided</scope>
         </dependency>
 
-        <!-- JSTL : absente de Tomcat, embarquee dans le WAR -->
         <dependency>
             <groupId>jakarta.servlet.jsp.jstl</groupId>
             <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
@@ -55,11 +54,17 @@
             <version>${jstl-impl.version}</version>
         </dependency>
 
-        <!-- Pilote JDBC : a ajouter quand la base sera choisie -->
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <version>${postgresql.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>net.sourceforge.tess4j</groupId>
+            <artifactId>tess4j</artifactId>
+            <version>${tess4j.version}</version>
         </dependency>
 
         <dependency>

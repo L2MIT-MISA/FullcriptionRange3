@@ -1,184 +1,163 @@
 # Administration
 
-Ce document explique **comment fonctionne l'administrateur** : à quoi il sert, comment on crée son compte, comment il se connecte, et ce qu'il peut faire. Il est écrit pour être compris même sans être expert : chaque mot technique est expliqué simplement.
+Ce document décrit le fonctionnement réel de l'administration : comptes, connexion, et fonctionnalités livrées.
 
 ---
 
-## 0. Les mots compliqués, expliqués simplement
+## 1. Rôles et permissions
 
-Avant tout, quelques mots que tu vas voir partout :
+Il existe **deux types de comptes** :
 
-| Mot | Ce que ça veut dire, simplement |
+| Type | Permissions |
 |---|---|
-| **Base de données** | Un grand classeur rangé dans l'ordinateur, avec des tableaux (les **tables**). |
-| **Table** | Un tableau à colonnes (ex. la table `administrateur`). Chaque **ligne** = un enregistrement (ex. un admin). |
-| **Hash (empreinte)** | Le mot de passe n'est **jamais** rangé en clair. On range une « empreinte » (une suite de lettres/chiffres) calculée à partir du mot de passe. On ne peut pas remonter au mot de passe à partir de l'empreinte. |
-| **PBKDF2** | La recette utilisée pour calculer cette empreinte. On ajoute du « sel » (des données au hasard) pour que deux mots de passe identiques donnent deux empreintes différentes. |
-| **Session** | Un **badge temporaire** donné à l'admin quand il se connecte. Tant qu'il a le badge, il reste connecté. Se déconnecter = rendre le badge. |
-| **Servlet** | Un petit programme Java côté serveur qui réagit à une action (ex. cliquer « Se connecter »). |
-| **Filtre (filter)** | Un **portier** devant les pages admin : il vérifie que tu as bien le badge avant de te laisser entrer. |
-| **JSP** | Une page web (HTML) fabriquée par le serveur, qui peut afficher des données. |
+| **Super admin** | Accès complet : gestion des comptes (`/admin/admins`), paramètres et date limite de préinscription (`/admin/parametres`), gestion de la liste des étudiants autorisés pour toutes les mentions (`/admin/liste-admis`), consultation et suppression des étudiants d'inscription et de réinscription (`/admin/etudiants`). |
+| **Admin (normal)** | Rattaché à une **mention** : il consulte, ajoute, supprime et autorise/interdit uniquement les étudiants autorisés de sa mention (`/admin/liste-admis`), et consulte/supprime uniquement les étudiants inscrits de sa mention (`/admin/etudiants`). Les paramètres et la gestion des comptes lui sont interdits (403), ainsi que la liste des étudiants de réinscription. |
+
+> Une **mention** est une spécialité (ex. « Informatique »). Le champ `mention` du compte admin est saisi à la création du compte. Si un admin normal tente d'agir sur une autre mention, l'opération est refusée côté serveur.
 
 ---
 
-## 1. À quoi sert un administrateur ?
+## 2. Comptes administrateurs
 
-Un **administrateur** s'occupe des dossiers de **préinscription** d'**une seule mention**.
+### a) Le super admin initial
 
-> Une **mention** = une grande spécialité (ex. « Informatique », « Biologie », « Médecine »).
-> Un admin de la mention « Informatique » **ne voit et ne traite que** les dossiers d'Informatique.
+Créé une fois par `sql/schema.sql` (section seeds), avec `super_admin = TRUE`.
 
-**Ce que l'admin fait :**
+Le fichier livré contient un hash **à remplacer** (`pbkdf2$REMPLACER$REMPLACER$REMPLACER`) : aucun mot de passe n'est versionné. Avant d'exécuter le script, générer l'empreinte :
 
-- **Valider** un dossier : le candidat est accepté, il passe dans la « liste des validés » et reçoit un numéro de préinscription.
-- **Conseiller vers une autre filière** : si le candidat n'est pas admis dans son choix, on lui propose d'autres mentions (enregistrées dans `conseil_formation`).
-- **Rejeter** un dossier : le candidat n'est pas retenu.
+```
+java -cp <classes-compilées> mg.scolarite.commun.util.MotDePasse <motdepasse>
+```
 
-**Ce que l'admin NE fait PAS :**
-
-- Il **ne vérifie pas le paiement**. La vérification de la référence bancaire est **automatique** (le programme interroge la banque tout seul).
-- Il ne crée pas de compte étudiant/candidat : il n'y a **pas de compte candidat** dans le projet. Seuls les admins ont un compte.
-
----
-
-## 2. Comment un compte admin est créé ?
-
-Il n'y a **pas d'inscription libre** (n'importe qui ne peut pas se créer un compte admin). Il y a deux façons :
-
-### a) L'admin initial (le tout premier)
-
-Il est créé **une fois**, directement dans la base, par le fichier `sql/schema.sql` (la partie « seeds »). Son mot de passe y est déjà **haché** (on range l'empreinte, jamais le mot de passe).
+Tant que le hash n'est pas remplacé, la connexion est impossible.
 
 ### b) Les admins suivants
 
-Ils sont créés par un **admin déjà existant**, depuis la page **« Gestion des administrateurs »**. On remplit : identifiant, mot de passe, nom, mention. Le programme calcule l'empreinte et l'enregistre.
+Créés **par le super admin uniquement** depuis `/admin/admins` : identifiant, mot de passe (8 caractères minimum), nom, mention, case « super admin ». Le mot de passe est enregistré haché (PBKDF2), le compte est créé `actif = true`. Un identifiant déjà utilisé est refusé.
 
-> **Désactiver** un admin au lieu de le supprimer : on met `actif = false`. Il existe toujours mais ne peut plus se connecter. C'est plus propre que supprimer (on garde l'historique).
+Actions disponibles : activer/désactiver un compte (impossible de désactiver son propre compte), réinitialiser le mot de passe.
 
-### Les informations stockées (table `administrateur`)
+### Table `administrateur`
 
 | Colonne | Rôle |
 |---|---|
-| `id` | Numéro unique automatique. |
-| `identifiant` | Le nom de connexion (unique). |
-| `mot_de_passe_hash` | L'empreinte du mot de passe (jamais le mot de passe). |
-| `nom` | Le nom affiché de l'admin. |
-| `mention` | La mention dont il s'occupe. |
+| `id` | Identifiant technique. |
+| `identifiant` | Nom de connexion (unique). |
+| `mot_de_passe_hash` | Empreinte PBKDF2 (jamais le mot de passe). |
+| `nom` | Nom affiché. |
+| `mention` | Mention rattachée à l'admin. |
+| `super_admin` | `true` = super admin ; `false` = admin normal. |
 | `actif` | `true` = peut se connecter, `false` = bloqué. |
-| `date_creation` | Quand le compte a été créé. |
+| `date_creation` | Date de création. |
 
 ---
 
-## 3. Comment l'admin se connecte ?
+## 3. Connexion et déconnexion
 
-Voici le chemin complet, étape par étape, **vu de l'utilisateur** :
+- `GET /admin/login` : affiche le formulaire ; si une session admin existe, redirige vers l'accueil (`/admin/admins` pour un super admin, `/admin/liste-admis` pour un admin normal).
+- `POST /admin/login` : vérifie identifiant, compte actif et mot de passe (PBKDF2), détruit l'ancienne session puis en ouvre une nouvelle avec l'administrateur (hash effacé).
+- `POST /admin/logout` : invalide la session et redirige vers `Admission.jsp`.
+- **Erreur de connexion** : message générique « Identifiant ou mot de passe incorrect. ».
 
-1. L'admin ouvre la page de connexion : `webapp/admin/login.jsp`.
-2. Il tape son **identifiant** et son **mot de passe**, puis clique sur « Se connecter ».
-3. Le programme (la servlet `AdminLoginServlet`) :
-   - cherche l'admin dans la base grâce à son identifiant ;
-   - vérifie que son compte est **actif** ;
-   - recalcule l'empreinte du mot de passe tapé et la **compare** à celle de la base.
-4. Si tout est bon : le programme lui donne son **badge** (la session) et l'envoie sur son **tableau de bord** (`/admin/dashboard`).
-5. S'il se trompe : un message « identifiant ou mot de passe incorrect » s'affiche, et il reste sur la page de connexion.
+### Filtres
 
-**En coulisses** :
+- **`AdminAuthFilter`** sur `/admin/*` : exige une session `admin` (sauf `/admin/login` et `/admin/logout`), ajoute `Cache-Control: no-store` et `Pragma: no-cache`. Les chemins `/admin/admins*` et `/admin/parametres*` sont réservés au super admin (403 sinon).
+- **`AdminCsrfFilter`** sur `/admin/*` : génère un jeton CSRF par session, l'expose aux JSP via `${csrf}`, et exige un jeton valide sur chaque POST (comparaison en temps constant). Absent ou invalide → 403.
 
-```
-login.jsp  ──(identifiant + mot de passe)──►  AdminLoginServlet
-                                                   │
-                                                   ▼
-                                        AdministrateurDao.findByLogin(...)
-                                                   │
-                                                   ▼
-                                        MotDePasse.verifier(...)   ──► ok ?
-                                                   │
-                                     ┌─────────────┴─────────────┐
-                                  oui│                          │non
-                                     ▼                          ▼
-                        session "admin" + dashboard      message d'erreur
-```
+### Session
 
-**Le portier (filtre `AdminAuthFilter`)** : toutes les pages `/admin/*` sont protégées. À chaque visite, le filtre vérifie la présence du **badge** (session `admin`). Pas de badge → retour à la page de connexion. Impossible donc d'ouvrir une page admin en tapant l'adresse directement.
-
-**Se déconnecter** : `AdminLogoutServlet` **rend le badge** (on détruit la session). L'admin doit se reconnecter pour revenir.
+- `session-timeout` de 30 minutes (`WEB-INF/web.xml`).
+- Cookie `http-only` et `SameSite=Lax` (`META-INF/context.xml`).
+- **Sécurité** : utiliser HTTPS en production.
 
 ---
 
-## 4. Une fois connecté : que voit l'admin ?
+## 4. Fonctionnalités livrées
 
-Sur le **tableau de bord**, l'admin voit **uniquement sa mention** :
+### 4.1 Liste des étudiants autorisés pour l'inscription — `/admin/liste-admis`
 
-- les dossiers **en attente** de sa mention ;
-- la possibilité de **valider**, **conseiller** ou **rejeter** chaque dossier ;
-- la « liste des validés » de sa mention (`WHERE statut = 'VALIDE'`).
+Gère la table `liste_admis` utilisée par le module `inscription` pour autoriser la connexion d'un candidat (numéro de bac + niveau) et ses filières (`admis = true`).
 
-> Le filtrage par mention est **automatique** : un admin d'Informatique ne verra jamais un dossier de Médecine.
+- **Consulter** : liste avec filtres niveau (L1/M1), mention (super admin), parcours et recherche (numéro de bac, nom, prénom).
+- **Ajouter** : `numero_bacc`, `niveau`, `nom`, `prenom`, `mention`, `parcours`, case `admis`.
+- **Autoriser / interdire** : bascule `admis`.
+- **Supprimer** : suppression de la ligne.
 
----
+Un admin normal ne voit et ne modifie que les lignes de sa mention ; la mention de ses ajouts est forcée à la sienne. Le super admin agit sur toutes les mentions.
 
-## 5. La sécurité, expliquée simplement
+### 4.2 Consultation et suppression des étudiants — `/admin/etudiants`
 
-- **Le mot de passe n'est jamais stocké en clair.** On garde seulement une empreinte (hash PBKDF2 avec sel). Même quelqu'un qui lirait la base ne pourrait pas retrouver le mot de passe.
-- **Compte `actif = false`** : l'admin ne peut plus entrer (comme une carte désactivée).
-- **Session** : elle expire automatiquement après un moment d'inactivité (`session-timeout`), pour éviter qu'un badge reste valable indéfiniment.
-- **Portier (filtre)** : aucune page admin accessible sans badge.
-- **(Conseillé)** Utiliser **HTTPS** pour que le mot de passe ne circule pas en clair sur le réseau, et protéger les formulaires contre le **CSRF**.
+Trois sources :
 
----
+| Onglet | Table | Filtres | Accès |
+|---|---|---|---|
+| Inscription L1 | `inscrits_l1` | mention (super admin), recherche | super admin et admin normal (sa mention) |
+| Inscription M1 | `inscrits_m1` | mention (super admin), recherche | super admin et admin normal (sa mention) |
+| Réinscription | `etudiant` | recherche (matricule, nom, prénom) | **super admin uniquement** |
 
-## 6. Mode d'emploi — pas à pas
+- **Lire** : liste filtrée et fiche détail (`action=detail&id=...`).
+- **Supprimer** (POST, CSRF) :
+  - `inscrits_l1` / `inscrits_m1` : suppression des pièces liées dans `pieces_inscrits` puis de la ligne, dans une transaction ;
+  - `etudiant` : mise à jour des `reference_bancaire` liées (`etudiant_id = NULL`, `utilisee = FALSE`), suppression de `resultat_annuel`, `reinscription`, puis de l'étudiant, dans une transaction.
 
-### Créer un nouvel admin
+La table `etudiant` ne portant pas de mention, cet onglet est réservé au super admin.
 
-1. Se connecter avec un compte admin existant.
-2. Aller sur la page « Gestion des administrateurs ».
-3. Remplir : **identifiant**, **mot de passe**, **nom**, **mention**.
-4. Valider : le compte est créé, `actif = true`, le mot de passe est enregistré **haché**.
+### 4.3 Date et heure limites de préinscription — `/admin/parametres`
 
-### Se connecter
+Réservé au super admin.
 
-1. Ouvrir `login.jsp`.
-2. Saisir identifiant + mot de passe.
-3. Cliquer « Se connecter ».
-4. Arriver sur le tableau de bord de sa mention.
-
-### Traiter un dossier
-
-1. Ouvrir un dossier de sa mention.
-2. Choisir :
-   - **Valider** → statut `VALIDE` + numéro de préinscription généré ;
-   - **Conseiller** → statut `CONSEILLE` + filières alternatives enregistrées dans `conseil_formation` ;
-   - **Rejeter** → statut `REJETE`.
-
-### Désactiver un admin
-
-1. Page « Gestion des administrateurs ».
-2. Mettre `actif = false` pour la personne concernée.
-3. Elle ne peut plus se connecter.
+- Colonne `annee_universitaire.date_limite_preinscription` (`TIMESTAMPTZ`, `NULL` = aucune limite), ajoutée dans `sql/schema.sql`.
+- Page : affiche l'année active (`active = TRUE`) et la date limite courante, formulaire `datetime-local` pour la fixer/modifier (vide = retirer la limite).
+- La saisie est interprétée dans le fuseau horaire du serveur (`ZoneId.systemDefault()`), stockée en `TIMESTAMPTZ` et comparée à l'instant courant.
+- **Application** : `FormulairePreinscriptionServlet` appelle `CampagneService.estPreinscriptionOuverte()`. Si la date limite est dépassée, l'accès au formulaire affiche « La période de préinscription est clôturée. » et la soumission POST est refusée. La date limite est affichée sur le formulaire lorsqu'elle est définie.
 
 ---
 
-## 7. Où se trouve le code (pour les développeurs)
+## 5. URLs d'administration
+
+| Méthode | URL | Accès |
+|---|---|---|
+| GET/POST | `/admin/login` | public |
+| POST | `/admin/logout` | session requise (CSRF) |
+| GET/POST | `/admin/admins` | super admin |
+| GET/POST | `/admin/liste-admis` | admin connecté (portée mention) |
+| GET/POST | `/admin/etudiants` | admin connecté (inscription : sa mention ; réinscription : super admin) |
+| GET/POST | `/admin/parametres` | super admin |
+
+---
+
+## 6. Où se trouve le code
 
 | Élément | Emplacement |
 |---|---|
-| Modèle | `commun/modele/Administrateur.java` |
-| Accès base (DAO) | `commun/dao/AdministrateurDao.java` |
-| Hachage / vérification | `commun/util/MotDePasse.java` |
-| Connexion / déconnexion | `commun/servlet/AdminLoginServlet.java`, `AdminLogoutServlet.java` |
-| Gestion des admins | `commun/servlet/AdminGestionServlet.java` |
-| Portier | `commun/filtre/AdminAuthFilter.java` |
-| Pages web | `webapp/admin/login.jsp`, `dashboard.jsp`, `admins.jsp` |
+| Modèles admin / campagne | `commun/modele/Administrateur.java`, `AnneeUniversitaire.java`, `EtudiantAutorise.java`, `EtudiantInscrit.java`, `EtudiantReinscription.java` |
+| DAO | `commun/dao/AdministrateurDao.java`, `ListeAdmisDao.java`, `EtudiantAdminDao.java`, `AnneeDao.java` |
+| Services | `commun/service/AdministrateurService.java`, `ListeAdmisService.java`, `EtudiantAdminService.java`, `CampagneService.java` |
+| Hachage / CSRF | `commun/util/MotDePasse.java`, `JetonCsrf.java`, `ConnexionBD.java` |
+| Servlets | `commun/servlet/AdminLoginServlet.java`, `AdminLogoutServlet.java`, `AdminGestionServlet.java`, `AdminListeAdmisServlet.java`, `AdminEtudiantsServlet.java`, `AdminParametresServlet.java` |
+| Filtres | `commun/filtre/AdminAuthFilter.java`, `AdminCsrfFilter.java` |
+| Pages | `webapp/admin/login.jsp`, `admins.jsp`, `liste-admis.jsp`, `etudiants.jsp`, `etudiant-detail.jsp`, `parametres.jsp`, `fragments/navigation.jsp` |
+| Styles | `webapp/css/admin.css` |
+| Contrôle deadline | `preinscription/servlet/FormulairePreinscriptionServlet.java` + `preinscription/FormulairePreinscription.jsp` |
 
-> ⚠️ **Fichiers partagés** : `commun/`, `sql/schema.sql`, `docs/CONTRAT.md`, `web.xml`, `pom.xml`. Toute modification passe par une **pull request dédiée**, relue par une personne de chaque phase (voir `CONTRIBUTING.md`).
+> **Fichiers partagés** : `commun/`, `sql/schema.sql`, `docs/CONTRAT.md`, `web.xml`, `pom.xml`. Toute modification passe par une pull request dédiée (voir `CONTRIBUTING.md`).
+
+---
+
+## 7. Non implémenté
+
+- Traitement des dossiers de préinscription (valider / conseiller / rejeter, liste des validés, notifications).
+- Vérification automatique des paiements par fichier de rapprochement bancaire.
+- Vérification des documents.
+- Changement de mot de passe par l'admin connecté.
+- Limitation des tentatives de connexion / journal d'audit.
+- Invalidation immédiate des sessions lors d'une désactivation ou réinitialisation de mot de passe.
 
 ---
 
 ## 8. Questions fréquentes
 
-- **J'ai oublié mon mot de passe.** Il n'y a pas de « mot de passe oublié » pour le moment : un autre admin le réinitialise depuis la page de gestion (nouveau mot de passe → nouvelle empreinte).
-- **Je me connecte mais je ne vois aucun dossier.** Normalement tu ne vois que ta mention ; vérifie que ton champ `mention` correspond bien aux dossiers.
-- **« Identifiant ou mot de passe incorrect ».** Vérifie la casse, et que ton compte n'est pas passé à `actif = false`.
-- **On m'a dit que le paiement était « vérifié ».** C'est le programme qui le fait tout seul auprès de la banque ; l'admin n'intervient pas.
-```
+- **J'ai oublié mon mot de passe.** Le super admin le réinitialise depuis `/admin/admins`.
+- **« Identifiant ou mot de passe incorrect ».** Vérifier la casse et que le compte n'est pas passé à `actif = false`.
+- **Je suis admin normal et je vois « Action réservée au super administrateur ».** Les paramètres, la gestion des comptes et l'onglet Réinscription des étudiants sont réservés au super admin.
+- **La préinscription affiche « La période de préinscription est clôturée ».** La date limite de l'année active est dépassée ; le super admin peut la modifier dans `/admin/parametres`.

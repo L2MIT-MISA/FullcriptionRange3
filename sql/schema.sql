@@ -1,7 +1,3 @@
-Schéma de la base scolarite (PostgreSQL)
-Les tables sont décrites dans docs/CONTRAT.md.
-
-
 -- ------------------------------------------------------------------
 -- Tables communes
 -- ------------------------------------------------------------------
@@ -12,6 +8,7 @@ CREATE TABLE administrateur (
     mot_de_passe_hash VARCHAR(255) NOT NULL,
     nom               VARCHAR(120) NOT NULL,
     mention           VARCHAR(120) NOT NULL,
+    super_admin       BOOLEAN      NOT NULL DEFAULT FALSE,   -- TRUE = gère les comptes admin
     actif             BOOLEAN      NOT NULL DEFAULT TRUE,
     date_creation     TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
@@ -22,6 +19,7 @@ CREATE TABLE annee_universitaire (
     date_ouverture DATE NOT NULL,
     date_fermeture DATE NOT NULL,
     active         BOOLEAN NOT NULL DEFAULT FALSE,
+    date_limite_preinscription TIMESTAMPTZ,        -- NULL = aucune limite
     CONSTRAINT ck_annee_dates CHECK (date_fermeture >= date_ouverture)
 );
 
@@ -112,6 +110,71 @@ CREATE TABLE document (
 );
 
 -- ------------------------------------------------------------------
+-- Tables réinscription
+-- ------------------------------------------------------------------
+
+CREATE TABLE etudiant (
+    id        BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    matricule VARCHAR(30)  NOT NULL UNIQUE,
+    nom       VARCHAR(100) NOT NULL,
+    prenom    VARCHAR(100) NOT NULL,
+    sexe      CHAR(1)      NOT NULL,
+    date_naissance DATE NOT NULL,
+    lieu_naissance VARCHAR(120),
+    cin       VARCHAR(20),
+    email     VARCHAR(150),
+    num_telephone VARCHAR(30),
+    adresse   TEXT,
+    annee     VARCHAR(20)  NOT NULL,
+    decision  VARCHAR(20)  NOT NULL,
+    niveau    VARCHAR(2)   NOT NULL DEFAULT 'L1',
+    CONSTRAINT ck_etudiant_niveau
+        CHECK (niveau IN ('L1', 'L2', 'L3', 'M1', 'M2')),
+    CONSTRAINT ck_etudiant_sexe
+        CHECK (sexe IN ('M', 'F')),
+    CONSTRAINT ck_etudiant_decision
+        CHECK (decision IN ('ADMIS', 'REDOUBLANT', 'EXCLU'))
+);
+
+CREATE TABLE resultat_annuel (
+    id                     BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    etudiant_id            BIGINT      NOT NULL REFERENCES etudiant(id),
+    annee_universitaire_id BIGINT      NOT NULL REFERENCES annee_universitaire(id),
+    decision               VARCHAR(20) NOT NULL,
+    CONSTRAINT ck_resultat_annuel_decision
+        CHECK (decision IN ('ADMIS', 'REDOUBLANT', 'EXCLU')),
+    CONSTRAINT uq_resultat_annuel UNIQUE (etudiant_id, annee_universitaire_id)
+);
+
+-- Numéro d'inscription généré à la réinscription (séquence). Format : UAO0001-2026L2.
+CREATE SEQUENCE seq_numero_reinscription;
+
+CREATE TABLE reinscription (
+    id                     BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    etudiant_id            BIGINT      NOT NULL REFERENCES etudiant(id),
+    annee_universitaire_id BIGINT      NOT NULL REFERENCES annee_universitaire(id),
+    niveau                 VARCHAR(2)  NOT NULL,
+    numero_inscription     VARCHAR(30) NOT NULL UNIQUE,
+    date_reinscription     TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT ck_reinscription_niveau
+        CHECK (niveau IN ('L1', 'L2', 'L3', 'M1', 'M2')),
+    CONSTRAINT uq_reinscription UNIQUE (etudiant_id, annee_universitaire_id)
+);
+
+-- table de reference bancaire pour reinscription
+CREATE TABLE reference_bancaire (
+    code        VARCHAR(8) PRIMARY KEY,
+    utilisee    BOOLEAN     NOT NULL DEFAULT FALSE,
+    etudiant_id INT      REFERENCES etudiant(id),
+
+    CONSTRAINT ck_reference_bancaire_code
+        CHECK (char_length(code) > 0 AND code = upper(code) AND code !~ '[[:space:]]'),
+
+    CONSTRAINT ck_reference_bancaire_coherence
+        CHECK (utilisee = (etudiant_id IS NOT NULL))
+);
+
+-- ------------------------------------------------------------------
 -- Index sur les clés étrangères et les filtres fréquents
 -- ------------------------------------------------------------------
 
@@ -122,15 +185,21 @@ CREATE INDEX idx_conseil_candidat   ON conseil_formation(candidat_id);
 CREATE INDEX idx_conseil_formation  ON conseil_formation(formation_id);
 CREATE INDEX idx_paiement_candidat  ON paiement(candidat_id);
 CREATE INDEX idx_document_candidat  ON document(candidat_id);
+CREATE INDEX idx_resultat_etudiant  ON resultat_annuel(etudiant_id);
+CREATE INDEX idx_reinscription_annee ON reinscription(annee_universitaire_id);
+CREATE INDEX idx_reference_bancaire_etudiant ON reference_bancaire(etudiant_id);
 
 -- ------------------------------------------------------------------
 -- Données de référence (seeds)
 -- ------------------------------------------------------------------
 
--- Le hash PBKDF2 doit être généré avant l'exécution.
+-- Le hash PBKDF2 doit être généré avant l'exécution (aucun compte connu
+-- n'est livré dans le dépôt).
 -- Format : pbkdf2$<iterations>$<saltBase64>$<hashBase64>
-INSERT INTO administrateur (identifiant, mot_de_passe_hash, nom, mention, actif)
-VALUES ('admin', 'pbkdf2$REMPLACER$REMPLACER$REMPLACER', 'Administrateur initial', 'Informatique', TRUE);
+-- Génération : java -cp <classpath> mg.scolarite.commun.util.MotDePasse <motdepasse>
+-- puis remplacez la valeur ci-dessous.
+INSERT INTO administrateur (identifiant, mot_de_passe_hash, nom, mention, super_admin, actif)
+VALUES ('admin', 'pbkdf2$REMPLACER$REMPLACER$REMPLACER', 'Administrateur initial', 'Informatique', TRUE, TRUE);
 
 INSERT INTO annee_universitaire (libelle, date_ouverture, date_fermeture, active)
 VALUES ('2025-2026', DATE '2025-09-01', DATE '2026-08-31', TRUE);

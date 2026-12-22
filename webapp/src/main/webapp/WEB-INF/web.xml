@@ -4,15 +4,73 @@
          xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
          version="6.0">
 
+    <request-character-encoding>UTF-8</request-character-encoding>
+    <response-character-encoding>UTF-8</response-character-encoding>
+
     <session-config>
         <session-timeout>30</session-timeout>
         <cookie-config>
             <http-only>true</http-only>
+            <!-- Ne pas forcer "secure" ici : cela casserait l'accès local en HTTP.
+                 Tomcat pose automatiquement Secure sur JSESSIONID en HTTPS.
+                 SameSite=Lax est posé par META-INF/context.xml. -->
         </cookie-config>
     </session-config>
+
+    <!-- Pages d'erreur : jamais de trace Java affichee a l'utilisateur -->
+    <error-page>
+        <error-code>403</error-code>
+        <location>/erreur.jsp</location>
+    </error-page>
+    <error-page>
+        <error-code>404</error-code>
+        <location>/erreur.jsp</location>
+    </error-page>
+    <error-page>
+        <error-code>500</error-code>
+        <location>/erreur.jsp</location>
+    </error-page>
+    <error-page>
+        <exception-type>java.lang.Throwable</exception-type>
+        <location>/erreur.jsp</location>
+    </error-page>
 
     <welcome-file-list>
         <welcome-file>Admission.jsp</welcome-file>
     </welcome-file-list>
+
+    <filter>
+        <filter-name>encodage</filter-name>
+        <filter-class>mg.scolarite.inscription.filtre.EncodageFiltre</filter-class>
+    </filter>
+    <filter>
+        <filter-name>auth</filter-name>
+        <filter-class>mg.scolarite.inscription.filtre.AuthFiltre</filter-class>
+    </filter>
+    <filter>
+        <filter-name>csrf</filter-name>
+        <filter-class>mg.scolarite.inscription.filtre.CsrfFiltre</filter-class>
+    </filter>
+    <filter>
+        <filter-name>entetes</filter-name>
+        <filter-class>mg.scolarite.inscription.filtre.EnTetesSecuriteFiltre</filter-class>
+    </filter>
+
+    <filter-mapping>
+        <filter-name>encodage</filter-name>
+        <url-pattern>/inscription/*</url-pattern>
+    </filter-mapping>
+    <filter-mapping>
+        <filter-name>auth</filter-name>
+        <url-pattern>/inscription/espace/*</url-pattern>
+    </filter-mapping>
+    <filter-mapping>
+        <filter-name>csrf</filter-name>
+        <url-pattern>/inscription/*</url-pattern>
+    </filter-mapping>
+    <filter-mapping>
+        <filter-name>entetes</filter-name>
+        <url-pattern>/inscription/*</url-pattern>
+    </filter-mapping>
 
 </web-app>

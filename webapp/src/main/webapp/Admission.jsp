@@ -15,7 +15,7 @@
     </header>
 
     <section class="choices" aria-label="Types d’admission">
-        <a class="choice" href="<%= request.getContextPath() %>/Admission.jsp?phase=preinscription">
+        <a class="choice" href="<%= request.getContextPath() %>/preinscription">
             <span class="number">1</span>
             <div>
                 <h2>Préinscription</h2>
@@ -24,7 +24,7 @@
             <span class="action">Commencer →</span>
         </a>
 
-        <a class="choice" href="<%= request.getContextPath() %>/Admission.jsp?phase=inscription">
+        <a class="choice" href="<%= request.getContextPath() %>/inscription/connexion">
             <span class="number">2</span>
             <div>
                 <h2>Inscription</h2>
@@ -33,7 +33,7 @@
             <span class="action">Continuer →</span>
         </a>
 
-        <a class="choice" href="<%= request.getContextPath() %>/Admission.jsp?phase=reinscription">
+        <a class="choice" href="<%= request.getContextPath() %>/reinscription">
             <span class="number">3</span>
             <div>
                 <h2>Réinscription</h2>
