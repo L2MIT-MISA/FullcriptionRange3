@@ -33,6 +33,8 @@ public class AdminInscriptionServlet extends HttpServlet
     private static final String VUE_LISTE = "/inscription/admin/inscrits.jsp";
     private static final String VUE_DETAIL = "/inscription/admin/detail.jsp";
     private static final String VUE_AJOUT = "/inscription/admin/ajouter.jsp";
+    private static final String VUE_MODIFIER = "/inscription/admin/modifier.jsp";
+    private static final String VUE_REINITIALISER = "/inscription/admin/reinitialiser.jsp";
     private static final Set<String> SEXES = Set.of("Masculin", "Feminin");
     private static final Set<String> STATUTS =
             Set.of("Inscrit", "En attente", "Annule", "Transfere");
@@ -65,6 +67,35 @@ public class AdminInscriptionServlet extends HttpServlet
                 requete.setAttribute("mentions", mentions(niveau));
                 requete.getRequestDispatcher(VUE_AJOUT).forward(requete, reponse);
                 return;
+            }
+
+            if ("reinitialiser".equals(action))
+            {
+                int l1 = serviceL1.compterDonneesFictives();
+                int m1 = serviceM1.compterDonneesFictives();
+                requete.setAttribute("fictivesL1", l1);
+                requete.setAttribute("fictivesM1", m1);
+                requete.setAttribute("totalFictives", l1 + m1);
+                requete.getRequestDispatcher(VUE_REINITIALISER).forward(requete, reponse);
+                return;
+            }
+
+            if ("modifier".equals(action))
+            {
+                Etudiant etudiant = service(niveau).getInscritById(
+                        identifier(requete.getParameter("id")));
+                if (etudiant == null)
+                {
+                    requete.setAttribute("flashErr", "Etudiant introuvable.");
+                }
+                else
+                {
+                    requete.setAttribute("etudiant", etudiant);
+                    requete.setAttribute("form", formulaire(etudiant));
+                    requete.setAttribute("mentions", mentions(niveau));
+                    requete.getRequestDispatcher(VUE_MODIFIER).forward(requete, reponse);
+                    return;
+                }
             }
 
             if ("detail".equals(action))
@@ -115,6 +146,24 @@ public class AdminInscriptionServlet extends HttpServlet
 
         try
         {
+            if ("charger_exemples".equals(action))
+            {
+                serviceL1.chargerDonneesExemple();
+                serviceM1.chargerDonneesExemple();
+                reponse.sendRedirect(requete.getContextPath()
+                        + "/admin/inscrits?niveau=" + niveau + "&flash=exemples_charges");
+                return;
+            }
+
+            if ("reinitialiser_confirmer".equals(action))
+            {
+                serviceL1.supprimerDonneesFictives();
+                serviceM1.supprimerDonneesFictives();
+                reponse.sendRedirect(requete.getContextPath()
+                        + "/admin/inscrits?niveau=" + niveau + "&flash=reinitialise");
+                return;
+            }
+
             if ("supprimer".equals(action))
             {
                 boolean supprime = service(niveau).supprimerInscrit(
@@ -144,20 +193,63 @@ public class AdminInscriptionServlet extends HttpServlet
                 return;
             }
 
+            if ("reinitialiser".equals(action))
+            {
+                int l1 = serviceL1.compterDonneesFictives();
+                int m1 = serviceM1.compterDonneesFictives();
+                requete.setAttribute("fictivesL1", l1);
+                requete.setAttribute("fictivesM1", m1);
+                requete.setAttribute("totalFictives", l1 + m1);
+                requete.getRequestDispatcher(VUE_REINITIALISER).forward(requete, reponse);
+                return;
+            }
+
+            if ("modifier".equals(action))
+            {
+                for (String champ : CHAMPS_FORMULAIRE)
+                {
+                    form.put(champ, texte(requete.getParameter(champ)));
+                }
+                String erreur = valider(form, niveau);
+                if (erreur != null)
+                {
+                    form.put("numeroInscription", texte(requete.getParameter("numeroInscription")));
+                    preparerFormulaire(requete, niveau, form, jetonAttendu, erreur);
+                    requete.getRequestDispatcher(VUE_MODIFIER).forward(requete, reponse);
+                    return;
+                }
+
+                Etudiant etudiant = construire(form, niveau);
+                etudiant.setNumeroInscription(texte(requete.getParameter("numeroInscription")));
+                service(niveau).modifierInscrit(etudiant);
+                reponse.sendRedirect(requete.getContextPath() + "/admin/inscrits?niveau=" + niveau
+                        + "&flash=modifie");
+                return;
+            }
+
             reponse.sendRedirect(requete.getContextPath() + "/admin/inscrits?niveau=" + niveau);
         }
         catch (InscritException e)
         {
             log("Echec de l'operation sur les inscrits", e);
-            if ("supprimer".equals(action))
+            if ("supprimer".equals(action) || "charger_exemples".equals(action)
+                    || "reinitialiser_confirmer".equals(action))
             {
                 reponse.sendRedirect(requete.getContextPath() + "/admin/inscrits?niveau=" + niveau
-                        + "&erreur=Suppression impossible");
+                        + "&erreur=Operation impossible");
                 return;
             }
+            boolean modification = "modifier".equals(action);
+            if (modification)
+            {
+                form.put("numeroInscription", texte(requete.getParameter("numeroInscription")));
+            }
             preparerFormulaire(requete, niveau, form, jetonAttendu,
-                    "L'ajout a echoue. Verifiez les informations saisies.");
-            requete.getRequestDispatcher(VUE_AJOUT).forward(requete, reponse);
+                    modification
+                            ? "La modification a echoue. Verifiez les informations saisies."
+                            : "L'ajout a echoue. Verifiez les informations saisies.");
+            requete.getRequestDispatcher(modification ? VUE_MODIFIER : VUE_AJOUT)
+                    .forward(requete, reponse);
         }
     }
 
@@ -169,6 +261,34 @@ public class AdminInscriptionServlet extends HttpServlet
         requete.setAttribute("csrf", csrf);
         requete.setAttribute("niveau", niveau);
         requete.setAttribute("mentions", Collections.emptyList());
+    }
+
+    private Map<String, String> formulaire(Etudiant etudiant)
+    {
+        Map<String, String> form = new HashMap<>();
+        form.put("numeroInscription", etudiant.getNumeroInscription());
+        form.put("nom", etudiant.getNom());
+        form.put("prenom", etudiant.getPrenom());
+        form.put("dateNaissance", etudiant.getDateNaissance() == null
+                ? null : etudiant.getDateNaissance().toString());
+        form.put("lieuNaissance", etudiant.getLieuNaissance());
+        form.put("nationalite", etudiant.getNationalite());
+        form.put("sexe", etudiant.getSexe());
+        form.put("mention", etudiant.getMention());
+        form.put("parcours", etudiant.getParcours());
+        form.put("anneeUniv", etudiant.getAnneeUniv());
+        form.put("adresse", etudiant.getAdresse());
+        form.put("cin", etudiant.getCin());
+        form.put("email", etudiant.getEmail());
+        form.put("telephone", etudiant.getTelephone());
+        form.put("numeroBacc", etudiant.getNumeroBacc());
+        form.put("anneeBacc", etudiant.getAnneeBacc() == null
+                ? null : etudiant.getAnneeBacc().toString());
+        form.put("statutInscription", etudiant.getStatutInscription());
+        form.put("licence", etudiant.getLicence());
+        form.put("anneeLicence", etudiant.getAnneeLicence() == null
+                ? null : etudiant.getAnneeLicence().toString());
+        return form;
     }
 
     private static final String[] CHAMPS_FORMULAIRE = {
@@ -358,6 +478,18 @@ public class AdminInscriptionServlet extends HttpServlet
         if ("supprime".equals(code))
         {
             return "L'etudiant a ete supprime.";
+        }
+        if ("modifie".equals(code))
+        {
+            return "L'etudiant a ete modifie.";
+        }
+        if ("exemples_charges".equals(code))
+        {
+            return "Les donnees d'exemple ont ete chargees.";
+        }
+        if ("reinitialise".equals(code))
+        {
+            return "Les donnees fictives ont ete supprimees.";
         }
         return null;
     }

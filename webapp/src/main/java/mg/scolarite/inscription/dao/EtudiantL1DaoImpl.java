@@ -70,6 +70,24 @@ public class EtudiantL1DaoImpl extends AbstractEtudiantDao implements EtudiantL1
     }
 
     @Override
+    public boolean modifierEtudiant(Etudiant etudiant) throws SQLException
+    {
+        return modifier(etudiant);
+    }
+
+    @Override
+    public int compterDonneesFictives() throws SQLException
+    {
+        return compterFictives();
+    }
+
+    @Override
+    public int supprimerDonneesFictives() throws SQLException
+    {
+        return supprimerFictives();
+    }
+
+    @Override
     public boolean supprimerEtudiant(int id) throws SQLException
     {
         return supprimer(id);

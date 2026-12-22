@@ -1,3 +1,4 @@
+- Charte graphique officielle : `Charte Graphique.pdf` (option « Encre & Safran », édition 2), déclinée dans `webapp/src/main/webapp/css/charte.css` et complétée par `css/admin-inscrits.css`.
 # Vues d'administration des inscrits — changements et dépendances
 
 ## Objectif
@@ -25,7 +26,7 @@ par des servlets Java 17 / Servlet 6.
 | `src/main/java/mg/scolarite/inscription/admin/servlet/AdminLogoutServlet.java` | Déconnexion. |
 | `src/main/java/mg/scolarite/inscription/admin/servlet/AdminInscriptionServlet.java` | Liste, filtres, détail, ajout, suppression. |
 | `src/main/webapp/admin/{inscrits,detail,ajouter,login}.jsp` | Vues JSTL, sans SQL ni règle métier. |
-| `src/main/webapp/css/admin-inscrits.css` | Styles des vues. |
+| `src/main/webapp/css/charte.css` et `src/main/webapp/css/admin-inscrits.css` | Styles des vues. |
 | `src/main/resources/config.properties.example` | Modèle de configuration (à copier vers `config.properties`). |
 | `src/test/java/mg/scolarite/inscription/admin/**` | Tests modèle, services (Mockito) et hachage. |
 
@@ -100,5 +101,22 @@ Pour tester dans le navigateur : créer la base avec `Liste-Officiel-Inscrits.sq
   module) et non les majuscules imposées par `docs/CONTRAT.md`.
 - `rechercheParNom` est câblé dans le DAO mais aucune vue ne l'expose encore.
 - Aucune pagination : toutes les lignes sont chargées et affichées.
+- La charte graphique est reprise de la branche `inscription` (`css/charte.css`) et complétée par `css/admin-inscrits.css`.
 - Le mot de passe administrateur est configuré dans `config.properties` et non dans une
   table `administrateur` : l'intégration avec le module admin de `develop` reste à faire.
+
+## Modification d’un inscrit
+
+Le service `modifierInscrit`, porté du module `admin-inscription`, met à jour un étudiant identifié par son `numero_inscription` via `EtudiantL1Dao.modifierEtudiant` / `EtudiantM1Dao.modifierEtudiant`. La vue `inscription/admin/modifier.jsp` préremplit tous les champs ; `AdminInscriptionServlet` gère `action=modifier` en GET (chargement) et POST (enregistrement), avec jeton CSRF et redirection `flash=modifie`.
+
+## Donnees de demonstration
+
+Le script `sql/donnees_fictives.sql` insere trois etudiants L1 et deux M1 dont le numero de baccalaureat commence par `FICTIF-`. Il est idempotent : il supprime d’abord les anciennes lignes fictives. Les memes exemples peuvent etre charges depuis la liste avec le bouton « Charger les exemples ».
+
+Le bouton « Reinitialiser les donnees fictives » ouvre une page de confirmation affichant le nombre de lignes concernees, puis supprime uniquement les lignes `FICTIF-` des deux niveaux. Les inscriptions reelles ne sont jamais touchees.
+
+Scenarios de test rapides :
+1. Charger les exemples, verifier 3 lignes L1 et 2 lignes M1.
+2. Filtrer par mention « Informatique » puis par parcours « Dev Web ».
+3. Modifier un etudiant fictif (le numero d’inscription reste fixe).
+4. Reinitialiser : la liste revient a zero, puis recharger les exemples.

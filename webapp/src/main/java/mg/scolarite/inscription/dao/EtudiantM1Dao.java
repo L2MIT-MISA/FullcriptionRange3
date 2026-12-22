@@ -24,4 +24,10 @@ public interface EtudiantM1Dao
     void ajouterEtudiant(Etudiant etudiant) throws SQLException;
 
     boolean supprimerEtudiant(int id) throws SQLException;
+
+    boolean modifierEtudiant(Etudiant etudiant) throws SQLException;
+
+    int compterDonneesFictives() throws SQLException;
+
+    int supprimerDonneesFictives() throws SQLException;
 }

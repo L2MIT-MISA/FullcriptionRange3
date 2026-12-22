@@ -56,6 +56,7 @@
           <dt>Téléphone</dt><dd><c:out value="${etudiant.telephone}"/></dd>
         </dl>
         <div class="actions-row">
+          <a class="btn primary" href="${pageContext.request.contextPath}/admin/inscrits?action=modifier&amp;niveau=${niveau}&amp;id=${etudiant.id}">Modifier</a>
           <a class="btn secondary" href="${pageContext.request.contextPath}/admin/inscrits?niveau=${niveau}">Retour à la liste</a>
         </div>
       </c:if>

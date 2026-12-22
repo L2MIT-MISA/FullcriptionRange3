@@ -71,6 +71,74 @@ public abstract class AbstractEtudiantDao
         return mentions;
     }
 
+    protected int compterFictives() throws SQLException
+    {
+        String sql = "SELECT COUNT(*) FROM " + table() + " WHERE numero_bacc LIKE 'FICTIF-%'";
+        try (Connection connexion = ConnexionBD.getConnexion();
+             PreparedStatement requete = connexion.prepareStatement(sql);
+             ResultSet resultat = requete.executeQuery())
+        {
+            resultat.next();
+            return resultat.getInt(1);
+        }
+    }
+
+    protected int supprimerFictives() throws SQLException
+    {
+        String sql = "DELETE FROM " + table() + " WHERE numero_bacc LIKE 'FICTIF-%'";
+        try (Connection connexion = ConnexionBD.getConnexion();
+             PreparedStatement requete = connexion.prepareStatement(sql))
+        {
+            return requete.executeUpdate();
+        }
+    }
+
+    protected boolean modifier(Etudiant etudiant) throws SQLException
+    {
+        StringBuilder affectations = new StringBuilder(
+                "nom = ?, prenom = ?, date_naissance = ?, lieu_naissance = ?, "
+                + "nationalite = ?, sexe = ?, mention = ?, parcours = ?, annee_univ = ?, "
+                + "adresse = ?, cin = ?, email = ?, telephone = ?, numero_bacc = ?, "
+                + "annee_bacc = ?, statut_inscription = ?");
+        if (master())
+        {
+            affectations.append(", licence = ?, annee_licence = ?");
+        }
+        String sql = "UPDATE " + table() + " SET " + affectations
+                + " WHERE numero_inscription = ?";
+        try (Connection connexion = ConnexionBD.getConnexion();
+             PreparedStatement requete = connexion.prepareStatement(sql))
+        {
+            int i = 1;
+            chaine(requete, i++, etudiant.getNom());
+            chaine(requete, i++, etudiant.getPrenom());
+            requete.setObject(i++, etudiant.getDateNaissance());
+            chaine(requete, i++, etudiant.getLieuNaissance());
+            chaine(requete, i++, etudiant.getNationalite());
+            chaine(requete, i++, etudiant.getSexe());
+            chaine(requete, i++, etudiant.getMention());
+            chaine(requete, i++, etudiant.getParcours());
+            chaine(requete, i++, etudiant.getAnneeUniv());
+            chaine(requete, i++, etudiant.getAdresse());
+            chaine(requete, i++, etudiant.getCin());
+            chaine(requete, i++, etudiant.getEmail());
+            chaine(requete, i++, etudiant.getTelephone());
+            chaine(requete, i++, etudiant.getNumeroBacc());
+            petit(requete, i++, etudiant.getAnneeBacc());
+            String statut = etudiant.getStatutInscription() == null
+                    || etudiant.getStatutInscription().isBlank()
+                            ? "Inscrit" : etudiant.getStatutInscription();
+            chaine(requete, i++, statut);
+            if (master())
+            {
+                chaine(requete, i++, etudiant.getLicence());
+                petit(requete, i++, etudiant.getAnneeLicence());
+            }
+            chaine(requete, i, etudiant.getNumeroInscription());
+            return requete.executeUpdate() > 0;
+        }
+    }
+
     protected boolean supprimer(int id) throws SQLException
     {
         String sql = "DELETE FROM " + table() + " WHERE id = ?";

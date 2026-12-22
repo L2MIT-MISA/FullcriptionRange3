@@ -39,6 +39,13 @@
 
       <div class="actions-row">
         <a class="btn primary" href="${pageContext.request.contextPath}/admin/inscrits?action=ajouter&amp;niveau=${niveau}">+ Ajouter un inscrit</a>
+        <form method="post" action="${pageContext.request.contextPath}/admin/inscrits">
+          <input type="hidden" name="csrf" value="<c:out value='${csrf}'/>">
+          <input type="hidden" name="niveau" value="${niveau}">
+          <input type="hidden" name="action" value="charger_exemples">
+          <button class="btn secondary small" type="submit">Charger les exemples</button>
+        </form>
+        <a class="btn danger small" href="${pageContext.request.contextPath}/admin/inscrits?action=reinitialiser&amp;niveau=${niveau}">Réinitialiser les données fictives</a>
         <form method="post" action="${pageContext.request.contextPath}/admin/logout">
           <input type="hidden" name="csrf" value="<c:out value='${csrf}'/>">
           <button class="btn tertiary small" type="submit">Déconnexion</button>
@@ -82,6 +89,7 @@
               <td>
                 <div class="nav-actions">
                   <a class="btn secondary small" href="${pageContext.request.contextPath}/admin/inscrits?action=detail&amp;niveau=${niveau}&amp;id=${e.id}">Voir</a>
+                  <a class="btn secondary small" href="${pageContext.request.contextPath}/admin/inscrits?action=modifier&amp;niveau=${niveau}&amp;id=${e.id}">Modifier</a>
                   <form method="post" action="${pageContext.request.contextPath}/admin/inscrits">
                     <input type="hidden" name="csrf" value="<c:out value='${csrf}'/>">
                     <input type="hidden" name="niveau" value="${niveau}">

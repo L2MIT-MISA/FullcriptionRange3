@@ -6,6 +6,8 @@ Application web de **préinscription**, **inscription** et **réinscription** un
 - Règles partagées entre les équipes (tables, URLs, session) : [docs/CONTRAT.md](docs/CONTRAT.md)
 - Fonctionnement de l'administration (comptes, connexion) : [docs/administration.md](docs/administration.md)
 - Règles de travail Git : [CONTRIBUTING.md](CONTRIBUTING.md)
+- Vues d’administration des inscrits : [docs/vues-admin-inscription.md](docs/vues-admin-inscription.md)
+- Charte graphique officielle : [Charte Graphique.pdf](Charte%20Graphique.pdf)
 
 ## Technologies
 

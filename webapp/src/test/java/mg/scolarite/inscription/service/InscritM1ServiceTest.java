@@ -2,7 +2,9 @@ package mg.scolarite.inscription.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -69,5 +71,50 @@ class InscritM1ServiceTest
         when(dao.getEtudiantById(9)).thenReturn(etudiant);
 
         assertTrue(etudiant == service.getInscritById(9));
+    }
+
+    @Test
+    void modifierInscritDelegueAuDao() throws Exception
+    {
+        Etudiant etudiant = new Etudiant();
+        etudiant.setNumeroInscription("UAO0001-2027M1");
+        when(dao.modifierEtudiant(etudiant)).thenReturn(true);
+
+        assertTrue(service.modifierInscrit(etudiant));
+        verify(dao).modifierEtudiant(etudiant);
+    }
+
+    @Test
+    void modifierInscritSansNumeroEstRefuse()
+    {
+        assertThrows(IllegalArgumentException.class, () -> service.modifierInscrit(new Etudiant()));
+    }
+
+    @Test
+    void compterDonneesFictivesDelegueAuDao() throws Exception
+    {
+        when(dao.compterDonneesFictives()).thenReturn(2);
+
+        assertEquals(2, service.compterDonneesFictives());
+        verify(dao).compterDonneesFictives();
+    }
+
+    @Test
+    void supprimerDonneesFictivesDelegueAuDao() throws Exception
+    {
+        when(dao.supprimerDonneesFictives()).thenReturn(2);
+
+        assertEquals(2, service.supprimerDonneesFictives());
+        verify(dao).supprimerDonneesFictives();
+    }
+
+    @Test
+    void chargerDonneesExempleRemplaceLesFictives() throws Exception
+    {
+        when(dao.supprimerDonneesFictives()).thenReturn(0);
+
+        assertEquals(2, service.chargerDonneesExemple());
+        verify(dao).supprimerDonneesFictives();
+        verify(dao, times(2)).ajouterEtudiant(any(Etudiant.class));
     }
 }

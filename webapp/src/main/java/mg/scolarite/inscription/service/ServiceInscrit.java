@@ -21,4 +21,12 @@ public interface ServiceInscrit
     void ajouterInscrit(Etudiant etudiant) throws InscritException;
 
     boolean supprimerInscrit(int id) throws InscritException;
+
+    boolean modifierInscrit(Etudiant etudiant) throws InscritException;
+
+    int compterDonneesFictives() throws InscritException;
+
+    int supprimerDonneesFictives() throws InscritException;
+
+    int chargerDonneesExemple() throws InscritException;
 }
