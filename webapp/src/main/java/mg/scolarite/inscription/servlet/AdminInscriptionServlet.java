@@ -5,7 +5,10 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +38,8 @@ public class AdminInscriptionServlet extends HttpServlet
     private static final String VUE_AJOUT = "/inscription/admin/ajouter.jsp";
     private static final String VUE_MODIFIER = "/inscription/admin/modifier.jsp";
     private static final String VUE_REINITIALISER = "/inscription/admin/reinitialiser.jsp";
+    private static final String VUE_CONFIRMER_SUPPRESSION =
+            "/inscription/admin/confirmer-suppression.jsp";
     private static final Set<String> SEXES = Set.of("Masculin", "Feminin");
     private static final Set<String> STATUTS =
             Set.of("Inscrit", "En attente", "Annule", "Transfere");
@@ -51,12 +56,16 @@ public class AdminInscriptionServlet extends HttpServlet
         String niveau = niveau(requete.getParameter("niveau"));
         String mention = texte(requete.getParameter("mention"));
         String parcours = texte(requete.getParameter("parcours"));
+        String recherche = texte(requete.getParameter("recherche"));
+        String tri = requete.getParameter("tri") == null ? "" : requete.getParameter("tri");
         String action = requete.getParameter("action");
 
         requete.setAttribute("csrf", jeton(session));
         requete.setAttribute("niveau", niveau);
         requete.setAttribute("mentionChoisie", mention);
         requete.setAttribute("parcoursChoisi", parcours);
+        requete.setAttribute("recherche", recherche);
+        requete.setAttribute("tri", tri);
         requete.setAttribute("flashOk", messageFlash(requete.getParameter("flash")));
         requete.setAttribute("flashErr", decode(requete.getParameter("erreur")));
 
@@ -80,6 +89,23 @@ public class AdminInscriptionServlet extends HttpServlet
                 return;
             }
 
+            if ("confirmer_suppression".equals(action))
+            {
+                Etudiant cible = service(niveau).getInscritById(
+                        identifier(requete.getParameter("id")));
+                if (cible == null)
+                {
+                    requete.setAttribute("flashErr", "Etudiant introuvable.");
+                }
+                else
+                {
+                    requete.setAttribute("etudiant", cible);
+                    requete.getRequestDispatcher(VUE_CONFIRMER_SUPPRESSION)
+                            .forward(requete, reponse);
+                    return;
+                }
+            }
+
             if ("modifier".equals(action))
             {
                 Etudiant etudiant = service(niveau).getInscritById(
@@ -100,7 +126,8 @@ public class AdminInscriptionServlet extends HttpServlet
 
             if ("detail".equals(action))
             {
-                Etudiant etudiant = service(niveau).getInscritById(identifier(requete.getParameter("id")));
+                Etudiant etudiant = service(niveau).getInscritById(
+                        identifier(requete.getParameter("id")));
                 if (etudiant == null)
                 {
                     requete.setAttribute("flashErr", "Etudiant introuvable.");
@@ -113,8 +140,18 @@ public class AdminInscriptionServlet extends HttpServlet
                 }
             }
 
-            requete.setAttribute("etudiants", etudiants(niveau, mention, parcours));
+            List<Etudiant> liste = trier(etudiants(niveau, mention, parcours, recherche), tri);
+            if ("exporter".equals(action))
+            {
+                exporterCsv(reponse, niveau, liste);
+                return;
+            }
+
+            requete.setAttribute("etudiants", liste);
             requete.setAttribute("mentions", mentions(niveau));
+            requete.setAttribute("totalL1", serviceL1.getAllInscrits().size());
+            requete.setAttribute("totalM1", serviceM1.getAllInscrits().size());
+            requete.setAttribute("parMention", compterParMention(liste));
             requete.getRequestDispatcher(VUE_LISTE).forward(requete, reponse);
         }
         catch (InscritException e)
@@ -297,22 +334,109 @@ public class AdminInscriptionServlet extends HttpServlet
         "numeroBacc", "anneeBacc", "licence", "anneeLicence", "statutInscription"
     };
 
-    private List<Etudiant> etudiants(String niveau, String mention, String parcours)
-            throws InscritException
+    private List<Etudiant> etudiants(String niveau, String mention, String parcours,
+            String recherche) throws InscritException
     {
-        if (mention != null && parcours != null)
+        List<Etudiant> liste;
+        if (recherche != null)
         {
-            return service(niveau).getInscritByParcours(mention, parcours);
+            liste = service(niveau).getInscritByRecherche(recherche);
+            if (mention != null)
+            {
+                liste.removeIf(e -> !mention.equals(e.getMention()));
+            }
+            if (parcours != null)
+            {
+                liste.removeIf(e -> !parcours.equals(e.getParcours()));
+            }
         }
-        if (mention != null)
+        else if (mention != null && parcours != null)
         {
-            return service(niveau).getInscritByMention(mention);
+            liste = service(niveau).getInscritByParcours(mention, parcours);
         }
-        if (parcours != null)
+        else if (mention != null)
         {
-            return service(niveau).getInscritByParcours(parcours);
+            liste = service(niveau).getInscritByMention(mention);
         }
-        return service(niveau).getAllInscrits();
+        else if (parcours != null)
+        {
+            liste = service(niveau).getInscritByParcours(parcours);
+        }
+        else
+        {
+            liste = service(niveau).getAllInscrits();
+        }
+        return liste;
+    }
+
+    private static List<Etudiant> trier(List<Etudiant> liste, String tri)
+    {
+        List<Etudiant> copie = new ArrayList<>(liste);
+        Comparator<Etudiant> comparateur = null;
+        if ("nom".equals(tri))
+        {
+            comparateur = Comparator.comparing(e -> nvl(e.getNom()) + " " + nvl(e.getPrenom()),
+                    String.CASE_INSENSITIVE_ORDER);
+        }
+        else if ("numero".equals(tri))
+        {
+            comparateur = Comparator.comparing(e -> nvl(e.getNumeroInscription()),
+                    String.CASE_INSENSITIVE_ORDER);
+        }
+        else if ("annee".equals(tri))
+        {
+            comparateur = Comparator.comparing(e -> nvl(e.getAnneeUniv()),
+                    String.CASE_INSENSITIVE_ORDER);
+        }
+        if (comparateur != null)
+        {
+            copie.sort(comparateur);
+        }
+        return copie;
+    }
+
+    private static String nvl(String valeur)
+    {
+        return valeur == null ? "" : valeur;
+    }
+
+    private static Map<String, Integer> compterParMention(List<Etudiant> liste)
+    {
+        Map<String, Integer> compte = new LinkedHashMap<>();
+        for (Etudiant etudiant : liste)
+        {
+            String mention = etudiant.getMention() == null ? "Non renseignée" : etudiant.getMention();
+            compte.merge(mention, 1, Integer::sum);
+        }
+        return compte;
+    }
+
+    private void exporterCsv(HttpServletResponse reponse, String niveau, List<Etudiant> liste)
+            throws IOException
+    {
+        reponse.setContentType("text/csv; charset=UTF-8");
+        reponse.setHeader("Content-Disposition",
+                "attachment; filename=\"inscrits_" + niveau + ".csv\"");
+        StringBuilder csv = new StringBuilder();
+        csv.append("numero_inscription;nom;prenom;mention;parcours;annee_univ;statut_inscription;numero_bacc\n");
+        for (Etudiant e : liste)
+        {
+            csv.append(eclat(e.getNumeroInscription())).append(';')
+               .append(eclat(e.getNom())).append(';')
+               .append(eclat(e.getPrenom())).append(';')
+               .append(eclat(e.getMention())).append(';')
+               .append(eclat(e.getParcours())).append(';')
+               .append(eclat(e.getAnneeUniv())).append(';')
+               .append(eclat(e.getStatutInscription())).append(';')
+               .append(eclat(e.getNumeroBacc())).append('\n');
+        }
+        reponse.getWriter().write(csv.toString());
+    }
+
+    private static String eclat(String valeur)
+    {
+        String v = nvl(valeur);
+        return "\"" + v.replace("\"", "\"\"") + "\"";
     }
 
     private List<String> mentions(String niveau) throws InscritException

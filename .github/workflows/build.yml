@@ -1,8 +1,7 @@
 name: build
 
-# Verifie, a chaque pull request, que le reacteur Maven (les 5 modules)
-# compile toujours ensemble. Ca attrape tot un module qui casse la
-# compilation d'un autre, avant la fusion dans develop.
+# Compile et teste le module Maven unique webapp/ a chaque PR et push
+# sur develop et main, avant toute fusion.
 
 on:
   pull_request:

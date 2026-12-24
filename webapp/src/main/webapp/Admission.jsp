@@ -43,7 +43,7 @@
         </a>
     </section>
 
-    <p><a href="<%= request.getContextPath() %>/admin/inscrits">Administration — liste officielle des inscrits</a></p>
+    <p><a href="<%= request.getContextPath() %>/admin/login">Espace administration →</a></p>
 </main>
 </body>
 </html>

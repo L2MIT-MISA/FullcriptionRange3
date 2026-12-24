@@ -117,4 +117,13 @@ class InscritM1ServiceTest
         verify(dao).supprimerDonneesFictives();
         verify(dao, times(2)).ajouterEtudiant(any(Etudiant.class));
     }
+
+    @Test
+    void rechercheDelegueAuDao() throws Exception
+    {
+        when(dao.getAllEtudiantByRecherche("RAKOTO")).thenReturn(List.of(new Etudiant()));
+
+        assertEquals(1, service.getInscritByRecherche("RAKOTO").size());
+        verify(dao).getAllEtudiantByRecherche("RAKOTO");
+    }
 }

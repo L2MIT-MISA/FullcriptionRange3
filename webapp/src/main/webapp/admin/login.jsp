@@ -3,70 +3,37 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Connexion administration — Scolarité</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/admission.css">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/admin.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connexion — Administration</title>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/admin-inscrits.css">
 </head>
 <body>
+  <header class="topbar">
+    <div class="container">
+      <a class="brand" href="${pageContext.request.contextPath}/Admission.jsp"><span class="blason">F</span><span>Scolarité<small>Administration</small></span></a>
+    </div>
+  </header>
 <main class="container">
-    <header>
-        <h1>Administration</h1>
-        <p>Connectez-vous avec votre compte administrateur.</p>
-    </header>
-
-    <section class="carte">
-        <p class="erreur" id="erreur-connexion" role="alert"><c:out value="${erreur}"/></p>
-
-        <form method="post" action="${pageContext.request.contextPath}/admin/login">
-            <input type="hidden" name="csrf" value="${csrf}">
-
-            <div class="champ">
-                <label for="identifiant">Identifiant</label>
-                <input type="text" id="identifiant" name="identifiant"
-                       value="<c:out value='${param.identifiant}'/>"
-                       autocomplete="username" autocapitalize="off" spellcheck="false"
-                       aria-invalid="${not empty erreur}"
-                       aria-describedby="erreur-connexion" required autofocus>
-            </div>
-
-            <div class="champ champ-mdp">
-                <label for="motDePasse">Mot de passe</label>
-                <input type="password" id="motDePasse" name="motDePasse"
-                       autocomplete="current-password"
-                       aria-invalid="${not empty erreur}"
-                       aria-describedby="erreur-connexion" required>
-                <button type="button" class="reveler" id="revelerMotDePasse"
-                        aria-controls="motDePasse" aria-pressed="false"
-                        aria-label="Afficher le mot de passe">Afficher</button>
-            </div>
-
-            <button type="submit" class="bouton">Se connecter</button>
-        </form>
-
-        <p class="lien">
-            <a href="${pageContext.request.contextPath}/Admission.jsp">Retour à l’accueil</a>
-        </p>
-    </section>
+  <div class="auth-wrap">
+    <div class="page-head"><div><h1>Connexion</h1><p>Accédez à l'espace administrateur.</p></div></div>
+    <div class="panel">
+      <c:if test="${not empty erreur}"><p class="notice err" role="alert"><c:out value="${erreur}"/></p></c:if>
+      <form method="post" action="${pageContext.request.contextPath}/admin/login">
+        <input type="hidden" name="csrf" value="<c:out value='${csrf}'/>">
+        <div class="field" style="margin-bottom:14px;">
+          <label for="identifiant">Identifiant</label>
+          <input type="text" id="identifiant" name="identifiant" value="<c:out value='${param.identifiant}'/>" autocomplete="username" required autofocus>
+        </div>
+        <div class="field">
+          <label for="motDePasse">Mot de passe</label>
+          <input type="password" id="motDePasse" name="motDePasse" autocomplete="current-password" required>
+        </div>
+        <div class="actions"><button class="btn primary" type="submit">Se connecter</button>
+          <a class="btn link" href="${pageContext.request.contextPath}/Admission.jsp">Retour à l'accueil</a></div>
+      </form>
+    </div>
+  </div>
 </main>
-<script>
-    (function () {
-        var bouton = document.getElementById('revelerMotDePasse');
-        var champ = document.getElementById('motDePasse');
-        if (!bouton || !champ) {
-            return;
-        }
-        bouton.addEventListener('click', function () {
-            var visible = champ.type === 'text';
-            champ.type = visible ? 'password' : 'text';
-            bouton.textContent = visible ? 'Afficher' : 'Masquer';
-            bouton.setAttribute('aria-pressed', String(!visible));
-            bouton.setAttribute('aria-label',
-                    visible ? 'Afficher le mot de passe' : 'Masquer le mot de passe');
-            champ.focus();
-        });
-    }());
-</script>
 </body>
 </html>

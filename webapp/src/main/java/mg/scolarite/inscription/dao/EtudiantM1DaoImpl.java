@@ -46,6 +46,14 @@ public class EtudiantM1DaoImpl extends AbstractEtudiantDao implements EtudiantM1
     }
 
     @Override
+    public List<Etudiant> getAllEtudiantByRecherche(String texte) throws SQLException
+    {
+        String motif = "%" + texte + "%";
+        return lister("(nom ILIKE ? OR prenom ILIKE ? OR numero_inscription ILIKE ? OR numero_bacc ILIKE ?)",
+                motif, motif, motif, motif);
+    }
+
+    @Override
     public Etudiant getEtudiantById(int id) throws SQLException
     {
         return lireUn("id = ?", id);

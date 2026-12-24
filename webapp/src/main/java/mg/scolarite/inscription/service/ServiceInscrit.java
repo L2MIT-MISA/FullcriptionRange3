@@ -14,6 +14,8 @@ public interface ServiceInscrit
 
     List<Etudiant> getInscritByParcours(String parcours) throws InscritException;
 
+    List<Etudiant> getInscritByRecherche(String texte) throws InscritException;
+
     Etudiant getInscritById(int id) throws InscritException;
 
     List<String> getMentions() throws InscritException;

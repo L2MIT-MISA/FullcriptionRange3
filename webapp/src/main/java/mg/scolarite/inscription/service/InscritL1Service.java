@@ -68,6 +68,19 @@ public class InscritL1Service implements ServiceInscrit
     }
 
     @Override
+    public List<Etudiant> getInscritByRecherche(String texte) throws InscritException
+    {
+        try
+        {
+            return dao.getAllEtudiantByRecherche(texte);
+        }
+        catch (SQLException e)
+        {
+            throw new InscritException("Erreur lors de la recherche.", e);
+        }
+    }
+
+    @Override
     public Etudiant getInscritById(int id) throws InscritException
     {
         try

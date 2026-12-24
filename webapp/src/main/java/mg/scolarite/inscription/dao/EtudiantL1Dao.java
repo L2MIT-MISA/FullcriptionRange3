@@ -15,6 +15,8 @@ public interface EtudiantL1Dao
 
     List<Etudiant> getAllEtudiantByParcours(String parcours) throws SQLException;
 
+    List<Etudiant> getAllEtudiantByRecherche(String texte) throws SQLException;
+
     Etudiant getEtudiantById(int id) throws SQLException;
 
     Etudiant rechercheParNom(String nom) throws SQLException;
