@@ -1,0 +1,68 @@
+/* Page d'accueil des admissions (complète charte.css) */
+.intro { margin-bottom: var(--space-4); text-align: center; }
+.intro h1 { margin-bottom: var(--space-1); }
+
+.parcours-grille {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-3);
+}
+
+.parcours-carte {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-height: 44px;
+    padding: var(--space-3);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-top: 3px solid var(--parcours-accent);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    color: inherit;
+    text-decoration: none;
+    transition: transform .15s ease, border-color .15s ease;
+}
+
+.parcours-carte:hover,
+.parcours-carte:focus-visible {
+    transform: translateY(-2px);
+    border-color: var(--parcours-border);
+    border-top-color: var(--parcours-accent);
+}
+
+.parcours-carte:focus-visible {
+    outline: 3px solid var(--color-accent-ring);
+    outline-offset: 2px;
+}
+
+.parcours-carte .badge-parcours { align-self: flex-start; }
+
+.parcours-carte h2 {
+    margin: var(--space-1) 0 0;
+    font: 700 20px/1.3 var(--font-heading);
+    color: var(--color-primary);
+}
+
+.parcours-carte p {
+    margin: 0;
+    flex: 1;
+    font-size: 14.5px;
+    color: var(--text-secondary);
+}
+
+.parcours-action {
+    margin-top: var(--space-1);
+    font: 600 14.5px var(--font-heading);
+    color: var(--parcours-accent);
+}
+
+@media (max-width: 860px) {
+    .parcours-grille { grid-template-columns: 1fr; }
+    .intro { text-align: left; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .parcours-carte { transition: none; }
+    .parcours-carte:hover, .parcours-carte:focus-visible { transform: none; }
+}

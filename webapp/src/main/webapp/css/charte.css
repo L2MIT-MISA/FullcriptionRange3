@@ -66,6 +66,11 @@ body {
   background: linear-gradient(90deg, var(--color-primary), var(--parcours-accent));
 }
 
+/* Signatures chromatiques par parcours (charte « Encre & Safran ») ------- */
+[data-parcours="preinscription"] { --parcours-accent: #9D174D; --parcours-bg: #FDF2F8; --parcours-border: #FBCFE8; }
+[data-parcours="inscription"]    { --parcours-accent: #B45309; --parcours-bg: #FFFBEB; --parcours-border: #FDE68A; }
+[data-parcours="reinscription"]  { --parcours-accent: #44403C; --parcours-bg: #F5F5F4; --parcours-border: #D6D3D1; }
+
 /* 3. Barre de navigation ------------------------------------------------ */
 .navbar {
   position: sticky; top: 0; z-index: 100;

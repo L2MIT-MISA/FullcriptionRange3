@@ -16,15 +16,18 @@ public final class Services {
     private static PieceService pieces;
     private static CompletudeService completude;
     private static SoumissionService soumission;
+    
+    private static VersementService versements;
 
     public static void initialiser(EspaceDao espace, FiliereService filieres, DossierService dossiers,
-                                   PieceService pieces, CompletudeService completude, SoumissionService soumission) {
+                                   PieceService pieces, CompletudeService completude, SoumissionService soumission, VersementService versements) {
         Services.espace = espace;
         Services.filieres = filieres;
         Services.dossiers = dossiers;
         Services.pieces = pieces;
         Services.completude = completude;
         Services.soumission = soumission;
+        Services.versements = versements;
     }
 
     public static EspaceDao espace() { return espace; }
@@ -33,4 +36,5 @@ public final class Services {
     public static PieceService pieces() { return pieces; }
     public static CompletudeService completude() { return completude; }
     public static SoumissionService soumission() { return soumission; }
+    public static VersementService versements() { return versements; }
 }

@@ -1,5 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+
 <c:url var="uInfos" value="/inscription/espace"><c:param name="filiere" value="${cle}"/><c:param name="section" value="informations"/></c:url>
 <c:url var="uPieces" value="/inscription/espace"><c:param name="filiere" value="${cle}"/><c:param name="section" value="pieces"/></c:url>
 <c:url var="uPaiement" value="/inscription/espace"><c:param name="filiere" value="${cle}"/><c:param name="section" value="paiement"/></c:url>
@@ -7,39 +8,34 @@
 <c:forEach var="piece" items="${pieces}">
   <c:if test="${piece.code == 'QUITTANCE' and piece.depose}"><c:set var="quittanceDeposee" value="true"/></c:if>
 </c:forEach>
+
 <h2>Suivi de mon dossier</h2>
+
 <p class="m">Filière : <c:out value="${dossier.mention}"/> · <c:out value="${dossier.parcours}"/></p>
 <c:if test="${dossier.soumis}">
   <div class="note" role="status">Votre dossier a été envoyé à la scolarité. Numéro d’inscription : <b><c:out value="${dossier.numeroInscription}"/></b>. Il reste à être examiné.</div>
 </c:if>
-<div class="cartes">
-  <div class="carte">
+
+<div class="carte">
     <div class="carte-h">
-      <div class="carte-t">Informations personnelles</div>
+      <div class="carte-t">Paiement des droits</div>
       <c:choose>
-        <c:when test="${not etat.infosCompletes}"><span class="bd warn">À renseigner</span></c:when>
-        <c:when test="${not etat.infosConfirmees}"><span class="bd neu">À valider</span></c:when>
-        <c:otherwise><span class="bd ok">Validées</span></c:otherwise>
+        <c:when test="${dossier.soumis}"><span class="bd info">Transmise</span></c:when>
+        <c:when test="${paiementTermine}"><span class="bd ok">Terminé</span></c:when>
+        <c:when test="${quittanceDeposee}"><span class="bd info">Quittance reçue</span></c:when>
+        <c:otherwise><span class="bd warn">En cours</span></c:otherwise>
       </c:choose>
     </div>
     <p class="det">
       <c:choose>
-        <c:when test="${not empty etat.champsManquants}">Il manque :
-          <c:forEach var="m" items="${etat.champsManquants}" varStatus="st"><c:out value="${m}"/><c:if test="${not st.last}">, </c:if></c:forEach></c:when>
-        <c:when test="${not etat.infosConfirmees}">Tout est renseigné. Reste à valider l’ensemble.</c:when>
-        <c:otherwise>Renseignées et validées.</c:otherwise>
+        <c:when test="${dossier.soumis}">La scolarité vérifiera votre paiement avec le reste du dossier.</c:when>
+        <c:when test="${paiementTermine}">Total versé : <c:out value="${totalVerse}"/> Ar. Les droits d’inscription sont complets.</c:when>
+        <c:otherwise>Total versé : <c:out value="${totalVerse}"/> Ar sur <c:out value="${montantDroits}"/> Ar. Reste : <c:out value="${reste}"/> Ar.</c:otherwise>
       </c:choose>
     </p>
-    <c:if test="${not dossier.soumis}"><a class="btn s carte-a" href="${uInfos}">Ouvrir</a></c:if>
-  </div>
-  <div class="carte">
-    <div class="carte-h">
-      <div class="carte-t">Paiement des droits</div>
-      <c:choose><c:when test="${dossier.soumis}"><span class="bd info">Transmise</span></c:when><c:when test="${quittanceDeposee}"><span class="bd info">Quittance reçue</span></c:when><c:otherwise><span class="bd warn">Quittance à fournir</span></c:otherwise></c:choose>
-    </div>
-    <p class="det"><c:choose><c:when test="${dossier.soumis}">La scolarité vérifiera la quittance avec le reste du dossier.</c:when><c:when test="${quittanceDeposee}">La scolarité vérifiera la quittance déposée.</c:when><c:otherwise>Consultez la Faculté pour connaître le montant et les modalités de paiement.</c:otherwise></c:choose></p>
     <a class="btn s carte-a" href="${uPaiement}">Voir</a>
   </div>
+
   <div class="carte">
     <div class="carte-h">
       <div class="carte-t">Pièces justificatives</div>

@@ -31,7 +31,7 @@
 </div>
 <ol class="etapes" aria-label="Étapes de l’inscription">
   <li class="${etat.infosCompletes and etat.infosConfirmees ? 'terminee' : 'active'}"><span class="etape-num">01</span><span><b>Vos informations</b><small>${etat.infosCompletes ? (etat.infosConfirmees ? 'Validées' : 'À valider') : 'À renseigner'}</small></span></li>
-  <li class="${quittanceDeposee or dossier.soumis ? 'terminee' : 'active'}"><span class="etape-num">02</span><span><b>Droits d’inscription</b><small>${dossier.soumis ? 'Quittance transmise' : (quittanceDeposee ? 'Quittance reçue' : 'Quittance à fournir')}</small></span></li>
+  <li class="${paiementTermine or quittanceDeposee or dossier.soumis ? 'terminee' : 'active'}"><span class="etape-num">02</span><span><b>Droits d’inscription</b><small>${dossier.soumis ? 'Quittance transmise' : (paiementTermine ? 'Terminé' : (quittanceDeposee ? 'Quittance reçue' : 'En cours'))}</small></span></li>
   <li class="${etat.piecesCompletes or dossier.soumis ? 'terminee' : 'active'}"><span class="etape-num">03</span><span><b>Vos pièces</b><small>${dossier.soumis ? 'Jointes au dossier' : (etat.piecesCompletes ? 'Toutes reçues' : 'À fournir')}</small></span></li>
   <li class="${dossier.soumis ? 'terminee' : ''}"><span class="etape-num">04</span><span><b>Envoi du dossier</b><small>${dossier.soumis ? 'En attente d’examen' : (etat.complet ? 'Prêt à envoyer' : 'Après les autres étapes')}</small></span></li>
 </ol>

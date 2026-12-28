@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.regex.Pattern;
+import java.math.BigDecimal;
 
 import mg.scolarite.inscription.modele.Champ;
 import mg.scolarite.inscription.modele.PieceDef;
@@ -29,6 +30,9 @@ public final class ReglesMetier {
     public static final String CHAMP_DATE_NAISSANCE = "date_naissance";
     public static final String CHAMP_MENTION = "mention";
     public static final String CHAMP_PARCOURS = "parcours";
+
+    public static final BigDecimal MONTANT_DROITS_INSCRIPTION = new BigDecimal("50000");
+    public static final Pattern REFERENCE_BANQUE = Pattern.compile("^[A-Za-z0-9][A-Za-z0-9._/-]{2,79}$");
 
     public static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
     public static final Pattern TEL = Pattern.compile("^[0-9 +().-]{6,20}$");

@@ -19,7 +19,10 @@
             <c:choose>
               <c:when test="${e.soumise}"><span class="bd info">Soumise · <c:out value="${e.numeroInscription}"/></span></c:when>
               <c:otherwise><span class="bd ${e.pourcentage == 100 ? 'ok' : 'warn'}">${e.pourcentage} %</span>
-                <div class="minipg"><i style="width:${e.pourcentage}%"></i></div></c:otherwise>
+                <div class="minipg">
+                  <i style="width: ${e.pourcentage}%"></i>
+                </div>
+              </c:otherwise>
             </c:choose>
           </a>
         </c:otherwise>

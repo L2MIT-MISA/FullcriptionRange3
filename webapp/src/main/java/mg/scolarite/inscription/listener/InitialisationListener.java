@@ -22,6 +22,7 @@ import mg.scolarite.inscription.dao.jdbc.DossierDaoJdbc;
 import mg.scolarite.inscription.dao.jdbc.EspaceDaoJdbc;
 import mg.scolarite.inscription.dao.jdbc.InscritDaoJdbc;
 import mg.scolarite.inscription.dao.jdbc.PieceDaoJdbc;
+import mg.scolarite.inscription.dao.jdbc.VersementDaoJdbc;
 import mg.scolarite.inscription.service.CompletudeService;
 import mg.scolarite.inscription.service.CompletudeServiceImpl;
 import mg.scolarite.inscription.service.DossierService;
@@ -33,15 +34,20 @@ import mg.scolarite.inscription.service.PieceServiceImpl;
 import mg.scolarite.inscription.service.SoumissionService;
 import mg.scolarite.inscription.service.SoumissionServiceImpl;
 import mg.scolarite.inscription.service.Services;
+import mg.scolarite.inscription.service.VersementService;
+import mg.scolarite.inscription.service.VersementServiceImpl;
 
 @WebListener
 public class InitialisationListener implements ServletContextListener {
     @Override
     public void contextInitialized(ServletContextEvent evenement) {
-        try {
+        try 
+        {
             executer(Connexions.temp(), Schema.ddlTemp());
             executer(Connexions.officiel(), Schema.ddlOfficiel());
-        } catch (SQLException e) {
+        }
+        catch (SQLException e) 
+        {
             throw new IllegalStateException("Initialisation des bases d’inscription impossible", e);
         }
         AdmisDao admis = new AdmisDaoJdbc();
@@ -50,11 +56,13 @@ public class InitialisationListener implements ServletContextListener {
         PieceDao piece = new PieceDaoJdbc();
         PieceService pieces = new PieceServiceImpl(piece);
         CompletudeService completude = new CompletudeServiceImpl();
+
+        VersementService versements = new VersementServiceImpl(new VersementDaoJdbc());
         Services.initialiser(espace,
             new FiliereServiceImpl(admis, dossier, pieces, completude),
             new DossierServiceImpl(dossier, new CorrectionDaoJdbc()),
             pieces, completude,
-            new SoumissionServiceImpl(pieces, completude, new InscritDaoJdbc(piece), dossier, piece));
+            new SoumissionServiceImpl(pieces, completude, new InscritDaoJdbc(piece), dossier, piece), versements);
     }
 
     private void executer(Connection connexion, java.util.List<String> ddl) throws SQLException {

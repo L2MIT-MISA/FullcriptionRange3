@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Set;
+import java.math.BigDecimal;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -24,35 +25,47 @@ import mg.scolarite.inscription.modele.Etat;
 import mg.scolarite.inscription.modele.PieceVue;
 import mg.scolarite.inscription.util.Flash;
 import mg.scolarite.inscription.service.Services;
+import mg.scolarite.inscription.config.ReglesMetier;
+import mg.scolarite.inscription.modele.Versement;
 
 @WebServlet("/inscription/espace")
-public class EspaceServlet extends HttpServlet {
+public class EspaceServlet extends HttpServlet 
+{
     private static final long serialVersionUID = 1L;
     private static final Set<String> SECTIONS = Set.of(
         Constantes.SECTION_SUIVI, Constantes.SECTION_INFORMATIONS,
         Constantes.SECTION_PAIEMENT, Constantes.SECTION_PIECES);
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException 
+    {
         HttpSession session = req.getSession(false);
         String niveau = (String) session.getAttribute(Constantes.SESSION_NIVEAU);
         String bac = (String) session.getAttribute(Constantes.SESSION_BAC);
         String demande = req.getParameter(Constantes.PARAM_FILIERE);
         String courante = (String) session.getAttribute(Constantes.SESSION_FILIERE);
 
-        try {
+        try 
+        {
             Candidature candidature = Services.filieres().autorisee(niveau, bac, demande);
-            if (candidature != null) {
+            if (candidature != null) 
+            {
                 session.setAttribute(Constantes.SESSION_FILIERE, demande);
-            } else {
+            } 
+            else 
+            {
                 boolean demandeeConnue = demande != null
                     && Services.filieres().candidatures(niveau, bac).stream()
                         .anyMatch(c -> c.getCle().equals(demande));
+
                 if (demandeeConnue) Flash.erreur(session, Messages.ERREUR_FILIERE);
                 candidature = Services.filieres().autorisee(niveau, bac, courante);
-                if (candidature == null) {
+
+                if (candidature == null) 
+                {
                     String unique = Services.filieres().cleUniqueAdmise(niveau, bac);
-                    if (unique != null) {
+                    if (unique != null) 
+                    {
                         session.setAttribute(Constantes.SESSION_FILIERE, unique);
                         resp.sendRedirect(req.getContextPath() + Constantes.URL_ESPACE + "?filiere="
                             + URLEncoder.encode(unique, StandardCharsets.UTF_8));
@@ -60,6 +73,7 @@ public class EspaceServlet extends HttpServlet {
                     }
                 }
             }
+
             String cle = candidature == null ? null : candidature.getCle();
             req.setAttribute(Constantes.REQ_FILIERE, cle);
             Flash.lire(req, session);
@@ -71,13 +85,32 @@ public class EspaceServlet extends HttpServlet {
 
             Dossier dossier = candidature == null ? null
                 : Services.filieres().ouvrir(niveau, bac, candidature);
-            if (dossier != null) {
+
+            if (dossier != null) 
+            {
                 req.setAttribute(Constantes.REQ_DOSSIER, dossier);
                 req.setAttribute(Constantes.REQ_CHAMPS, Services.dossiers().vues(dossier));
+                req.setAttribute(Constantes.REQ_CORRECTIONS, Services.dossiers().corrections(dossier));
                 List<PieceVue> pieces = Services.pieces().pieces(dossier);
                 req.setAttribute(Constantes.REQ_PIECES, pieces);
                 req.setAttribute(Constantes.REQ_ETAT, Services.completude().etat(dossier, pieces));
+
+                List<Versement> versements = Services.versements().versements(dossier);
+                BigDecimal total = Services.versements().total(versements);
+                BigDecimal reste = ReglesMetier.MONTANT_DROITS_INSCRIPTION.subtract(total);
+
+                if(reste.signum() < 0)
+                {
+                    reste = BigDecimal.ZERO;
+                }
+
+                req.setAttribute(Constantes.REQ_VERSEMENTS, versements);
+                req.setAttribute(Constantes.REQ_TOTAL_VERSE, total);
+                req.setAttribute(Constantes.REQ_MONTANT_DROITS, ReglesMetier.MONTANT_DROITS_INSCRIPTION);
+                req.setAttribute(Constantes.REQ_RESTE, reste);
+                req.setAttribute(Constantes.REQ_PAIEMENT_TERMINE, Services.versements().termine(versements));
             }
+
             String section = req.getParameter(Constantes.PARAM_SECTION);
             if (section == null || !SECTIONS.contains(section)) section = Constantes.SECTION_SUIVI;
             req.setAttribute(Constantes.REQ_SECTION, section);
