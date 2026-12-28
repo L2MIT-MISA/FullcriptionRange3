@@ -196,7 +196,7 @@ INSERT INTO etudiant (
     id_parcours
 )
 SELECT
-    'TEST2026-' || LPAD(e.id_parcours::TEXT, 4, '0') || '-' || LPAD(e.numero::TEXT, 2, '0'),
+    'TEST2026' || LPAD(e.id_parcours::TEXT, 4, '0') || LPAD(e.numero::TEXT, 2, '0'),
     e.nom,
     e.prenom,
     CASE WHEN e.numero % 2 = 0 THEN 'F' ELSE 'M' END,
