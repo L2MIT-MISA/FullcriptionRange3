@@ -15,7 +15,6 @@ public class ValidationDossierService
 
     private ReinscriptionService verification;
     private ReinscriptionDao reinscriptions;
-    private EtudiantDao etudiants;
 
     public ValidationDossierService()
     {
@@ -26,7 +25,6 @@ public class ValidationDossierService
     {
         this.verification = verification;
         this.reinscriptions = reinscriptions;
-        this.etudiants = etudiants;
     }
 
     // Vérifie que l'étudiant peut déposer un dossier et renvoie sa fiche rechargée depuis la base.
@@ -34,7 +32,7 @@ public class ValidationDossierService
     public Etudiant verifierEligibilite(String matricule) throws ReinscriptionException
     {
         String normalise;
-        Optional<Etudiant> etudiant;
+        Etudiant etudiant;
 
         if (matricule == null || matricule.isBlank())
         {
@@ -43,7 +41,11 @@ public class ValidationDossierService
         normalise = verification.normaliser(matricule);
 
         // Décision du jury : ADMIS ou REDOUBLANT.
-        verification.verifier(normalise);
+        etudiant=verification.verifier(normalise);
+        if(etudiant==null)
+        {
+            throw new ReinscriptionException(MESSAGE_ETUDIANT_INTROUVABLE);
+        }
 
         try
         {
@@ -51,18 +53,12 @@ public class ValidationDossierService
             {
                 throw new ReinscriptionException("Vous êtes déjà réinscrit(e) pour l'année "+ ReinscriptionService.ANNEE_REINSCRIPTION + ".");
             }
-            etudiant = etudiants.search(normalise);
         }
         catch(SQLException e)
         {
             throw new ReinscriptionException(MESSAGE_INDISPONIBLE, e);
         }
-
-        if(etudiant.isEmpty())
-        {
-            throw new ReinscriptionException(MESSAGE_ETUDIANT_INTROUVABLE);
-        }
-        return(etudiant.get());
+        return(etudiant);
     }
     
     public DossierValidationResult validerDossier(Etudiant etudiant, String parcours, Part pieceIdentite, Part photoIdentite, String referenceBancaire)
