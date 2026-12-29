@@ -39,13 +39,13 @@
           <div class="form-grid">
             <div class="form-group">
               <label for="matricule">Numéro de carte d'étudiant (matricule)</label>
-              <input type="text" id="matricule" disabled value="${sessionScope.etudiant.getMatricule()}">
+              <input type="text" id="matricule" disabled value="${requestScope.etudiant.getMatricule()}">
               <span class="helper-text">Verrouillé, lié à votre dossier universitaire.</span>
             </div>
 
             <div class="form-group">
               <label for="parcours">Parcours choisi <span class="required">*</span></label>
-              <%--La mention vient de l'étudiant en session. test : MIT tant qu'aucun étudiant n'est en session. --%>
+              <%--La mention vient de l'étudiant en requete.--%>
               <select id="parcours" name="parcours" required data-mention="${requestScope.etudiant.getMention()}" data-niveau="${requestScope.niveauCible}">
                 <option value="">-- Sélectionner --</option>
               </select>
@@ -62,7 +62,7 @@
 
           <div class="field">
             <div class="label-row">
-              <%--Un seul champ pour la CIN OU l'acte de naissance. Le servlet lit le texte du document (OCR si c'est un scan) et y cherche les valeurs connues en base --%>
+              <%--Un seul champ pour la CIN ou l'acte de naissance. Le servlet lit le texte du document (OCR si c'est un scan) et y cherche les valeurs connues en base --%>
               <label class="label" for="pieceIdentite">Copie légalisée de la CIN / Acte de naissance <span class="required">*</span></label>
               <span class="format">PDF, JPG ou PNG (max. 5 Mo)</span>
             </div>

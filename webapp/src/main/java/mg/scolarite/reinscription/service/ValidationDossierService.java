@@ -64,4 +64,9 @@ public class ValidationDossierService
         }
         return(etudiant.get());
     }
+    
+    public DossierValidationResult validerDossier(Etudiant etudiant, String parcours, Part pieceIdentite, Part photoIdentite, String referenceBancaire)
+    {
+
+    }
 }
