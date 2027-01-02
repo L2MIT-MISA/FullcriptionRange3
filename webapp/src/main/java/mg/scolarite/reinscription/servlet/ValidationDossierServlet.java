@@ -13,10 +13,6 @@ import jakarta.servlet.http.Part;
 import mg.scolarite.reinscription.modele.Etudiant;
 import mg.scolarite.reinscription.modele.Parcours;
 import mg.scolarite.reinscription.service.ConfirmationService;
-import mg.scolarite.reinscription.service.DossierInvalideException;
-import mg.scolarite.reinscription.service.DossierRecu;
-import mg.scolarite.reinscription.service.FichierRecu;
-
 
 import mg.scolarite.reinscription.service.ReinscriptionException;
 import mg.scolarite.reinscription.service.ValidationDossierService;
@@ -40,6 +36,7 @@ public class ValidationDossierServlet extends HttpServlet
     private String MESSAGE_ILLISIBLE = "Votre dossier n'a pas pu être lu. Renvoyez-le.";
     private String MESSAGE_DEPOT_INDISPONIBLE = "L'envoi du dossier n'est pas encore disponible.";
     private String ATTRIBUT_ETUDIANT = "etudiant";
+    private String ATTRIBUT_VALIDATION = "validation";
     private String ATTRIBUT_ERREUR = "erreurDossier";
     private long TAILLE_MAX = 5 * 1024 * 1024;
     private ValidationDossierService service = new ValidationDossierService();
@@ -91,11 +88,6 @@ public class ValidationDossierServlet extends HttpServlet
         {
             etudiant = (Etudiant)session.getAttribute(ATTRIBUT_ETUDIANT);
         }
-        else
-        {
-            refuser(requete, reponse, MESSAGE_SESSION_EXPIREE);
-            return;
-        }
         
         if(etudiant == null)
         {
@@ -115,20 +107,16 @@ public class ValidationDossierServlet extends HttpServlet
             retourFormulaire(requete, reponse, MESSAGE_TROP_GROS);
             return;
         }
-        
-        DossierValidationResult resultat = service.validerDossier(etudiant, parcours, pieceIdentite, photoIdentite, referenceBancaire);
 
-
-        if (resultat.estValide())
+        if (service.validerDossier(etudiant, parcours, pieceIdentite, photoIdentite, referenceBancaire))
         {
-            Path tempDir = Files.createTempDirectory("reinscription-");
             session.setAttribute(ATTRIBUT_ETUDIANT, etudiant);
             session.setAttribute(ATTRIBUT_VALIDATION, Boolean.TRUE);
             reponse.sendRedirect(requete.getContextPath() + PAGE_CONFIRMATION);
         }
         else
         {
-            session.setAttribute(ATTRIBUT_ERREUR, resultat.getPremiereErreur());
+            session.setAttribute( service.getDernierMessageErreur());
             reponse.sendRedirect(requete.getContextPath() + PAGE_VALIDATION);
         }
 

@@ -12,7 +12,7 @@ public class ValidationDossierService
     String MESSAGE_SESSION_EXPIREE = "Votre session a expiré. Identifiez-vous de nouveau.";
     String MESSAGE_ETUDIANT_INTROUVABLE = "Dossier étudiant introuvable. Contactez la scolarité.";
     String MESSAGE_INDISPONIBLE = "Service momentanément indisponible. Réessayez dans quelques instants.";
-
+    private String dernierMessageErreur;
     private ReinscriptionService verification;
     private ReinscriptionDao reinscriptions;
 
@@ -25,6 +25,11 @@ public class ValidationDossierService
     {
         this.verification = verification;
         this.reinscriptions = reinscriptions;
+    }
+    
+    public String getDernierMessageErreur()
+    {
+        return(dernierMessageErreur);
     }
 
     // Vérifie que l'étudiant peut déposer un dossier et renvoie sa fiche rechargée depuis la base.
@@ -61,7 +66,7 @@ public class ValidationDossierService
         return(etudiant);
     }
     
-    public DossierValidationResult validerDossier(Etudiant etudiant, String parcours, Part pieceIdentite, Part photoIdentite, String referenceBancaire)
+    public Boolean validerDossier(Etudiant etudiant, String parcours, Part pieceIdentite, Part photoIdentite, String referenceBancaire)
     {
 
     }

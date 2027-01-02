@@ -78,7 +78,7 @@
             <div class="label-row">
               <label class="label" for="referenceBancaire">Code de référence bancaire <span class="required">*</span></label>
             </div>
-            <input type="text" id="referenceBancaire" name="referenceBancaire" maxlength="40" autocomplete="off" required>
+            <input type="text" id="referenceBancaire" name="referenceBancaire" maxlength="8" autocomplete="off" required>
             <p class="error" id="referenceBancaire-err" role="alert"></p>
           </div>
 
