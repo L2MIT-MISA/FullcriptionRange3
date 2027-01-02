@@ -11,8 +11,6 @@ import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.Part;
 
 import mg.scolarite.reinscription.modele.Etudiant;
-import mg.scolarite.reinscription.modele.Parcours;
-import mg.scolarite.reinscription.service.ConfirmationService;
 
 import mg.scolarite.reinscription.service.ReinscriptionException;
 import mg.scolarite.reinscription.service.ValidationDossierService;
@@ -46,17 +44,19 @@ public class ValidationDossierServlet extends HttpServlet
     {
         String niveauCible;
         HttpSession session;
-        Etudiant etudiant;
+        Etudiant etudiant = null;
 
         session = requete.getSession(false);
-        if(session==null)
-        {
-            refuser(requete, reponse, MESSAGE_SESSION_EXPIREE);
-            return;
-        }
-        else
+        if(session!=null)
         {
             etudiant=(Etudiant)session.getAttribute(ATTRIBUT_ETUDIANT);
+
+        }
+
+        if(etudiant == null)
+        {
+            refuser(requete, reponse, MESSAGE_SESSION_EXPIREE);
+            return;        
         }
 
         try
@@ -80,6 +80,12 @@ public class ValidationDossierServlet extends HttpServlet
 
     protected void doPost(HttpServletRequest requete, HttpServletResponse reponse) throws ServletException, IOException
     {
+        HttpSession ancienne = requete.getSession(false);
+        if(ancienne != null)
+        { 
+            ancienne.removeAttribute(ATTRIBUT_VALIDATION); 
+        }
+        request.setCharacterEncoding("UTF-8");
         HttpSession session = requete.getSession(false);
         Etudiant etudiant = null;
         String parcours, referenceBancaire;

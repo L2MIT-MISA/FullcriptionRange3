@@ -5,7 +5,6 @@
 // Taille maximale par fichier : 5 Mo
 const MAX = 5 * 1024 * 1024;
 
-
 const form = document.getElementById("upload-form");
 const statusEl = document.getElementById("status");
 const submitBtn = form.querySelector('button[type="submit"]');
@@ -87,13 +86,13 @@ function dynamiserSelectParSession(selectId, listeParcours) {
   select.innerHTML = '<option value="">-- Sélectionner --</option>';
 
   // 3. filtrer le parcours selon la mention et le niveau
-  const parcoursFiltrer = listeParcours.filter(parcours => {
-    const mentionTrouver=parcours.mention == mention;
-    const niveauTrouver=parcours.niveaux.includes(niveau);
-    return(mentionTrouver && niveauTrouver);
+  const parcoursFiltrer = listeParcours.filter((parcours) => {
+    const mentionTrouver = parcours.mention == mention;
+    const niveauTrouver = parcours.niveaux.includes(niveau);
+    return mentionTrouver && niveauTrouver;
   });
 
-  if(parcoursFiltrer.length === 0) {
+  if (parcoursFiltrer.length === 0) {
     select.innerHTML = '<option value="">Aucun parcours disponible</option>';
     select.disabled = true;
     return;
@@ -156,183 +155,392 @@ document.addEventListener("DOMContentLoaded", () => {
   dynamiserSelectParSession("parcours", tousLesParcours);
 });
 
-
 const tousLesParcours = [
-  // MENTION : INFORMATIQUE ET TECHNOLOGIE (MIT)
-  { 
-    id: 'IT', 
-    nom: 'Informatique et Technologie (IT)', 
-    mention: 'Informatique et Technologie', 
-    niveaux: ['L1', 'L2', 'L3', 'M1', 'M2'] 
+  // =========================================================================
+  // MENTION : Anthropologie et Développement Durable
+  // =========================================================================
+  {
+    id: "Tronc commun",
+    nom: "Tronc commun",
+    mention: "Anthropologie et Développement Durable",
+    niveaux: ["L1", "L2"],
   },
-  { 
-    id: 'MISA', 
-    nom: 'Mathématiques, Informatique et Statistiques Appliquées (MISA)', 
-    mention: 'Informatique et Technologie', 
-    niveaux: ['L3', 'M1', 'M2'] 
+  {
+    id: "Anthropologie",
+    nom: "Anthropologie",
+    mention: "Anthropologie et Développement Durable",
+    niveaux: ["L3"],
   },
-  { 
-    id: 'INT', 
-    nom: 'Innovation et Technologie (INT)', 
-    mention: 'Informatique et Technologie', 
-    niveaux: ['M1', 'M2'] 
-  },
-
-  // MENTION : MATHÉMATIQUES ET INFORMATIQUE (MI)
-  { 
-    id: 'DMC', 
-    nom: 'Disciplines Mathématiques Communes (Tronc commun)', 
-    mention: 'Mathématiques et Informatique', 
-    niveaux: ['L1', 'L2'] 
-  },
-  { 
-    id: 'MF', 
-    nom: 'Mathématiques Fondamentales', 
-    mention: 'Mathématiques et Informatique', 
-    niveaux: ['L3'] 
-  },
-  { 
-    id: 'MA', 
-    nom: 'Mathématiques Appliquées', 
-    mention: 'Mathématiques et Informatique', 
-    niveaux: ['L3', 'M1', 'M2'] 
-  },
-  { 
-    id: 'PAAC', 
-    nom: 'Probabilité-Statistique, Algèbre Algorithmique et Calcul Numérique (PAAC)', 
-    mention: 'Mathématiques et Informatique', 
-    niveaux: ['L3'] 
-  },
-  { 
-    id: 'MS', 
-    nom: 'Mathématiques et Structures', 
-    mention: 'Mathématiques et Informatique', 
-    niveaux: ['M1', 'M2'] 
+  {
+    id: "Développement durable",
+    nom: "Développement durable",
+    mention: "Anthropologie et Développement Durable",
+    niveaux: ["M1", "M2"],
   },
 
-  // MENTION : PHYSIQUE ET APPLICATIONS (PA)
-  { 
-    id: 'PA_TC', 
-    nom: 'Physique et Applications (Tronc commun)', 
-    mention: 'Physique et Applications', 
-    niveaux: ['L1', 'L2', 'L3'] 
+  // =========================================================================
+  // MENTION : Bassins sédimentaires – Évolution – Conservation
+  // =========================================================================
+  {
+    id: "Tronc commun",
+    nom: "Tronc commun",
+    mention: "Bassins sédimentaires – Évolution – Conservation",
+    niveaux: ["L1", "L2"],
   },
-  { 
-    id: 'LIGCRR', 
-    nom: 'Licence d’Ingénierie en Gestion des Catastrophes et Réduction des Risques (LIGCRR)', 
-    mention: 'Physique et Applications', 
-    niveaux: ['L1', 'L2', 'L3'] 
+  {
+    id: "Bassins sédimentaires",
+    nom: "Bassins sédimentaires",
+    mention: "Bassins sédimentaires – Évolution – Conservation",
+    niveaux: ["L3"],
   },
-  { 
-    id: 'PHE', 
-    nom: 'Physique des Hautes Énergies', 
-    mention: 'Physique et Applications', 
-    niveaux: ['M1', 'M2'] 
-  },
-  { 
-    id: 'DACO', 
-    nom: 'Dynamique de l’Atmosphère, du Climat et des Océans', 
-    mention: 'Physique et Applications', 
-    niveaux: ['M1', 'M2'] 
-  },
-  { 
-    id: 'GEOPHYS', 
-    nom: 'Géophysique et Ressources Naturelles', 
-    mention: 'Physique et Applications', 
-    niveaux: ['M1', 'M2'] 
+  {
+    id: "Évolution et conservation",
+    nom: "Évolution et conservation",
+    mention: "Bassins sédimentaires – Évolution – Conservation",
+    niveaux: ["M1", "M2"],
   },
 
-  // MENTION : CHIMIE
-  { 
-    id: 'FBC', 
-    nom: 'Formation de Base en Chimie (Tronc commun)', 
-    mention: 'Chimie', 
-    niveaux: ['L1', 'L2'] 
+  // =========================================================================
+  // MENTION : Biochimie Fondamentale et Appliquée
+  // =========================================================================
+  {
+    id: "Tronc commun",
+    nom: "Tronc commun",
+    mention: "Biochimie Fondamentale et Appliquée",
+    niveaux: ["L1", "L2"],
   },
-  { 
-    id: 'FC', 
-    nom: 'Fondamentaux en Chimie', 
-    mention: 'Chimie', 
-    niveaux: ['L3'] 
+  {
+    id: "Biochimie fondamentale",
+    nom: "Biochimie fondamentale",
+    mention: "Biochimie Fondamentale et Appliquée",
+    niveaux: ["L3"],
   },
-  { 
-    id: 'ACP', 
-    nom: 'Arômes, Cosmétiques et Phytomédicaments (ACP)', 
-    mention: 'Chimie', 
-    niveaux: ['L3', 'M1', 'M2'] 
-  },
-  { 
-    id: 'ISTE', 
-    nom: 'Ingénierie en Sciences et Techniques de l’Eau', 
-    mention: 'Chimie', 
-    niveaux: ['L1', 'L2', 'L3', 'M1', 'M2'] 
-  },
-  { 
-    id: 'CSN', 
-    nom: 'Chimie des Substances Naturelles', 
-    mention: 'Chimie', 
-    niveaux: ['M1', 'M2'] 
-  },
-  { 
-    id: 'CM', 
-    nom: 'Chimie Moléculaire', 
-    mention: 'Chimie', 
-    niveaux: ['M1', 'M2'] 
+  {
+    id: "Biotechnologies",
+    nom: "Biotechnologies",
+    mention: "Biochimie Fondamentale et Appliquée",
+    niveaux: ["M1", "M2"],
   },
 
-  // PORTAIL SCIENCES DE LA VIE ET DE LA TERRE (Biologie / Géosciences)
-  { 
-    id: 'PSVT', 
-    nom: 'Portail Sciences de la Vie et de la Terre (Tronc commun)', 
-    mention: 'Sciences de la Vie et de la Terre', 
-    niveaux: ['L1'] 
+  // =========================================================================
+  // MENTION : Biologie et Écologie Végétale
+  // =========================================================================
+  {
+    id: "Tronc commun",
+    nom: "Tronc commun",
+    mention: "Biologie et Écologie Végétale",
+    niveaux: ["L1", "L2"],
   },
-  { 
-    id: 'FEB', 
-    nom: 'Fondamentaux en Biologie (FEB)', 
-    mention: 'Sciences de la Vie et de la Terre', 
-    niveaux: ['L2'] 
+  {
+    id: "Biologie végétale",
+    nom: "Biologie végétale",
+    mention: "Biologie et Écologie Végétale",
+    niveaux: ["L3"],
   },
-  { 
-    id: 'BBM', 
-    nom: 'Biochimie et Biologie Moléculaire (BBM)', 
-    mention: 'Sciences de la Vie et de la Terre', 
-    niveaux: ['L3', 'M1', 'M2'] 
+  {
+    id: "Écologie végétale",
+    nom: "Écologie végétale",
+    mention: "Biologie et Écologie Végétale",
+    niveaux: ["M1", "M2"],
   },
-  { 
-    id: 'BOE', 
-    nom: 'Biologie des Organismes et des Écosystèmes (BOE)', 
-    mention: 'Sciences de la Vie et de la Terre', 
-    niveaux: ['L3', 'M1', 'M2'] 
+
+  // =========================================================================
+  // MENTION : Chimie
+  // =========================================================================
+  {
+    id: "Tronc commun",
+    nom: "Tronc commun",
+    mention: "Chimie",
+    niveaux: ["L1", "L2"],
   },
-  { 
-    id: 'PPC', 
-    nom: 'Physiologie Animale, Pharmacologie et Cosmétologie (PPC)', 
-    mention: 'Sciences de la Vie et de la Terre', 
-    niveaux: ['L2', 'L3', 'M1', 'M2'] 
+  {
+    id: "Chimie générale",
+    nom: "Chimie générale",
+    mention: "Chimie",
+    niveaux: ["L3"],
   },
-  { 
-    id: 'ENTAP', 
-    nom: 'Entomologie Appliquée (ENTAP)', 
-    mention: 'Sciences de la Vie et de la Terre', 
-    niveaux: ['L3', 'M1', 'M2'] 
+  {
+    id: "Chimie moléculaire",
+    nom: "Chimie moléculaire",
+    mention: "Chimie",
+    niveaux: ["M1", "M2"],
   },
-  { 
-    id: 'ABE', 
-    nom: 'Anthropologie Biologique et Évolution (ABE)', 
-    mention: 'Sciences de la Vie et de la Terre', 
-    niveaux: ['L3', 'M1', 'M2'] 
+  { id: "LISTE", nom: "LISTE", mention: "Chimie", niveaux: ["M1"] },
+  { id: "ACP", nom: "ACP", mention: "Chimie", niveaux: ["M1"] },
+
+  // =========================================================================
+  // MENTION : Entomologie – Culture – Élevage – Santé
+  // =========================================================================
+  {
+    id: "Tronc commun",
+    nom: "Tronc commun",
+    mention: "Entomologie – Culture – Élevage – Santé",
+    niveaux: ["L1", "L2"],
   },
-  { 
-    id: 'GEODE', 
-    nom: 'Géologie Appliquée au Développement et à l’Environnement (GÉODE)', 
-    mention: 'Sciences de la Vie et de la Terre', 
-    niveaux: ['L2', 'L3', 'M1', 'M2'] 
+  {
+    id: "Entomologie",
+    nom: "Entomologie",
+    mention: "Entomologie – Culture – Élevage – Santé",
+    niveaux: ["L3"],
   },
-  { 
-    id: 'STE', 
-    nom: 'Sciences de la Terre et de l’Environnement (STE)', 
-    mention: 'Sciences de la Vie et de la Terre', 
-    niveaux: ['L2', 'L3', 'M1', 'M2'] 
-  }
+  {
+    id: "Culture et élevage",
+    nom: "Culture et élevage",
+    mention: "Entomologie – Culture – Élevage – Santé",
+    niveaux: ["M1"],
+  },
+  {
+    id: "Santé et entomologie",
+    nom: "Santé et entomologie",
+    mention: "Entomologie – Culture – Élevage – Santé",
+    niveaux: ["M2"],
+  },
+
+  // =========================================================================
+  // MENTION : Géologie appliquée au Développement et à l'Environnement
+  // =========================================================================
+  {
+    id: "Tronc commun",
+    nom: "Tronc commun",
+    mention: "Géologie appliquée au Développement et à l'Environnement",
+    niveaux: ["L1", "L2"],
+  },
+  {
+    id: "Géologie appliquée",
+    nom: "Géologie appliquée",
+    mention: "Géologie appliquée au Développement et à l'Environnement",
+    niveaux: ["L3"],
+  },
+  {
+    id: "Géologie et environnement",
+    nom: "Géologie et environnement",
+    mention: "Géologie appliquée au Développement et à l'Environnement",
+    niveaux: ["M1", "M2"],
+  },
+
+  // =========================================================================
+  // MENTION : Informatique et Technologie
+  // =========================================================================
+  {
+    id: "Tronc commun",
+    nom: "Tronc commun",
+    mention: "Informatique et Technologie",
+    niveaux: ["L1", "L2"],
+  },
+  {
+    id: "MISA – Mathématique, Informatique et Statistiques Appliqués",
+    nom: "MISA – Mathématique, Informatique et Statistiques Appliqués",
+    mention: "Informatique et Technologie",
+    niveaux: ["M1", "M2"],
+  },
+  {
+    id: "INT – Innovation et Technologie",
+    nom: "INT – Innovation et Technologie",
+    mention: "Informatique et Technologie",
+    niveaux: ["M1", "M2"],
+  },
+
+  // =========================================================================
+  // MENTION : Mathématique et Informatique
+  // =========================================================================
+  {
+    id: "Tronc commun",
+    nom: "Tronc commun",
+    mention: "Mathématique et Informatique",
+    niveaux: ["L1"],
+  },
+  {
+    id: "Mathématiques communes",
+    nom: "Mathématiques communes",
+    mention: "Mathématique et Informatique",
+    niveaux: ["L2"],
+  },
+  {
+    id: "Mathématiques appliquées",
+    nom: "Mathématiques appliquées",
+    mention: "Mathématique et Informatique",
+    niveaux: ["L3"],
+  },
+  {
+    id: "Calcul numérique",
+    nom: "Calcul numérique",
+    mention: "Mathématique et Informatique",
+    niveaux: ["M1"],
+  },
+  {
+    id: "Algèbre appliquée",
+    nom: "Algèbre appliquée",
+    mention: "Mathématique et Informatique",
+    niveaux: ["M2"],
+  },
+  {
+    id: "MAFI",
+    nom: "MAFI",
+    mention: "Mathématique et Informatique",
+    niveaux: ["M1", "M2"],
+  },
+
+  // =========================================================================
+  // MENTION : Physiologie Animale, Pharmacologie et Cosmétologie
+  // =========================================================================
+  {
+    id: "Tronc commun",
+    nom: "Tronc commun",
+    mention: "Physiologie Animale, Pharmacologie et Cosmétologie",
+    niveaux: ["L1", "L2"],
+  },
+  {
+    id: "Physiologie animale",
+    nom: "Physiologie animale",
+    mention: "Physiologie Animale, Pharmacologie et Cosmétologie",
+    niveaux: ["L3"],
+  },
+  {
+    id: "Pharmacologie",
+    nom: "Pharmacologie",
+    mention: "Physiologie Animale, Pharmacologie et Cosmétologie",
+    niveaux: ["M1", "M2"],
+  },
+  {
+    id: "Cosmétologie",
+    nom: "Cosmétologie",
+    mention: "Physiologie Animale, Pharmacologie et Cosmétologie",
+    niveaux: ["M1", "M2"],
+  },
+
+  // =========================================================================
+  // MENTION : Physique et Applications
+  // =========================================================================
+  {
+    id: "Tronc commun",
+    nom: "Tronc commun",
+    mention: "Physique et Applications",
+    niveaux: ["L1", "L2"],
+  },
+  {
+    id: "Physique",
+    nom: "Physique",
+    mention: "Physique et Applications",
+    niveaux: ["L3", "M1", "M2"],
+  },
+  {
+    id: "LIPSS",
+    nom: "LIPSS",
+    mention: "Physique et Applications",
+    niveaux: ["M1"],
+  },
+  {
+    id: "LIER",
+    nom: "LIER",
+    mention: "Physique et Applications",
+    niveaux: ["M1"],
+  },
+  {
+    id: "TND",
+    nom: "TND",
+    mention: "Physique et Applications",
+    niveaux: ["M1"],
+  },
+  {
+    id: "LIGCRR",
+    nom: "LIGCRR",
+    mention: "Physique et Applications",
+    niveaux: ["M1"],
+  },
+
+  // =========================================================================
+  // MENTION : Procédés et Écologie Industrielle
+  // =========================================================================
+  {
+    id: "Tronc commun",
+    nom: "Tronc commun",
+    mention: "Procédés et Écologie Industrielle",
+    niveaux: ["L1", "L2"],
+  },
+  {
+    id: "Procédés industriels",
+    nom: "Procédés industriels",
+    mention: "Procédés et Écologie Industrielle",
+    niveaux: ["L3"],
+  },
+  {
+    id: "Gestion de Diagnostic et Traitement des Eaux",
+    nom: "Gestion de Diagnostic et Traitement des Eaux",
+    mention: "Procédés et Écologie Industrielle",
+    niveaux: ["M1", "M2"],
+  },
+
+  // =========================================================================
+  // MENTION : Sciences de la Terre et de l'Environnement
+  // =========================================================================
+  {
+    id: "Sciences de la Terre",
+    nom: "Sciences de la Terre",
+    mention: "Sciences de la Terre et de l'Environnement",
+    niveaux: ["L2", "L3"],
+  },
+  {
+    id: "Ressources Minérales et Environnement (RME)",
+    nom: "Ressources Minérales et Environnement (RME)",
+    mention: "Sciences de la Terre et de l'Environnement",
+    niveaux: ["M1", "M2"],
+  },
+  {
+    id: "Gestion des Ressources en Eau dans son Environnement Naturel (GREEN)",
+    nom: "Gestion des Ressources en Eau dans son Environnement Naturel (GREEN)",
+    mention: "Sciences de la Terre et de l'Environnement",
+    niveaux: ["M1", "M2"],
+  },
+  {
+    id: "Géotechnique",
+    nom: "Géotechnique",
+    mention: "Sciences de la Terre et de l'Environnement",
+    niveaux: ["L1", "L2", "L3", "M1", "M2"],
+  },
+  {
+    id: "Mines et Environnement",
+    nom: "Mines et Environnement",
+    mention: "Sciences de la Terre et de l'Environnement",
+    niveaux: ["L1", "L2", "L3"],
+  },
+  {
+    id: "Hydrogéologie",
+    nom: "Hydrogéologie",
+    mention: "Sciences de la Terre et de l'Environnement",
+    niveaux: ["L1", "L2", "L3"],
+  },
+  {
+    id: "Gestion des Ressources Minérales et Environnement (GRME)",
+    nom: "Gestion des Ressources Minérales et Environnement (GRME)",
+    mention: "Sciences de la Terre et de l'Environnement",
+    niveaux: ["M1", "M2"],
+  },
+  {
+    id: "Hydrogéologie et Assainissement (HydroAss)",
+    nom: "Hydrogéologie et Assainissement (HydroAss)",
+    mention: "Sciences de la Terre et de l'Environnement",
+    niveaux: ["M1", "M2"],
+  },
+
+  // =========================================================================
+  // MENTION : Zoologie et Biodiversité Animale
+  // =========================================================================
+  {
+    id: "Tronc commun",
+    nom: "Tronc commun",
+    mention: "Zoologie et Biodiversité Animale",
+    niveaux: ["L1", "L2"],
+  },
+  {
+    id: "Biodiversité animale",
+    nom: "Biodiversité animale",
+    mention: "Zoologie et Biodiversité Animale",
+    niveaux: ["M1", "M2"],
+  },
+  {
+    id: "Zoologie",
+    nom: "Zoologie",
+    mention: "Zoologie et Biodiversité Animale",
+    niveaux: ["L3"],
+  },
 ];

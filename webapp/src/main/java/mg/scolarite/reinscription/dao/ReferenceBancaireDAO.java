@@ -18,7 +18,7 @@ public class ReferenceBancaireDAO
 
     }
 
-    public boolean verifierCode(String code, Etudiant etudiant)
+    public boolean verifierCode(String code, Etudiant etudiant) throws SQLException
     {
         int etudiant_id;
         try(Connection connexion = ConnexionBD.getConnexion();
@@ -48,20 +48,18 @@ public class ReferenceBancaireDAO
         }
     }
 
-    public boolean consommerCode(String code, Etudiant etudiant)
+    public void consommerCode(String code, Etudiant etudiant) throws SQLException
     {
         try(Connection connexion = ConnexionBD.getConnexion();
             PreparedStatement requete_update = connexion.prepareStatement(sql_update))
         {
             requete_update.setInt(1,etudiant.getId());
             requete_update.setString(2,code);
-            int line = requete_update.executeUpdate();
-            return(line == 1);
+            requete_update.executeUpdate();
         }
         catch(SQLException e)
         {
             e.getMessage();
-            return(false);
         }
     }
 }

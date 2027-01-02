@@ -20,9 +20,10 @@ import mg.scolarite.reinscription.dao.ReferenceBancaireDAO;
 public class ValidationDossierService
 {
     int TAILLE_MAX = 5 * 1024 * 1024;
-    String MESSAGE_SESSION_EXPIREE = "Votre session a expiré. Identifiez-vous de nouveau.";
-    String MESSAGE_ETUDIANT_INTROUVABLE = "Dossier étudiant introuvable. Contactez la scolarité.";
-    String MESSAGE_INDISPONIBLE = "Service momentanément indisponible. Réessayez dans quelques instants.";
+    private String MESSAGE_SESSION_EXPIREE = "Votre session a expiré. Identifiez-vous de nouveau.";
+    private String MESSAGE_ETUDIANT_INTROUVABLE = "Dossier étudiant introuvable. Contactez la scolarité.";
+    private String MESSAGE_INDISPONIBLE = "Service momentanément indisponible. Réessayez dans quelques instants.";
+    private String MESSAGE_TROP_GROS = "Fichier trop volumineux (5 Mo maximum par fichier).";
     private String dernierMessageErreur;
     private ReinscriptionService verification;
     private ReinscriptionDao reinscriptions;
@@ -30,7 +31,7 @@ public class ValidationDossierService
 
     public ValidationDossierService()
     {
-        this(new ReinscriptionService(), new ReinscriptionDao(), new EtudiantDao(), new ReferenceBancaireDAO());
+        this(new ReinscriptionService(), new ReinscriptionDao(), new ReferenceBancaireDAO());
     }
 
     public ValidationDossierService(ReinscriptionService verification, ReinscriptionDao reinscriptions, ReferenceBancaireDAO reference)
@@ -166,14 +167,7 @@ public class ValidationDossierService
             Files.copy(in, tempPiece, StandardCopyOption.REPLACE_EXISTING);
         }
 
-        String textePiece = extraireTexte(tempPiece ,typePiece );
-
-
-        if(!verifierCIN(textePiece, etudiant))
-        {
-            dernierMessageErreur = "La pièce d'identité est erronée ou ne correspond pas à vos informations";
-            return(false);
-        }
+        textePiece = extraireTexte(tempPiece ,typePiece );
 
         if(tempPiece != null)
         {
@@ -187,6 +181,14 @@ public class ValidationDossierService
             }
         }
 
+        if(!verifierCIN(textePiece, etudiant))
+        {
+            dernierMessageErreur = "La pièce d'identité est erronée ou ne correspond pas à vos informations";
+            return(false);
+        }
+
+
+
         if(!reference.verifierCode(referenceBancaire, etudiant))
         {
             dernierMessageErreur = "La reference bancaire est incorrecte ou deja utilisé";
@@ -194,7 +196,7 @@ public class ValidationDossierService
         }
         if(!reference.consommerCode(referenceBancaire, etudiant))
         {
-            dernierMessageErreur = "Erreur de mise à jour ou service momentanèment indisponible"
+            dernierMessageErreur = "Veuillez verifier si vous etes deja inscrit , Erreur de mise à jour ou service momentanèment indisponible";
             return(false);
         }
 
@@ -247,7 +249,7 @@ public class ValidationDossierService
         if(typeReel.contains("pdf"))
         {
             // PDFBox : extraction de texte natif
-            try(PDDocument doc = PDDocument.load(fichier.toFile()))
+            try(PDDocument doc = Loader.LoadPDF(fichier.toFile()))
             {
                 PDFTextStripper stripper = new PDFTextStripper();
                 String texte = stripper.getText(doc);
@@ -285,10 +287,14 @@ public class ValidationDossierService
     private boolean verifierCIN(String texte, Etudiant etudiant)
     {
         //dans document
+        if(texte ==null)
+        {
+            return(false);
+        }
         if(etudiant.getCin() != null && !etudiant.getCin().isBlank())
         {
             String cin = etudiant.getCin();
-            if(texte.contains(cin))
+            if(texte.replaceAll("\\s+", "").contains(cin))
             {
                 return(true);
             }
@@ -300,7 +306,7 @@ public class ValidationDossierService
         //sinon verifier le nom
         else
         {
-            return(texte.replaceAll("\\s+", "").toUpperCase().contains(etudiant.getNom().toUpperCase()) && texte.replaceAll("\\s+", "").toUpperCase().contains(etudiant.getPrenom().toUpperCase()) );
+            return(texte.replaceAll("\\s+", "").toUpperCase().contains(etudiant.getNom().replaceAll("\\s+", "").toUpperCase()) && texte.replaceAll("\\s+", "").toUpperCase().contains(etudiant.getPrenom().replaceAll("\\s+", "").toUpperCase()) );
         }
 
     }
