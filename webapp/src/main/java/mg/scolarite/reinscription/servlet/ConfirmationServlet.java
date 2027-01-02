@@ -41,6 +41,7 @@ public class ConfirmationServlet extends HttpServlet
         session = requete.getSession(false);
         etudiant = session == null ? null : session.getAttribute(ATTRIBUT_ETUDIANT);
         validation = session == null ? null : session.getAttribute(ATTRIBUT_VALIDATION);
+        
         if (!(etudiant instanceof Etudiant) || !Boolean.TRUE.equals(validation))
         {
             reponse.sendRedirect(requete.getContextPath() + DEPOT_DOSSIER);

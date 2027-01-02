@@ -19,7 +19,7 @@ public class ConfirmationService
 
     public ConfirmationService()
     {
-        this(new ReinscriptionService(), new ReinscriptionDao());
+        this(new ReinscriptionService(), new ReinscriptionDao(), new ReferenceBancaireDAO());
     }
 
     public ConfirmationService(ReinscriptionService verification, ReinscriptionDao dao)

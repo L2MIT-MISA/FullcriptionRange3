@@ -116,7 +116,7 @@ public class ValidationDossierServlet extends HttpServlet
         }
         else
         {
-            session.setAttribute( service.getDernierMessageErreur());
+            session.setAttribute( ATTRIBUT_ERREUR, service.getDernierMessageErreur());
             reponse.sendRedirect(requete.getContextPath() + PAGE_VALIDATION);
         }
 
