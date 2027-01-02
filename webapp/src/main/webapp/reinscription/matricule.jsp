@@ -7,7 +7,7 @@
     <title>Identification – Faculté des Sciences</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/matricule.css">
 </head>
 <body>
@@ -16,7 +16,7 @@
             <img class="entete__logo" src="${pageContext.request.contextPath}/images/logo-fs.jpeg"
                  alt="Logo de la Faculté des Sciences">
             <div>
-                <h1 class="entete__titre">Faculté des Sciences</h1>
+                <p class="entete__titre">Faculté des Sciences</p>
                 <p class="entete__sous-titre">Université d'Antananarivo</p>
             </div>
         </div>
@@ -28,17 +28,19 @@
     <main class="page">
         <a class="retour" href="${pageContext.request.contextPath}/Admission.jsp">&#8249; Choix admission</a>
 
-        <h2 class="page__titre">Identification</h2>
+        <h1 class="page__titre">Identification</h1>
 
         <form class="formulaire" method="post"
               action="${pageContext.request.contextPath}/reinscription" novalidate>
             <label class="formulaire__label" for="matricule">
                 Numéro d'inscription ${anneeResultat}
+                <span class="formulaire__requis" aria-hidden="true">*</span>
             </label>
             <input class="formulaire__champ ${not empty erreur ? 'formulaire__champ--erreur' : ''}"
                    type="text" id="matricule" name="matricule" value="${saisie}"
                    maxlength="30" autocomplete="off" autocapitalize="characters"
                    spellcheck="false" autofocus required
+                   aria-invalid="${not empty erreur}"
                    aria-describedby="${not empty erreur ? 'message-erreur' : ''}">
 
             <% if (request.getAttribute("erreur") != null) { %>
